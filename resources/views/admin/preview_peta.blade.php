@@ -1113,7 +1113,46 @@
         showStudioToast('Basemap diubah ke: ' + (type === 'sat' ? 'Google Satellite' : type === 'streets' ? 'Google Streets' : 'OpenStreetMap'));
     }
 
+    var activePreviewFileName = null;
+
+    function isCategoryCheckedInPanel(cat) {
+        var mapId = {
+            'baku': 'chkCatBaku',
+            'fungsional': 'chkCatFungsional',
+            'potensial': 'chkCatPotensial',
+            'saluran': 'chkCatSaluran',
+            'bangunan': 'chkCatBangunan'
+        };
+        var chkId = mapId[cat];
+        if (!chkId) return false;
+        var el = document.getElementById(chkId);
+        return el ? el.checked : false;
+    }
+
+    // Bersihkan semua layer sementara yang kategorinya TIDAK dicentang di Layer Panel
+    function cleanupTemporaryPreviewLayers(exceptFileName) {
+        for (var fName in layerCollection) {
+            if (!layerCollection.hasOwnProperty(fName)) continue;
+            if (exceptFileName && fName === exceptFileName) continue;
+
+            var entry = layerCollection[fName];
+            if (entry && entry.layer && adminMap.hasLayer(entry.layer)) {
+                if (!isCategoryCheckedInPanel(entry.category)) {
+                    adminMap.removeLayer(entry.layer);
+                    nimbulCount = Math.max(0, nimbulCount - 1);
+                }
+            }
+        }
+        updateNimbulCounter();
+    }
+
     function resetAdminKalbar() {
+        cleanupTemporaryPreviewLayers(null);
+        activePreviewFileName = null;
+        document.querySelectorAll('.studio-file-card').forEach(function(c) {
+            c.classList.remove('selected-card');
+        });
+        adminMap.closePopup();
         adminMap.flyTo(defaultKalbar, 8, { duration: 1 });
         showStudioToast('Tampilan kamera diatur ulang ke seluruh Kalimantan Barat');
     }
@@ -1243,8 +1282,8 @@
                     '</div>' +
                     '<div class="layer-panel-section-body" id="bodyDataSpasial">' +
                         '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatBaku" checked onchange="toggleCategoryLayer(\'baku\',this.checked)"> <span class="layer-swatch swatch-baku"></span> Lahan Baku</label>' +
-                        '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatFungsional" checked onchange="toggleCategoryLayer(\'fungsional\',this.checked)"> <span class="layer-swatch swatch-fungsional"></span> Lahan Fungsional</label>' +
-                        '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatPotensial" checked onchange="toggleCategoryLayer(\'potensial\',this.checked)"> <span class="layer-swatch swatch-potensial"></span> Lahan Potensial</label>' +
+                        '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatFungsional" onchange="toggleCategoryLayer(\'fungsional\',this.checked)"> <span class="layer-swatch swatch-fungsional"></span> Lahan Fungsional</label>' +
+                        '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatPotensial" onchange="toggleCategoryLayer(\'potensial\',this.checked)"> <span class="layer-swatch swatch-potensial"></span> Lahan Potensial</label>' +
                         '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatSaluran" onchange="toggleCategoryLayer(\'saluran\',this.checked)"> <span class="layer-swatch swatch-saluran"></span> Jaringan Saluran</label>' +
                         '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatBangunan" onchange="toggleCategoryLayer(\'bangunan\',this.checked)"> <span class="layer-swatch swatch-bangunan"></span> Bangunan Air</label>' +
                     '</div>' +
@@ -1388,11 +1427,15 @@
             if (fileObj && fileObj.category === cat) {
                 var entry = layerCollection[fName];
                 if (show) {
-                    adminMap.addLayer(entry.layer);
-                    nimbulCount++;
+                    if (!adminMap.hasLayer(entry.layer)) {
+                        adminMap.addLayer(entry.layer);
+                        nimbulCount++;
+                    }
                 } else {
-                    adminMap.removeLayer(entry.layer);
-                    nimbulCount = Math.max(0, nimbulCount - 1);
+                    if (adminMap.hasLayer(entry.layer)) {
+                        adminMap.removeLayer(entry.layer);
+                        nimbulCount = Math.max(0, nimbulCount - 1);
+                    }
                 }
                 // Sync checkbox individu di sidebar
                 var chkEl = document.getElementById('chk_' + hashStr(fName));
@@ -1498,7 +1541,13 @@
                     }
                 });
 
-                adminMap.addLayer(geoLayer);
+                // Default saat buka peta: hanya aktifkan kategori Lahan Baku di peta
+                var isDefaultActive = (category === 'baku');
+                if (isDefaultActive) {
+                    adminMap.addLayer(geoLayer);
+                    nimbulCount++;
+                }
+
                 layerCollection[fileName] = {
                     layer: geoLayer,
                     firstLayer: firstFeatureLayer,
@@ -1508,7 +1557,6 @@
                     category: category
                 };
 
-                nimbulCount++;
                 updateNimbulCounter();
             })
             .catch(function(err) {
@@ -1556,6 +1604,10 @@
             return;
         }
 
+        // 0. Bersihkan layer sementara sebelumnya jika kategorinya TIDAK dicentang di panel
+        cleanupTemporaryPreviewLayers(fileName);
+        activePreviewFileName = fileName;
+
         // 1. Jika layer belum aktif di peta, aktifkan otomatis
         if (!adminMap.hasLayer(entry.layer)) {
             adminMap.addLayer(entry.layer);
@@ -1600,36 +1652,34 @@
             pulseHighlight();
         }
 
-        // 4. Arahkan peta langsung ke koordinat file tersebut secara akurat
+        // 4. Arahkan peta langsung ke koordinat file tersebut secara proporsional & akurat
         if (entry.bounds && entry.bounds.isValid()) {
-            var isPoint = (entry.category === 'bangunan') || 
-                          (entry.bounds.getNorthEast().lat === entry.bounds.getSouthWest().lat && 
-                           entry.bounds.getNorthEast().lng === entry.bounds.getSouthWest().lng);
-            if (isPoint) {
-                adminMap.flyTo(entry.bounds.getCenter(), 15, { duration: 0.8 });
+            var isSinglePoint = (entry.featureCount === 1) || 
+                                (entry.bounds.getNorthEast().lat === entry.bounds.getSouthWest().lat && 
+                                 entry.bounds.getNorthEast().lng === entry.bounds.getSouthWest().lng);
+            if (isSinglePoint) {
+                adminMap.flyTo(entry.bounds.getCenter(), 14, { duration: 0.5 });
             } else {
-                adminMap.fitBounds(entry.bounds, { padding: [50, 50], maxZoom: 14, duration: 0.8 });
+                // Tampilkan seluruh sebaran titik atau poligon secara proporsional di layar
+                adminMap.fitBounds(entry.bounds, { padding: [60, 60], maxZoom: 13, duration: 0.5 });
             }
         }
 
-        // 5. Buka popup card di posisi pas fitur (seperti Gambar No. 2)
+        // 5. Buka popup card di posisi fitur setelah kamera selesai bergerak
         setTimeout(function() {
-            var targetLayer = null;
-            if (entry.layer && entry.layer.eachLayer) {
+            var targetLayer = entry.firstLayer;
+            if (!targetLayer && entry.layer && entry.layer.eachLayer) {
                 entry.layer.eachLayer(function(l) {
                     if (!targetLayer) targetLayer = l;
                 });
             }
-            if (targetLayer && targetLayer.openPopup) {
+            if (targetLayer && typeof targetLayer.openPopup === 'function') {
                 targetLayer.openPopup();
-            } else if (entry.firstLayer && entry.firstLayer.openPopup) {
-                entry.firstLayer.openPopup();
             } else if (entry.bounds && entry.bounds.isValid() && entry.popupHtml) {
                 adminMap.openPopup(entry.popupHtml, entry.bounds.getCenter());
             }
-            // Sesuaikan skala popup dengan level zoom saat ini
             updatePopupScale();
-        }, 320);
+        }, 550);
 
         showStudioToast('Menampilkan data spasial: ' + fileName);
     }
@@ -1780,6 +1830,22 @@
 
         studioCurrentPage = 1;
         updateStudioPagination();
+
+        // Jika ada layer preview sementara (kategori tidak dicentang di panel) dan user mencari kata kunci baru yang tidak cocok, bersihkan
+        if (activePreviewFileName && keyword) {
+            var activeCard = document.querySelector('[data-filename="' + activePreviewFileName + '"]');
+            var cardTitle = activeCard ? (activeCard.getAttribute('data-title') || '').toLowerCase() : '';
+            var cardFname = activePreviewFileName.toLowerCase();
+            if (!cardTitle.includes(keyword) && !cardFname.includes(keyword)) {
+                var prevEntry = layerCollection[activePreviewFileName];
+                if (prevEntry && !isCategoryCheckedInPanel(prevEntry.category)) {
+                    cleanupTemporaryPreviewLayers(null);
+                    activePreviewFileName = null;
+                    if (activeCard) activeCard.classList.remove('selected-card');
+                    adminMap.closePopup();
+                }
+            }
+        }
     }
 
     // Tombol Hapus / Reset Pencarian
@@ -1790,6 +1856,12 @@
             filterStudioFiles('');
             input.focus();
         }
+        cleanupTemporaryPreviewLayers(null);
+        activePreviewFileName = null;
+        document.querySelectorAll('.studio-file-card').forEach(function(c) {
+            c.classList.remove('selected-card');
+        });
+        adminMap.closePopup();
     }
 
     // Filter Kategori Tab
