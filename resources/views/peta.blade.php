@@ -1062,6 +1062,12 @@
                     </h5>
                     <ul class="bws-footer-links-list">
                         <li>
+                            <a href="https://sda.pu.go.id/balai/bwskalimantan1" target="_blank" rel="noopener noreferrer" title="Portal Resmi Balai Wilayah Sungai Kalimantan I Pontianak">
+                                <i class="fas fa-chevron-right text-muted" style="font-size: 9px;"></i> BWS Kalimantan I Pontianak
+                                <i class="fas fa-external-link-alt ml-auto text-muted" style="font-size: 8px; opacity: 0.6;"></i>
+                            </a>
+                        </li>
+                        <li>
                             <a href="https://pu.go.id" target="_blank" rel="noopener noreferrer" title="Portal Resmi Kementerian Pekerjaan Umum">
                                 <i class="fas fa-chevron-right text-muted" style="font-size: 9px;"></i> Kementerian Pekerjaan Umum
                                 <i class="fas fa-external-link-alt ml-auto text-muted" style="font-size: 8px; opacity: 0.6;"></i>
@@ -1074,19 +1080,7 @@
                             </a>
                         </li>
                         <li>
-                            <a href="https://data.go.id" target="_blank" rel="noopener noreferrer" title="Satu Data Indonesia">
-                                <i class="fas fa-chevron-right text-muted" style="font-size: 9px;"></i> Portal Satu Data Indonesia
-                                <i class="fas fa-external-link-alt ml-auto text-muted" style="font-size: 8px; opacity: 0.6;"></i>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="https://www.lapor.go.id" target="_blank" rel="noopener noreferrer" title="Layanan Aspirasi dan Pengaduan Online Rakyat">
-                                <i class="fas fa-chevron-right text-muted" style="font-size: 9px;"></i> Layanan SP4N LAPOR!
-                                <i class="fas fa-external-link-alt ml-auto text-muted" style="font-size: 8px; opacity: 0.6;"></i>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('kebijakan-privasi') }}" title="Kebijakan Privasi dan Tata Kelola Data Spasial">
+                            <a href="{{ route('kebijakan-privasi') }}" title="Kebijakan Privasi dan Tata Kelola Data Spasial SIPDIRA">
                                 <i class="fas fa-shield-alt text-muted" style="font-size: 10px;"></i> Kebijakan Privasi Data Spasial
                             </a>
                         </li>
@@ -1113,7 +1107,7 @@
                         </div>
                         <div>
                             <strong class="d-block text-dark">Telepon Layanan</strong>
-                            <a href="tel:+6281349497711" class="text-secondary text-decoration-none">+62 813-4949-7711</a>
+                            <a href="https://wa.me/6282144380839" target="_blank" rel="noopener noreferrer" class="text-secondary text-decoration-none" title="Hubungi via WhatsApp">+62 821-4438-0839</a>
                         </div>
                     </div>
                     <div class="bws-footer-contact-item">
@@ -1192,7 +1186,7 @@
                     <div class="mr-3 text-primary mt-1" style="font-size: 16px; width: 22px; text-align: center;"><i class="fas fa-phone-alt text-primary"></i></div>
                     <div>
                         <strong class="d-block text-dark font-weight-bold" style="font-size: 13.5px;">Telepon / WhatsApp Layanan</strong>
-                        <div class="text-muted small">+62 813-4949-7711</div>
+                        <div class="text-muted small"><a href="https://wa.me/6282144380839" target="_blank" rel="noopener noreferrer" class="text-secondary text-decoration-none">+62 821-4438-0839</a></div>
                     </div>
                 </div>
                 <div class="mb-3 d-flex align-items-start">
@@ -1210,7 +1204,7 @@
                     </div>
                 </div>
                 <div class="pt-3 border-top d-flex justify-content-between" style="gap: 10px;">
-                    <a href="https://wa.me/6281349497711" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success font-weight-bold flex-fill py-2 d-flex align-items-center justify-content-center shadow-xs" style="border-radius: 10px; gap: 6px;">
+                    <a href="https://wa.me/6282144380839" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success font-weight-bold flex-fill py-2 d-flex align-items-center justify-content-center shadow-xs" style="border-radius: 10px; gap: 6px;">
                         <i class="fab fa-whatsapp font-weight-bold" style="font-size: 15px;"></i> WhatsApp BWS
                     </a>
                     <a href="https://www.instagram.com/pu_sda_kalimantan1/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-danger font-weight-bold flex-fill py-2 d-flex align-items-center justify-content-center" style="border-radius: 10px; gap: 6px;">

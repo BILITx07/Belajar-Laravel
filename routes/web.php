@@ -10,6 +10,8 @@ use App\Http\Controllers\RegistrasiController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\CaptchaController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\FileSubmissionController;
+use App\Http\Controllers\NotificationController;
 use App\Models\User;
 
 /*
@@ -136,6 +138,28 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+
+    // ─── Verifikasi Upload File (Semua user auth) ───────────────────
+    Route::prefix('admin')->name('admin.')->group(function () {
+        // Admin & Superadmin: lihat riwayat submisi + upload baru
+        Route::get('/submissions', [FileSubmissionController::class, 'index'])->name('submissions.index');
+        Route::post('/submissions', [FileSubmissionController::class, 'store'])->name('submissions.store');
+
+        // Notifikasi
+        Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::get('/notifications/{id}/open', [NotificationController::class, 'open'])->name('notifications.open');
+        Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
+        Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+        Route::delete('/notifications/{id}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
+        Route::delete('/notifications', [NotificationController::class, 'destroyAll'])->name('notifications.destroy-all');
+
+        // Superadmin only: panel review
+        Route::middleware('role:superadmin')->group(function () {
+            Route::get('/review-files', [FileSubmissionController::class, 'reviewList'])->name('review.index');
+            Route::post('/review-files/{submission}/approve', [FileSubmissionController::class, 'approve'])->name('review.approve');
+            Route::post('/review-files/{submission}/reject', [FileSubmissionController::class, 'reject'])->name('review.reject');
+        });
+    });
 
     // Manajemen User (Hanya Super Admin)
     Route::middleware('role:superadmin')->group(function () {

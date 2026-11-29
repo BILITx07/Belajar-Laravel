@@ -273,165 +273,515 @@
             color: #0f172a;
         }
 
-        /* ── SUB-NAVBAR MENU NAVIGASI ADMIN: SEGMENTED PILL CONTAINER (SOLUSI 1) ── */
-        .bws-subnavbar {
-            background: #ffffff;
-            border-bottom: 1px solid var(--bws-border);
-            padding: 8px 28px;
+        /* ── OPSI 2: FIXED SLIM DARK-NAVY SIDEBAR (ELEGAN & BERWIBAWA) ── */
+        .bws-admin-wrapper {
+            display: flex;
+            min-height: 100vh;
+            background-color: var(--bws-bg-page);
+        }
+
+        /* 1. Sidebar Kiri Tetap (Fixed Navy) */
+        .bws-sidebar {
+            width: 256px;
+            background: linear-gradient(180deg, #090c24 0%, #0e1238 45%, #090c22 100%);
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 1050;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 4px 0 24px rgba(10, 14, 44, 0.28);
+            border-right: 1px solid rgba(255, 255, 255, 0.07);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Header Brand di Sidebar */
+        .bws-sidebar-brand {
+            height: 72px;
+            padding: 0 20px;
             display: flex;
             align-items: center;
-            justify-content: flex-start;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
-            position: sticky;
-            top: 84px;
-            z-index: 1030;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(0, 0, 0, 0.2);
+            text-decoration: none !important;
         }
 
-        .bws-segmented-nav {
-            display: inline-flex;
-            align-items: center;
-            background: #f1f5f9;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 4px;
-            gap: 4px;
+        .bws-sidebar-brand:hover {
+            text-decoration: none !important;
         }
 
-        .bws-segment-tab {
-            display: inline-flex;
+        .bws-sidebar-brand .logo-frame {
+            width: 40px;
+            height: 40px;
+            display: flex;
             align-items: center;
-            gap: 8px;
-            padding: 7px 16px;
-            border-radius: 8px;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-right: 12px;
+            transition: transform 0.2s ease;
+        }
+
+        .bws-sidebar-brand:hover .logo-frame {
+            transform: scale(1.05);
+        }
+
+        .bws-sidebar-brand-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.1;
+        }
+
+        .bws-sidebar-brand-title {
+            font-size: 1.05rem;
+            font-weight: 900;
+            letter-spacing: 2.2px;
+            color: #ffffff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .bws-sidebar-brand-sub {
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #fad605;
+        }
+
+        .bws-sidebar-instansi-badge {
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            color: rgba(255, 255, 255, 0.55);
+            text-transform: uppercase;
+            padding: 8px 20px 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Scroll Area Navigasi Menu */
+        .bws-sidebar-nav-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 12px 24px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+        }
+
+        .bws-sidebar-nav-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .bws-sidebar-nav-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.18);
+            border-radius: 4px;
+        }
+
+        /* Judul Kelompok Menu (Section Header) */
+        .bws-sidebar-section-title {
+            font-size: 0.63rem;
+            font-weight: 800;
+            letter-spacing: 1.4px;
+            color: #64748b;
+            text-transform: uppercase;
+            padding: 14px 10px 6px;
+        }
+
+        /* Item Navigasi Sidebar */
+        .bws-sidebar-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            margin-bottom: 4px;
+            border-radius: 10px;
+            color: #94a3b8;
             font-size: 0.84rem;
             font-weight: 600;
-            color: #64748b;
             text-decoration: none !important;
-            transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-            line-height: 1.2;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            border-left: 3px solid transparent;
         }
 
-        .bws-segment-tab i {
-            font-size: 0.88rem;
-            color: #94a3b8;
-            transition: all 0.18s ease;
+        .bws-sidebar-nav-item:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.06);
+            transform: translateX(3px);
         }
 
-        .bws-segment-tab:hover {
-            color: #0f172a;
-            background: rgba(255, 255, 255, 0.65);
+        .bws-sidebar-nav-item:hover .bws-sidebar-icon {
+            color: #fad605;
         }
 
-        .bws-segment-tab:hover i {
-            color: #10143a;
-        }
-
-        /* Status Aktif: Kartu Putih Timbul Mewah */
-        .bws-segment-tab.active {
-            background: #ffffff;
-            color: #10143a;
+        /* Menu Aktif (State Elegan & Berwibawa) */
+        .bws-sidebar-nav-item.active {
+            color: #ffffff;
+            background: linear-gradient(90deg, rgba(250, 214, 5, 0.16) 0%, rgba(250, 214, 5, 0.04) 100%);
+            border-left: 3.5px solid #fad605;
             font-weight: 700;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08), 0 1px 1px rgba(0, 0, 0, 0.04);
-            border: 1px solid rgba(226, 232, 240, 0.8);
         }
 
-        .bws-segment-tab.active i {
-            color: #10143a;
+        .bws-sidebar-nav-item.active .bws-sidebar-icon {
+            color: #fad605;
         }
 
-        .bws-dropdown-menu {
-            border: none;
-            border-radius: 10px;
-            box-shadow: 0 10px 28px rgba(0,0,0,0.12);
-            margin-top: 2px;
-            padding: 6px 0;
-            font-size: 0.85rem;
-            position: absolute;
-        }
-
-        /* Area jembatan tak terlihat di atas dropdown agar kursor tidak kehilangan fokus saat berpindah */
-        .bws-dropdown-menu::before {
-            content: '';
-            position: absolute;
-            top: -12px;
-            left: 0;
-            right: 0;
-            height: 14px;
-            background: transparent;
-        }
-
-        .bws-dropdown-item {
-            padding: 9px 18px;
-            color: #334155;
+        .bws-sidebar-icon {
+            width: 20px;
+            font-size: 0.95rem;
             display: flex;
             align-items: center;
-            font-weight: 500;
-            transition: background 0.15s ease;
+            justify-content: center;
+            color: #64748b;
+            transition: color 0.2s ease;
+            flex-shrink: 0;
         }
 
-        .bws-dropdown-item:hover {
-            background-color: #eff6ff;
-            color: #1d4ed8;
+        .bws-sidebar-label {
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
-        /* Tampilkan dropdown saat class .show aktif (dikontrol via JS dengan jeda waktu / delay toleransi) */
-        .bws-subnavbar .dropdown.show > .bws-dropdown-menu,
-        .bws-subnavbar .dropdown:focus-within > .bws-dropdown-menu,
-        .bws-dropdown-menu.show {
-            display: block !important;
+        /* Badge GIS / Angka Notifikasi */
+        .bws-sidebar-tag-gis {
+            font-size: 0.58rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            padding: 2px 6px;
+            border-radius: 6px;
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            line-height: 1;
         }
 
-        /* ── MULTI-LEVEL NESTED DROPDOWN (MASTER DATA > INFRASTRUKTUR) ── */
-        .dropdown-submenu {
-            position: relative;
+        .bws-sidebar-badge-count {
+            font-size: 0.62rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 12px;
+            background: #ef4444;
+            color: #ffffff;
+            line-height: 1.2;
+            box-shadow: 0 1px 4px rgba(239, 68, 68, 0.4);
         }
 
-        .dropdown-submenu > .dropdown-menu {
+        /* Footer Sidebar (Profil User Ringkas & Logout Cepat) */
+        .bws-sidebar-footer {
+            padding: 12px 14px;
+            background: rgba(0, 0, 0, 0.35);
+            border-top: 1px solid rgba(255, 255, 255, 0.07);
+            margin-top: auto;
+        }
+
+        .bws-sidebar-user-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            overflow: hidden;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #1e293b;
+            border: 1.5px solid #fad605;
+            color: #fad605;
+            font-weight: 800;
+            font-size: 0.78rem;
+        }
+
+        .bws-sidebar-user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .bws-sidebar-logout-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            background: rgba(239, 68, 68, 0.12);
+            color: #f87171;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.82rem;
+        }
+
+        .bws-sidebar-logout-btn:hover {
+            background: #ef4444;
+            color: #ffffff;
+            border-color: #ef4444;
+            transform: scale(1.05);
+        }
+
+        /* 2. Area Konten Utama Sebelah Kanan (Main Body) */
+        .admin-main-body {
+            margin-left: 256px;
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background: var(--bws-bg-page);
+            transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Topbar Bersih Mewah Sejajar Sidebar */
+        .bws-topbar-primary {
+            background: #ffffff;
+            min-height: 72px;
+            height: 72px;
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #0f172a;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+            position: sticky;
             top: 0;
-            left: 100%;
-            margin-top: -6px;
-            margin-left: -1px;
-            border-radius: 10px;
+            z-index: 1040;
+            border-bottom: 2px solid #fad605;
+        }
+
+        /* Tombol Hamburger Mobile (Presisi Sesuai Gambar 2) */
+        .bws-mobile-toggle {
             display: none;
-            border: none;
-            box-shadow: 0 10px 28px rgba(0,0,0,0.12);
-            padding: 6px 0;
-            min-width: 220px;
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            border: 1.5px solid #e2e8f0;
+            background: #ffffff;
+            color: #0f172a;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+            margin-right: 8px;
+            flex-shrink: 0;
         }
 
-        /* Bridge area so mouse moving diagonally into submenu does not close */
-        .dropdown-submenu > .dropdown-menu::before {
-            content: '';
-            position: absolute;
+        .bws-mobile-toggle:hover {
+            background: #f8fafc;
+            color: #1d4ed8;
+            border-color: #cbd5e1;
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+            transform: translateY(-1px);
+        }
+
+        .bws-mobile-toggle:active {
+            transform: scale(0.96);
+        }
+
+        /* Backdrop Gelap untuk Mobile Drawer */
+        .bws-sidebar-backdrop {
+            display: none;
+            position: fixed;
             top: 0;
-            left: -15px;
-            width: 18px;
+            left: 0;
+            right: 0;
             bottom: 0;
-            background: transparent;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(2px);
+            z-index: 1045;
         }
 
-        .dropdown-submenu:hover > .dropdown-menu,
-        .dropdown-submenu.show > .dropdown-menu,
-        .dropdown-submenu:focus-within > .dropdown-menu {
-            display: block !important;
+        @media (max-width: 991.98px) {
+            .bws-sidebar {
+                transform: translateX(-100%);
+            }
+            .bws-sidebar.show {
+                transform: translateX(0);
+            }
+            .admin-main-body {
+                margin-left: 0 !important;
+            }
+            .bws-mobile-toggle {
+                display: flex;
+            }
+            .bws-sidebar-backdrop.show {
+                display: block;
+            }
+            .bws-topbar-primary {
+                padding: 0 16px;
+            }
         }
 
-        .dropdown-submenu > a.dropdown-item::after {
+        /* ── FITUR CIUTKAN / HIDE SIDEBAR (TOMBOL HAMBURGER ICON-ONLY SESUAI GAMBAR 2) ── */
+        .bws-desktop-toggle {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            border: 1.5px solid #e2e8f0;
+            background: #ffffff;
+            color: #0f172a;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+            margin-right: 6px;
+            flex-shrink: 0;
+        }
+
+        .bws-desktop-toggle:hover {
+            background: #f8fafc;
+            color: #1d4ed8;
+            border-color: #cbd5e1;
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+            transform: translateY(-1px);
+        }
+
+        .bws-desktop-toggle:active {
+            transform: scale(0.96);
+        }
+
+        /* Saat Mode Collapsed (Icon-Only ~72px) Aktif */
+        .bws-sidebar-collapsed .bws-sidebar {
+            width: 72px;
+        }
+
+        .bws-sidebar-collapsed .admin-main-body {
+            margin-left: 72px;
+        }
+
+        /* Brand Header saat Collapsed: Logo PU Terpusat Bersih */
+        .bws-sidebar-collapsed .bws-sidebar-brand {
+            padding: 0;
+            justify-content: center;
+        }
+
+        .bws-sidebar-collapsed .bws-sidebar-brand .logo-frame {
+            margin-right: 0;
+        }
+
+        .bws-sidebar-collapsed .bws-sidebar-brand-text,
+        .bws-sidebar-collapsed .bws-sidebar-instansi-badge {
             display: none !important;
         }
 
-        .submenu-arrow {
-            font-size: 0.68rem;
-            color: #94a3b8;
-            margin-left: auto;
-            padding-left: 18px;
-            transition: color 0.15s ease, transform 0.15s ease;
+        /* Garis Pemisah Halus Pengganti Label Kelompok saat Collapsed */
+        .bws-sidebar-collapsed .bws-sidebar-section-title {
+            height: 1px;
+            margin: 14px 10px 8px;
+            padding: 0;
+            background: rgba(255, 255, 255, 0.08);
+            font-size: 0;
+            line-height: 0;
+            color: transparent;
+            overflow: hidden;
         }
 
-        .dropdown-submenu:hover .submenu-arrow,
-        .dropdown-submenu.show .submenu-arrow {
-            color: #1d4ed8;
-            transform: translateX(3px);
+        /* Item Navigasi saat Collapsed: Ikon Presisi di Tengah */
+        .bws-sidebar-collapsed .bws-sidebar-nav-item {
+            padding: 12px 0;
+            margin: 4px 8px;
+            justify-content: center;
+            border-left: none;
+            border-radius: 12px;
+        }
+
+        .bws-sidebar-collapsed .bws-sidebar-label,
+        .bws-sidebar-collapsed .bws-sidebar-tag-gis {
+            display: none !important;
+        }
+
+        .bws-sidebar-collapsed .bws-sidebar-icon {
+            font-size: 1.15rem;
+            width: auto;
+            margin: 0;
+        }
+
+        /* Status Aktif saat Collapsed */
+        .bws-sidebar-collapsed .bws-sidebar-nav-item.active {
+            background: rgba(250, 214, 5, 0.18);
+            box-shadow: 0 0 14px rgba(250, 214, 5, 0.2);
+        }
+
+        .bws-sidebar-collapsed .bws-sidebar-nav-item.active .bws-sidebar-icon {
+            color: #fad605;
+        }
+
+        /* Dot Notifikasi Merah di Pojok Ikon saat Collapsed */
+        .bws-sidebar-collapsed .bws-sidebar-badge-count {
+            position: absolute;
+            top: 6px;
+            right: 12px;
+            min-width: 8px;
+            width: 8px;
+            height: 8px;
+            padding: 0;
+            border-radius: 50%;
+            font-size: 0;
+            border: 1.5px solid #090c24;
+        }
+
+        /* Floating Tooltip Elegan saat Hover Ikon di Mode Collapsed */
+        .bws-sidebar-collapsed .bws-sidebar-nav-item::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            left: calc(100% + 14px);
+            top: 50%;
+            transform: translateY(-50%) translateX(-6px);
+            background: #090c24;
+            color: #ffffff;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            white-space: nowrap;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(250, 214, 5, 0.45);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease, transform 0.18s ease;
+            z-index: 1099;
+        }
+
+        .bws-sidebar-collapsed .bws-sidebar-nav-item::before {
+            content: '';
+            position: absolute;
+            left: calc(100% + 6px);
+            top: 50%;
+            transform: translateY(-50%) translateX(-6px);
+            border-width: 5px;
+            border-style: solid;
+            border-color: transparent #090c24 transparent transparent;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease, transform 0.18s ease;
+            z-index: 1099;
+        }
+
+        .bws-sidebar-collapsed .bws-sidebar-nav-item:hover::after,
+        .bws-sidebar-collapsed .bws-sidebar-nav-item:hover::before {
+            opacity: 1;
+            transform: translateY(-50%) translateX(0);
+        }
+
+        /* Footer Sidebar saat Collapsed */
+        .bws-sidebar-collapsed .bws-sidebar-footer {
+            padding: 12px 4px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .bws-sidebar-collapsed .bws-sidebar-footer .bws-user-meta,
+        .bws-sidebar-collapsed .bws-sidebar-footer form {
+            display: none !important;
+        }
+
+        .bws-sidebar-collapsed .bws-sidebar-user-avatar {
+            margin: 0 auto;
         }
 
         /* ── PROFIL DROPDOWN MENU POJOK KANAN (PERSIS GAMBAR REFERENSI BWS) ── */
@@ -489,242 +839,403 @@
 </head>
 <body>
 
-    <!-- ═══ 1. NAVBAR UTAMA ATAS (TEMA EXECUTIVE PU WHITE & GOLD SESUAI FOTO 2) ═══ -->
-    <header class="bws-topbar-primary">
-        <!-- Logo & Instansi Resmi (Sesuai Foto 2) -->
-        <div class="bws-brand-section">
-            <!-- 1. Lambang Daerah / Instansi PU + Teks Nama Instansi di Bawah -->
-            <a href="{{ route('admin.dashboard') }}" class="d-flex flex-column align-items-center text-decoration-none mr-1" title="Balai Wilayah Sungai Kalimantan I Pontianak">
-                <div class="qrop-emblem-wrap">
-                    <img src="{{ asset('img/logo-pu.svg') }}" alt="Logo Kementerian Pekerjaan Umum" style="width: 48px; height: 48px; object-fit: contain;">
-                </div>
-                <div class="qrop-emblem-text d-none d-sm-block">
-                    <div>BALAI WILAYAH SUNGAI</div>
-                    <div>KALIMANTAN I</div>
-                </div>
-            </a>
+    <div class="bws-admin-wrapper">
+        <!-- Backdrop Gelap untuk Tampilan Mobile -->
+        <div class="bws-sidebar-backdrop" id="bwsSidebarBackdrop"></div>
 
-            <!-- Garis Pembatas Vertikal Proporsional -->
-            <div class="qrop-nav-divider d-none d-sm-block"></div>
-
-            <!-- 2. Logo Brand Aplikasi Spasial: SIPDIRA SPASIAL -->
-            <a href="{{ route('admin.dashboard') }}" class="d-flex align-items-center text-decoration-none">
-                <!-- Logo Ikon Resmi SIPDIRA -->
-                <div class="mr-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 50px; height: 50px;">
-                    <img src="{{ asset('img/logo-sipdira.svg') }}" alt="Logo SIPDIRA" style="width: 100%; height: 100%; object-fit: contain;">
+        <!-- ═══ 1. SIDEBAR FIXED DARK NAVY (OPSI 2: ELEGAN & BERWIBAWA) ═══ -->
+        <aside class="bws-sidebar" id="bwsSidebar">
+            <!-- Header Brand di Sidebar -->
+            <a href="{{ route('admin.dashboard') }}" class="bws-sidebar-brand" title="SIPDIRA Spasial BWS Kalimantan I">
+                <div class="logo-frame">
+                    <img src="{{ asset('img/logo-pu.svg') }}" alt="Logo Kementerian PU" style="width: 38px; height: 38px; object-fit: contain;">
                 </div>
-                <div class="d-flex flex-column" style="line-height: 1.05;">
-                    <span class="qrop-word-main">SIPDIRA</span>
-                    <span class="qrop-word-sub">SPASIAL</span>
+                <div class="bws-sidebar-brand-text">
+                    <span class="bws-sidebar-brand-title">SIPDIRA</span>
+                    <span class="bws-sidebar-brand-sub">SPASIAL</span>
                 </div>
             </a>
-        </div>
 
-        <!-- Tombol Aksi & Profil Petugas -->
-        <div class="bws-topbar-actions">
-            <!-- Fullscreen Toggle -->
-            <a href="#" class="bws-action-icon d-none d-sm-flex" onclick="toggleFullScreen(event)" title="Layar Penuh">
-                <i class="fas fa-expand"></i>
-            </a>
+            <!-- Sub-label Instansi Resmi -->
+            <div class="bws-sidebar-instansi-badge">
+                <i class="fas fa-water text-warning"></i> BWS KALIMANTAN I
+            </div>
 
-            <!-- NOTIFIKASI AKTIVITAS KHUSUS SUPER ADMIN -->
-            @if(Auth::check() && (Auth::user()->isSuperAdmin() || Auth::user()->role === 'superadmin'))
-            @php
-                $recentLogs = \App\Helpers\ActivityLogger::getRecent(5);
-                $countLogs = count($recentLogs);
-            @endphp
-            <div class="dropdown no-arrow position-relative">
-                <a class="bws-action-icon position-relative" 
-                   href="#" 
-                   id="adminNotifDropdown" 
-                   role="button" 
-                   data-toggle="dropdown" 
-                   aria-haspopup="true" 
-                   aria-expanded="false" 
-                   title="Pusat Notifikasi Admin">
-                    <i class="fas fa-bell"></i>
-                    @if($countLogs > 0)
-                    <span class="bws-notif-badge">
-                        {{ $countLogs }}
-                    </span>
+            <!-- Scrollable Navigation Items -->
+            <div class="bws-sidebar-nav-scroll">
+                <!-- 1. NAVIGASI UTAMA -->
+                <div class="bws-sidebar-section-title">Navigasi Utama</div>
+
+                <!-- Dashboard -->
+                <a href="{{ route('admin.dashboard') }}" class="bws-sidebar-nav-item {{ request()->routeIs('admin.dashboard', 'dashboard', 'admin.index') ? 'active' : '' }}" data-tooltip="Dashboard">
+                    <div class="bws-sidebar-icon"><i class="fas fa-th-large"></i></div>
+                    <span class="bws-sidebar-label">Dashboard</span>
+                </a>
+
+                <!-- Peta Spasial -->
+                <a href="{{ route('admin.preview-peta') }}" class="bws-sidebar-nav-item {{ request()->routeIs('admin.preview-peta') ? 'active' : '' }}" data-tooltip="Peta Spasial (GIS)" title="Buka Halaman Peta Spasial Layar Penuh">
+                    <div class="bws-sidebar-icon"><i class="fas fa-map-marked-alt"></i></div>
+                    <span class="bws-sidebar-label">Peta Spasial</span>
+                    <span class="bws-sidebar-tag-gis">GIS</span>
+                </a>
+
+                <!-- 2. MANAJEMEN DATA -->
+                <div class="bws-sidebar-section-title">Manajemen Data</div>
+
+                <!-- Master Data GIS -->
+                <a href="{{ route('admin.kelola-gis') }}" class="bws-sidebar-nav-item {{ request()->routeIs('admin.kelola-gis', 'admin.data-gis') ? 'active' : '' }}" data-tooltip="Master Data GIS">
+                    <div class="bws-sidebar-icon"><i class="fas fa-layer-group"></i></div>
+                    <span class="bws-sidebar-label">Master Data GIS</span>
+                </a>
+
+                <!-- Verifikasi File -->
+                @php
+                    $pendingCount = auth()->check() ? \App\Models\FileSubmission::when(!auth()->user()->isSuperAdmin(), fn($q) => $q->where('user_id', auth()->id()))->where('status','pending')->count() : 0;
+                @endphp
+                <a href="{{ auth()->user()->isSuperAdmin() ? route('admin.review.index') : route('admin.submissions.index') }}"
+                   class="bws-sidebar-nav-item {{ request()->routeIs('admin.submissions.*', 'admin.review.*') ? 'active' : '' }}"
+                   data-tooltip="Verifikasi File">
+                    <div class="bws-sidebar-icon"><i class="fas fa-shield-alt"></i></div>
+                    <span class="bws-sidebar-label">Verifikasi File</span>
+                    @if($pendingCount > 0)
+                    <span class="bws-sidebar-badge-count">{{ $pendingCount }}</span>
                     @endif
                 </a>
-                
-                <div class="dropdown-menu dropdown-menu-right shadow-lg border-0 animated--grow-in mt-2 p-0" 
-                     aria-labelledby="adminNotifDropdown" 
-                     style="border-radius: 14px; min-width: 330px; max-width: 380px; overflow: hidden; z-index: 1060; box-shadow: 0 10px 30px rgba(15,23,42,0.15) !important;">
-                    
-                    <!-- Header Dropdown Notifikasi -->
-                    <div class="d-flex align-items-center justify-content-between px-3 py-2.5 bg-white border-bottom">
-                        <div class="d-flex align-items-center">
-                            <div class="rounded-circle d-flex align-items-center justify-content-center mr-2" style="width: 28px; height: 28px; background: #eff6ff; color: #1d4ed8; font-size: 0.8rem;">
-                                <i class="fas fa-bell"></i>
-                            </div>
-                            <span class="font-weight-bold text-dark" style="font-size: 0.88rem;">Pemberitahuan Sistem</span>
-                        </div>
-                        <span class="badge badge-light border text-primary font-weight-bold px-2 py-1" style="font-size: 0.72rem; border-radius: 6px; background: #eff6ff; border-color: #bfdbfe;">
-                            {{ $countLogs }} Aktivitas Baru
-                        </span>
-                    </div>
 
-                    <!-- Daftar Item Notifikasi -->
-                    <div class="list-group list-group-flush" style="font-size: 12px; max-height: 320px; overflow-y: auto;">
-                        @forelse($recentLogs as $log)
-                            @php
-                                $act = strtolower($log['action'] ?? 'update');
-                                $palette = match($act) {
-                                    'upload'     => ['bg' => '#ecfdf5', 'color' => '#059669', 'icon' => 'fa-cloud-upload-alt'],
-                                    'delete'     => ['bg' => '#fef2f2', 'color' => '#dc2626', 'icon' => 'fa-trash-alt'],
-                                    'restore'    => ['bg' => '#eff6ff', 'color' => '#1d4ed8', 'icon' => 'fa-undo'],
-                                    'clear_logs' => ['bg' => '#f1f5f9', 'color' => '#475569', 'icon' => 'fa-broom'],
-                                    'rename'     => ['bg' => '#fffbeb', 'color' => '#d97706', 'icon' => 'fa-pen'],
-                                    default      => ['bg' => '#f0fdf4', 'color' => '#15803d', 'icon' => 'fa-database'],
-                                };
-                            @endphp
-                            <div class="list-group-item d-flex align-items-start py-2.5 px-3 border-bottom notif-item" style="transition: background 0.15s ease;">
-                                <div class="rounded-circle d-flex align-items-center justify-content-center mr-2 mt-1 flex-shrink-0" style="width: 32px; height: 32px; background: {{ $palette['bg'] }}; color: {{ $palette['color'] }}; font-size: 0.78rem;">
-                                    <i class="fas {{ $palette['icon'] }}"></i>
-                                </div>
-                                <div class="flex-grow-1" style="line-height: 1.35;">
-                                    <div class="d-flex align-items-center justify-content-between mb-0.5">
-                                        <span class="font-weight-bold text-dark" style="font-size: 0.82rem;">{{ $log['user'] ?? 'Petugas' }}</span>
-                                        <small class="text-muted" style="font-size: 0.7rem;">
-                                            {{ \Carbon\Carbon::parse($log['time'])->locale('id')->diffForHumans() }}
-                                        </small>
-                                    </div>
-                                    <div class="text-secondary small" style="font-size: 0.78rem; word-break: break-word;">
-                                        {{ $log['description'] ?? '-' }}
-                                    </div>
-                                </div>
-                            </div>
-                        @empty
-                            <div class="p-4 text-center text-muted small">
-                                <i class="fas fa-check-circle text-success mb-2 d-block fa-2x" style="opacity: 0.6;"></i>
-                                <span class="font-weight-bold text-dark d-block">Tidak ada aktivitas baru</span>
-                                <span class="text-muted" style="font-size: 0.75rem;">Semua riwayat sistem up-to-date.</span>
-                            </div>
-                        @endforelse
-                    </div>
+                <!-- 3. ADMINISTRASI & SISTEM (SUPER ADMIN) -->
+                @if(Auth::check() && (Auth::user()->isSuperAdmin() || Auth::user()->role === 'superadmin'))
+                <div class="bws-sidebar-section-title">Pengaturan & Audit</div>
 
-                    <!-- Footer Link Menuju Riwayat Aktivitas -->
-                    <div class="p-2 text-center border-top bg-light">
-                        <a href="{{ route('admin.activity-logs') }}" class="small font-weight-bold text-primary d-inline-block py-1 text-decoration-none">
-                            <i class="fas fa-history mr-1"></i> Buka Seluruh Riwayat Aktivitas &raquo;
-                        </a>
-                    </div>
-                </div>
+                <!-- Manajemen User -->
+                <a href="{{ route('users.index') }}" class="bws-sidebar-nav-item {{ request()->routeIs('users.*') ? 'active' : '' }}" data-tooltip="Manajemen User">
+                    <div class="bws-sidebar-icon"><i class="fas fa-user-friends"></i></div>
+                    <span class="bws-sidebar-label">Manajemen User</span>
+                </a>
+
+                <!-- Log Aktivitas -->
+                <a href="{{ route('admin.activity-logs') }}" class="bws-sidebar-nav-item {{ request()->routeIs('admin.activity-logs*') ? 'active' : '' }}" data-tooltip="Log Aktivitas">
+                    <div class="bws-sidebar-icon"><i class="fas fa-history"></i></div>
+                    <span class="bws-sidebar-label">Log Aktivitas</span>
+                </a>
+                @endif
             </div>
-            @endif
+        </aside>
 
-            <!-- Profile Dropdown Ultra-Modern & Elegan -->
-            <div class="dropdown">
-                <div class="bws-user-trigger" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" id="dropdownUserMenu" title="Menu Akun: {{ Auth::user()->name ?? 'Petugas' }}">
-                    <div class="position-relative">
-                        <div class="bws-user-avatar-frame">
-                            @if(Auth::check() && Auth::user()->avatar_url)
-                                <img src="{{ Auth::user()->avatar_url }}" alt="Foto {{ Auth::user()->name }}">
-                            @else
-                                <span>{{ Auth::user()->initials ?? 'AB' }}</span>
-                            @endif
+        <!-- ═══ 2. KONTEN AREA KANAN (TOPBAR + MAIN CONTENT) ═══ -->
+        <div class="admin-main-body">
+            <!-- ═══ TOPBAR UTAMA ATAS (Desain Bersih, Elegan, Profesional) ═══ -->
+            <header class="bws-topbar-primary">
+                <div class="d-flex align-items-center" style="gap: 12px;">
+                    <!-- Tombol Hamburger Mobile -->
+                    <button type="button" class="bws-mobile-toggle" id="bwsMobileToggle" aria-label="Buka Menu Sidebar">
+                        <i class="fas fa-bars"></i>
+                    </button>
+
+                    <!-- Tombol Ciutkan / Tampilkan Menu Desktop (Hide/Show Icon Only) -->
+                    <button type="button" class="bws-desktop-toggle d-none d-lg-inline-flex" id="bwsDesktopToggle" title="Sembunyikan / Tampilkan Label Menu (Ciutkan Sidebar)">
+                        <i class="fas fa-bars"></i>
+                    </button>
+
+                    <!-- Judul & Status Sistem (Tata Letak Presisi & Tipografi Modern) -->
+                    <div class="d-none d-md-flex flex-column justify-content-center" style="line-height: 1.2;">
+                        <div class="d-flex align-items-center" style="gap: 8px;">
+                            <span class="font-weight-bold text-dark" style="font-size: 0.94rem; letter-spacing: -0.2px; font-family: 'Plus Jakarta Sans', sans-serif;">
+                                Sistem Informasi Peta Daerah Irigasi
+                            </span>
+                            <span class="badge px-2 py-0.5" style="font-size: 0.65rem; font-weight: 700; border-radius: 5px; background: #eff6ff; color: #1d4ed8; border: 1px solid #dbeafe; letter-spacing: 0.4px;">
+                                BWS KALIMANTAN I
+                            </span>
                         </div>
-                        <span class="position-absolute" style="width: 9.5px; height: 9.5px; background: #10b981; border: 1.5px solid #ffffff; border-radius: 50%; bottom: -1px; right: -1px; box-shadow: 0 0 4px rgba(16, 185, 129, 0.6);" title="Status: Online / Aktif"></span>
+                        <div class="d-flex align-items-center" style="gap: 6px; font-size: 0.72rem; margin-top: 2px;">
+                            <span class="badge badge-pill px-2 py-0.5 d-inline-flex align-items-center" style="background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; font-weight: 600; font-size: 0.68rem; gap: 4px;">
+                                <span style="width: 6px; height: 6px; border-radius: 50%; background: #16a34a; display: inline-block; box-shadow: 0 0 5px rgba(22, 163, 74, 0.6);"></span>
+                                Sistem Spasial Aktif
+                            </span>
+                            <span class="text-muted" style="font-size: 0.68rem;">&bull;</span>
+                            <span class="text-muted font-weight-medium" style="font-size: 0.7rem;">Terhubung ke Repositori GIS</span>
+                        </div>
                     </div>
-                    <div class="bws-user-info">
-                        <span class="bws-user-name">
-                            {{ Auth::user()->name ?? 'Petugas BWSK' }}
-                        </span>
-                        <span class="bws-user-role">
-                            {{ Auth::user()->role_label ?? 'Super Admin' }}
-                        </span>
-                    </div>
-                    <i class="fas fa-chevron-down bws-user-chevron"></i>
                 </div>
 
-                <!-- Dropdown Menu Profil Modern -->
-                <div class="dropdown-menu dropdown-menu-right profile-popup-menu shadow-lg border-0 animated--grow-in mt-2 p-0" aria-labelledby="dropdownUserMenu" style="border-radius: 14px; min-width: 235px; overflow: hidden; box-shadow: 0 10px 30px rgba(15,23,42,0.18) !important;">
-                    <!-- Header Profil Card Mini -->
-                    <div class="px-3 py-3 border-bottom" style="background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);">
-                        <div class="d-flex align-items-center" style="gap: 12px;">
-                            <div class="rounded-circle d-flex align-items-center justify-content-center text-white font-weight-bold shadow-xs overflow-hidden flex-shrink-0" style="width: 42px; height: 42px; background: linear-gradient(135deg, #10143a, #1c2262); font-size: 0.95rem; border: 2.5px solid #fad605; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
-                                @if(Auth::check() && Auth::user()->avatar_url)
-                                    <img src="{{ Auth::user()->avatar_url }}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;">
-                                @else
-                                    <span>{{ Auth::user()->initials ?? 'AB' }}</span>
+                <!-- Tombol Aksi & Profil Petugas -->
+                <div class="bws-topbar-actions">
+                    <!-- Fullscreen Toggle -->
+                    <a href="#" class="bws-action-icon d-none d-sm-flex" onclick="toggleFullScreen(event)" title="Layar Penuh">
+                        <i class="fas fa-expand"></i>
+                    </a>
+
+                    <!-- ═══ NOTIFIKASI TERPUSAT — SATU LONCENG UNTUK SEMUA ═══ -->
+                    @if(Auth::check())
+                    @php
+                        // Notifikasi dari sistem verifikasi file (db)
+                        $unreadNotifs = \App\Models\Notification::where('user_id', Auth::id())
+                            ->where('is_read', false)
+                            ->latest()
+                            ->take(5)
+                            ->get();
+                        $unreadCount = \App\Models\Notification::where('user_id', Auth::id())->where('is_read', false)->count();
+
+                        // Log aktivitas (hanya tampil di dropdown jika superadmin)
+                        $recentLogs = Auth::user()->isSuperAdmin() ? \App\Helpers\ActivityLogger::getRecent(4) : [];
+                        $countLogs  = count($recentLogs);
+
+                        // Total badge = unread notif saja (lebih akurat)
+                        $totalBadge = $unreadCount;
+                    @endphp
+                    <div class="dropdown no-arrow position-relative" id="bellDropdownWrapper">
+                        <!-- Tombol Lonceng -->
+                        <a class="bws-action-icon position-relative"
+                           href="#"
+                           id="bellDropdownToggle"
+                           role="button"
+                           data-toggle="dropdown"
+                           aria-haspopup="true"
+                           aria-expanded="false"
+                           title="Pusat Notifikasi">
+                            <i class="fas fa-bell"></i>
+                            @if($totalBadge > 0)
+                            <span class="bws-notif-badge" id="bellBadgeCount">{{ $totalBadge > 99 ? '99+' : $totalBadge }}</span>
+                            @endif
+                        </a>
+
+                        <!-- Dropdown Panel Notifikasi -->
+                        <div class="dropdown-menu dropdown-menu-right shadow-lg border-0 animated--grow-in mt-2 p-0"
+                             aria-labelledby="bellDropdownToggle"
+                             style="border-radius:16px;min-width:360px;max-width:400px;overflow:hidden;z-index:1060;box-shadow:0 12px 36px rgba(15,23,42,0.18)!important;">
+
+                            <!-- Header -->
+                            <div class="d-flex align-items-center justify-content-between px-4 py-3 border-bottom"
+                                 style="background:linear-gradient(135deg,#10143a 0%,#1c2262 100%);">
+                                <div class="d-flex align-items-center" style="gap:10px;">
+                                    <div style="width:30px;height:30px;background:rgba(250,214,5,0.2);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                                        <i class="fas fa-bell" style="color:#fad605;font-size:0.85rem;"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-weight-bold text-white" style="font-size:0.88rem;line-height:1.1;">Pusat Notifikasi</div>
+                                        <div style="font-size:0.68rem;color:rgba(255,255,255,0.6);">{{ Auth::user()->name }}</div>
+                                    </div>
+                                </div>
+                                <div id="bellHeaderActions">
+                                    @if($unreadCount > 0)
+                                    <button type="button" onclick="markAllNotificationsAsRead(event)"
+                                            class="btn btn-xs py-1 px-2 font-weight-bold shadow-sm"
+                                            style="background:#ef4444;color:#fff;font-size:0.68rem;border-radius:10px;border:none;cursor:pointer;transition:all 0.15s ease;"
+                                            title="Klik untuk tandai semua sudah dibaca & bersihkan daftar">
+                                        <i class="fas fa-check-double mr-1"></i> <span id="bellUnreadText">{{ $unreadCount }} Tandai Dibaca</span>
+                                    </button>
+                                    @else
+                                    <span style="background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.7);font-size:0.68rem;font-weight:600;padding:3px 8px;border-radius:10px;">
+                                        Semua terbaca
+                                    </span>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <div style="max-height:380px;overflow-y:auto;" id="bellDropdownBody">
+
+                                <!-- Notifikasi Verifikasi File (HANYA YANG BELUM DIBACA / PENDING) -->
+                                <div id="verifikasiFileSection" style="{{ $unreadNotifs->isEmpty() ? 'display:none;' : '' }}">
+                                    <div class="px-3 pt-3 pb-1 d-flex align-items-center justify-content-between">
+                                        <span style="font-size:0.68rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:0.8px;">Verifikasi File</span>
+                                        <a href="javascript:void(0)" onclick="markAllNotificationsAsRead(event)" style="font-size:0.7rem;color:#3b82f6;text-decoration:none;">
+                                            Tandai semua dibaca
+                                        </a>
+                                    </div>
+                                    <div id="notifListContainer">
+                                        @foreach($unreadNotifs as $notif)
+                                        @php
+                                            $nIcon  = match($notif->type) { 'new_upload'=>'fa-cloud-upload-alt','approved'=>'fa-check-circle','rejected'=>'fa-times-circle',default=>'fa-bell' };
+                                            $nColor = match($notif->type) { 'new_upload'=>'#3b82f6','approved'=>'#059669','rejected'=>'#ef4444',default=>'#64748b' };
+                                            $nBg    = match($notif->type) { 'new_upload'=>'#eff6ff','approved'=>'#ecfdf5','rejected'=>'#fef2f2',default=>'#f1f5f9' };
+                                        @endphp
+                                        <div id="notif-item-{{ $notif->id }}" class="notif-unread-item position-relative" style="border-bottom:1px solid #f1f5f9;transition:all 0.25s ease;">
+                                            <div class="d-flex align-items-start px-3 py-2" style="gap:10px;background:#fafcff;">
+                                                <a href="{{ route('admin.notifications.open', $notif->id) }}" class="d-flex align-items-start text-decoration-none flex-grow-1" style="gap:10px;">
+                                                    <div style="width:34px;height:34px;background:{{ $nBg }};color:{{ $nColor }};border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0;margin-top:1px;">
+                                                        <i class="fas {{ $nIcon }}"></i>
+                                                    </div>
+                                                    <div class="flex-grow-1" style="line-height:1.4;">
+                                                        <div class="font-weight-bold text-dark" style="font-size:0.8rem;">
+                                                            @if($notif->type==='new_upload') File Baru Menunggu Verifikasi
+                                                            @elseif($notif->type==='approved') File Disetujui ✅
+                                                            @else File Ditolak ❌
+                                                            @endif
+                                                        </div>
+                                                        <div class="text-secondary" style="font-size:0.74rem;line-height:1.35;">{{ Str::limit($notif->message, 55) }}</div>
+                                                        <div style="font-size:0.68rem;color:#94a3b8;margin-top:2px;">
+                                                            <i class="far fa-clock mr-1"></i>{{ $notif->created_at->locale('id')->diffForHumans() }}
+                                                            <span class="text-primary font-weight-bold ml-1">&bull; Klik untuk buka &raquo;</span>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                                <!-- Tombol Hapus/Tandai Dibaca Cepat -->
+                                                <button type="button" class="btn btn-sm btn-light border-0 rounded-circle text-muted flex-shrink-0"
+                                                        style="width:24px;height:24px;padding:0;display:flex;align-items:center;justify-content:center;font-size:0.75rem;margin-top:4px;"
+                                                        onclick="dismissNotification(event, {{ $notif->id }})"
+                                                        title="Tandai dibaca (hilangkan dari notifikasi)">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+
+                                <!-- Empty state jika tidak ada unread notif dan tidak ada logs -->
+                                <div id="notifEmptyState" class="text-center py-5 px-3" style="{{ ($unreadNotifs->isEmpty() && count($recentLogs) === 0) ? '' : 'display:none;' }}">
+                                    <i class="fas fa-check-circle fa-2x mb-2 d-block" style="color:#10b981;opacity:0.5;"></i>
+                                    <div class="font-weight-bold text-dark" style="font-size:0.85rem;">Tidak ada notifikasi baru</div>
+                                    <div class="text-muted" style="font-size:0.74rem;">Semua sudah dibaca & sistem berjalan lancar.</div>
+                                </div>
+
+                                <!-- Log Aktivitas (hanya superadmin) -->
+                                @if(Auth::user()->isSuperAdmin() && count($recentLogs) > 0)
+                                <div class="px-3 pt-3 pb-1">
+                                    <span style="font-size:0.68rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:0.8px;">Log Aktivitas Sistem</span>
+                                </div>
+                                @foreach($recentLogs as $log)
+                                @php
+                                    $act = strtolower($log['action'] ?? 'update');
+                                    $lPalette = match($act) {
+                                        'upload','upload_pending' => ['bg'=>'#ecfdf5','color'=>'#059669','icon'=>'fa-cloud-upload-alt'],
+                                        'approve'   => ['bg'=>'#ecfdf5','color'=>'#059669','icon'=>'fa-check-circle'],
+                                        'reject'    => ['bg'=>'#fef2f2','color'=>'#dc2626','icon'=>'fa-times-circle'],
+                                        'delete'    => ['bg'=>'#fef2f2','color'=>'#dc2626','icon'=>'fa-trash-alt'],
+                                        'restore'   => ['bg'=>'#eff6ff','color'=>'#1d4ed8','icon'=>'fa-undo'],
+                                        'rename'    => ['bg'=>'#fffbeb','color'=>'#d97706','icon'=>'fa-pen'],
+                                        'backup'    => ['bg'=>'#f0fdf4','color'=>'#15803d','icon'=>'fa-download'],
+                                        default     => ['bg'=>'#f0fdf4','color'=>'#15803d','icon'=>'fa-database'],
+                                    };
+                                @endphp
+                                <div class="d-flex align-items-start px-3 py-2" style="gap:10px;border-bottom:1px solid #f1f5f9;">
+                                    <div style="width:34px;height:34px;background:{{ $lPalette['bg'] }};color:{{ $lPalette['color'] }};border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:0.82rem;flex-shrink:0;margin-top:1px;">
+                                        <i class="fas {{ $lPalette['icon'] }}"></i>
+                                    </div>
+                                    <div class="flex-grow-1" style="line-height:1.4;">
+                                        <div class="font-weight-bold text-dark" style="font-size:0.8rem;">{{ $log['user'] ?? 'Petugas' }}</div>
+                                        <div class="text-muted" style="font-size:0.74rem;line-height:1.35;">{{ Str::limit($log['description'] ?? '-', 55) }}</div>
+                                        <div style="font-size:0.68rem;color:#94a3b8;margin-top:2px;">
+                                            {{ \Carbon\Carbon::parse($log['time'])->locale('id')->diffForHumans() }}
+                                        </div>
+                                    </div>
+                                </div>
+                                @endforeach
+                                @endif
+
+                                <!-- Empty state -->
+                                @if($unreadNotifs->isEmpty() && count($recentLogs) === 0)
+                                <div class="text-center py-5 px-3">
+                                    <i class="fas fa-check-circle fa-2x mb-2 d-block" style="color:#10b981;opacity:0.5;"></i>
+                                    <div class="font-weight-bold text-dark" style="font-size:0.85rem;">Tidak ada notifikasi baru</div>
+                                    <div class="text-muted" style="font-size:0.74rem;">Semua sudah terbaca & sistem berjalan normal.</div>
+                                </div>
                                 @endif
                             </div>
-                            <div class="d-flex flex-column justify-content-center" style="min-width: 0; flex: 1;">
-                                <div class="font-weight-bold text-truncate" style="font-size: 0.9rem; line-height: 1.25; color: #0f172a;">
-                                    {{ Auth::user()->name ?? 'Petugas' }}
+
+                            <!-- Footer -->
+                            <div class="border-top" style="background:#f8fafc;">
+                                <div class="d-flex" style="border-top:1px solid #e2e8f0;">
+                                    <a href="{{ route('admin.notifications.index') }}"
+                                       class="flex-fill text-center py-2 font-weight-bold text-primary text-decoration-none"
+                                       style="font-size:0.78rem;border-right:1px solid #e2e8f0;transition:background 0.15s;"
+                                       onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='transparent'">
+                                        <i class="fas fa-bell mr-1"></i> Semua Notifikasi
+                                    </a>
+                                    @if(Auth::user()->isSuperAdmin())
+                                    <a href="{{ route('admin.activity-logs') }}"
+                                       class="flex-fill text-center py-2 font-weight-bold text-secondary text-decoration-none"
+                                       style="font-size:0.78rem;transition:background 0.15s;"
+                                       onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='transparent'">
+                                        <i class="fas fa-history mr-1"></i> Log Aktivitas
+                                    </a>
+                                    @endif
                                 </div>
-                                <div class="text-truncate mb-1.5" style="font-size: 0.76rem; line-height: 1.2; color: #64748b;">
-                                    {{ Auth::user()->email ?? '' }}
-                                </div>
-                                <span class="badge border font-weight-bold px-2 py-0.5" style="font-size: 0.68rem; border-radius: 6px; background: rgba(16,20,58,0.06); color: #10143a; border-color: rgba(16,20,58,0.18); width: fit-content;">
-                                    {{ Auth::user()->role_label ?? 'Admin' }}
-                                </span>
                             </div>
                         </div>
                     </div>
+                    @endif
 
-                    <!-- Item Menu -->
-                    <div class="py-1">
-                        <a class="profile-popup-item" href="{{ route('profile') }}">
-                            <i class="fas fa-user-cog text-primary"></i>
-                            <span>Pengaturan Akun</span>
-                        </a>
+                    <!-- Profile Dropdown Ultra-Modern & Elegan -->
+                    <div class="dropdown">
+                        <div class="bws-user-trigger" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" id="dropdownUserMenu" title="Menu Akun: {{ Auth::user()->name ?? 'Petugas' }}">
+                            <div class="position-relative">
+                                <div class="bws-user-avatar-frame">
+                                    @if(Auth::check() && Auth::user()->avatar_url)
+                                        <img src="{{ Auth::user()->avatar_url }}" alt="Foto {{ Auth::user()->name }}" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode(Auth::user()->name ?? 'User') }}&background=10143a&color=fad605';">
+                                    @else
+                                        <span>{{ Auth::user()->initials ?? 'AB' }}</span>
+                                    @endif
+                                </div>
+                                <span class="position-absolute" style="width: 9.5px; height: 9.5px; background: #10b981; border: 1.5px solid #ffffff; border-radius: 50%; bottom: -1px; right: -1px; box-shadow: 0 0 4px rgba(16, 185, 129, 0.6);" title="Status: Online / Aktif"></span>
+                            </div>
+                            <div class="bws-user-info justify-content-center">
+                                <span class="bws-user-name" style="color: #d97706; font-weight: 800; font-size: 0.84rem; letter-spacing: 0.2px;">
+                                    {{ Auth::user()->name ?? 'Petugas BWSK' }}
+                                </span>
+                            </div>
+                            <i class="fas fa-chevron-down bws-user-chevron"></i>
+                        </div>
+
+                        <!-- Dropdown Menu Profil Modern -->
+                        <div class="dropdown-menu dropdown-menu-right profile-popup-menu shadow-lg border-0 animated--grow-in mt-2 p-0" aria-labelledby="dropdownUserMenu" style="border-radius: 14px; min-width: 235px; overflow: hidden; box-shadow: 0 10px 30px rgba(15,23,42,0.18) !important;">
+                            <!-- Header Profil Card Mini -->
+                            <div class="px-3 py-3 border-bottom" style="background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);">
+                                <div class="d-flex align-items-center" style="gap: 12px;">
+                                    <div class="rounded-circle d-flex align-items-center justify-content-center text-white font-weight-bold shadow-xs overflow-hidden flex-shrink-0" style="width: 42px; height: 42px; background: linear-gradient(135deg, #10143a, #1c2262); font-size: 0.95rem; border: 2.5px solid #fad605; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+                                        @if(Auth::check() && Auth::user()->avatar_url)
+                                            <img src="{{ Auth::user()->avatar_url }}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode(Auth::user()->name ?? 'User') }}&background=10143a&color=fad605';">
+                                        @else
+                                            <span>{{ Auth::user()->initials ?? 'AB' }}</span>
+                                        @endif
+                                    </div>
+                                    <div class="d-flex flex-column justify-content-center" style="min-width: 0; flex: 1;">
+                                        <div class="font-weight-bold text-truncate" style="font-size: 0.92rem; line-height: 1.25; color: #0f172a; letter-spacing: -0.2px;">
+                                            {{ Auth::user()->name ?? 'Petugas' }}
+                                        </div>
+                                        <div class="text-truncate text-muted mt-0.5 mb-1.5" style="font-size: 0.75rem; line-height: 1.2;">
+                                            {{ Auth::user()->email ?? '' }}
+                                        </div>
+                                        <div>
+                                            @if(Auth::check() && (Auth::user()->isSuperAdmin() || Auth::user()->role === 'superadmin'))
+                                            <span class="d-inline-flex align-items-center shadow-2xs" style="gap: 5px; padding: 2.5px 10px; border-radius: 20px; font-size: 0.67rem; font-weight: 800; background: #10143a; color: #fad605; border: 1px solid rgba(250,214,5,0.5);">
+                                                <i class="fas fa-crown" style="font-size: 0.62rem;"></i> Super Admin
+                                            </span>
+                                            @else
+                                            <span class="d-inline-flex align-items-center shadow-2xs" style="gap: 5px; padding: 2.5px 10px; border-radius: 20px; font-size: 0.67rem; font-weight: 700; background: #fffbeb; color: #b45309; border: 1px solid #fde68a;">
+                                                <i class="fas fa-shield-alt" style="font-size: 0.62rem;"></i> Staff Administrator
+                                            </span>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Item Menu -->
+                            <div class="py-1">
+                                <a class="profile-popup-item" href="{{ route('profile') }}">
+                                    <i class="fas fa-user-cog text-primary"></i>
+                                    <span>Pengaturan Akun</span>
+                                </a>
+                            </div>
+                            <div class="dropdown-divider my-0"></div>
+                            <form action="{{ route('logout') }}" method="POST" class="m-0 p-1">
+                                @csrf
+                                <button type="submit" class="profile-popup-item logout border-0 bg-transparent w-100 text-left" style="border-radius: 8px;">
+                                    <i class="fas fa-power-off text-danger"></i>
+                                    <span>Keluar Sistem</span>
+                                </button>
+                            </form>
+                        </div>
                     </div>
-                    <div class="dropdown-divider my-0"></div>
-                    <form action="{{ route('logout') }}" method="POST" class="m-0 p-1">
-                        @csrf
-                        <button type="submit" class="profile-popup-item logout border-0 bg-transparent w-100 text-left" style="border-radius: 8px;">
-                            <i class="fas fa-power-off text-danger"></i>
-                            <span>Keluar Sistem</span>
-                        </button>
-                    </form>
                 </div>
-            </div>
+            </header>
+
+            <!-- ═══ 3. KONTEN UTAMA HALAMAN ═══ -->
+            <main class="admin-main-container">
+                @yield('content')
+            </main>
         </div>
-    </header>
-
-    <!-- ═══ 2. MENU NAVIGASI ADMIN SEKUNDER: SEGMENTED PILL CONTAINER (SOLUSI 1) ═══ -->
-    @if(!request()->routeIs('profile'))
-    <nav class="bws-subnavbar">
-        <div class="bws-segmented-nav">
-            <!-- 1. Dashboard -->
-            <a href="{{ route('admin.dashboard') }}" class="bws-segment-tab {{ request()->routeIs('admin.dashboard', 'dashboard', 'admin.index') ? 'active' : '' }}">
-                <i class="fas fa-th-large"></i>
-                <span>Dashboard</span>
-            </a>
-
-            <!-- 2. Master Data -->
-            <a href="{{ route('admin.kelola-gis') }}" class="bws-segment-tab {{ request()->routeIs('admin.kelola-gis', 'admin.data-gis') ? 'active' : '' }}">
-                <i class="fas fa-layer-group"></i>
-                <span>Master Data</span>
-            </a>
-
-            <!-- 3. Manajemen User (Hanya Super Admin) -->
-            @if(Auth::check() && (Auth::user()->isSuperAdmin() || Auth::user()->role === 'superadmin'))
-            <a href="{{ route('users.index') }}" class="bws-segment-tab {{ request()->routeIs('users.*') ? 'active' : '' }}">
-                <i class="fas fa-user-friends"></i>
-                <span>Manajemen User</span>
-            </a>
-            @endif
-
-            <!-- 4. Log Aktivitas (Hanya Super Admin) -->
-            @if(Auth::check() && (Auth::user()->isSuperAdmin() || Auth::user()->role === 'superadmin'))
-            <a href="{{ route('admin.activity-logs') }}" class="bws-segment-tab {{ request()->routeIs('admin.activity-logs*') ? 'active' : '' }}">
-                <i class="fas fa-history"></i>
-                <span>Log Aktivitas</span>
-            </a>
-            @endif
-        </div>
-    </nav>
-    @endif
-
-    <!-- ═══ 3. KONTEN UTAMA HALAMAN ═══ -->
-    <main class="admin-main-container">
-        @yield('content')
-    </main>
+    </div>
 
     <!-- Scripts -->
     <script src="{{ asset('sbadmin/vendor/jquery/jquery.min.js') }}"></script>
@@ -741,70 +1252,120 @@
             }
         }
 
-        // Delay / Jeda waktu toleransi saat memilih menu dropdown (Master Data)
+        // Toggle Sidebar Navigasi (Desktop Hide/Show Icon-Only & Mobile Drawer)
         $(document).ready(function() {
-            var dropdownTimers = {};
+            // Restore status preferensi collapsed dari LocalStorage
+            var savedCollapsed = localStorage.getItem('bws_sidebar_collapsed');
+            if (savedCollapsed === 'true' && window.innerWidth >= 992) {
+                $('.bws-admin-wrapper').addClass('bws-sidebar-collapsed');
+            }
 
-            $('.bws-subnavbar .dropdown').each(function(idx) {
-                var $dropdown = $(this);
-                var $menu = $dropdown.find('> .bws-dropdown-menu');
-                var $toggle = $dropdown.find('> [data-toggle="dropdown"]');
-                var timerKey = 'dd_timer_' + idx;
+            // Fungsi Toggle Desktop (Sembunyikan Label Teks, Tampilkan Hanya Ikon Fitur)
+            function toggleDesktopSidebar() {
+                var $wrapper = $('.bws-admin-wrapper');
+                $wrapper.toggleClass('bws-sidebar-collapsed');
+                var isCollapsed = $wrapper.hasClass('bws-sidebar-collapsed');
+                localStorage.setItem('bws_sidebar_collapsed', isCollapsed ? 'true' : 'false');
 
-                $dropdown.on('mouseenter', function() {
-                    if (dropdownTimers[timerKey]) {
-                        clearTimeout(dropdownTimers[timerKey]);
-                        dropdownTimers[timerKey] = null;
-                    }
-                    $dropdown.addClass('show');
-                    $menu.addClass('show');
-                    $toggle.attr('aria-expanded', 'true');
-                });
-
-                $dropdown.on('mouseleave', function() {
-                    dropdownTimers[timerKey] = setTimeout(function() {
-                        $dropdown.removeClass('show');
-                        $menu.removeClass('show');
-                        $toggle.attr('aria-expanded', 'false');
-                        $dropdown.find('.dropdown-submenu').removeClass('show');
-                        $dropdown.find('.dropdown-submenu > .dropdown-menu').removeClass('show');
-                    }, 400); // Delay 400ms agar kursor tidak langsung keluar/tertutup saat hendak memilih
-                });
-            });
-
-            // Submenu delay (Irigasi & Infrastruktur)
-            $('.dropdown-submenu').each(function(sIdx) {
-                var $submenu = $(this);
-                var $subMenuList = $submenu.find('> .dropdown-menu');
-                var sTimerKey = 'sub_timer_' + sIdx;
-
-                $submenu.on('mouseenter', function() {
-                    if (dropdownTimers[sTimerKey]) {
-                        clearTimeout(dropdownTimers[sTimerKey]);
-                        dropdownTimers[sTimerKey] = null;
-                    }
-                    $submenu.addClass('show');
-                    $subMenuList.addClass('show');
-                });
-
-                $submenu.on('mouseleave', function() {
-                    dropdownTimers[sTimerKey] = setTimeout(function() {
-                        $submenu.removeClass('show');
-                        $subMenuList.removeClass('show');
-                    }, 350); // Delay 350ms toleransi kursor berpindah
-                });
-            });
-
-            // Tutup dropdown jika user klik di luar
-            $(document).on('click', function(e) {
-                if (!$(e.target).closest('.bws-subnavbar .dropdown').length) {
-                    $('.bws-subnavbar .dropdown').removeClass('show');
-                    $('.bws-subnavbar .bws-dropdown-menu').removeClass('show');
-                    $('.dropdown-submenu').removeClass('show');
-                    $('.dropdown-submenu > .dropdown-menu').removeClass('show');
+                // Jika sedang membuka peta Leaflet, segarkan ukuran peta agar tidak terpotong
+                if (window.leafletMap && typeof window.leafletMap.invalidateSize === 'function') {
+                    setTimeout(function() { window.leafletMap.invalidateSize(); }, 320);
                 }
+            }
+
+            $('#bwsDesktopToggle').on('click', function(e) {
+                e.preventDefault();
+                toggleDesktopSidebar();
+            });
+
+            // Mobile Sidebar Drawer Toggle
+            $('#bwsMobileToggle').on('click', function(e) {
+                e.preventDefault();
+                $('#bwsSidebar').toggleClass('show');
+                $('#bwsSidebarBackdrop').toggleClass('show');
+            });
+
+            $('#bwsSidebarBackdrop').on('click', function() {
+                $('#bwsSidebar').removeClass('show');
+                $(this).removeClass('show');
             });
         });
+
+        // ─── Manajemen Notifikasi (Hilang saat dibaca) ───────────
+        function updateNotifUI(remainingCount) {
+            var $badge = $('#bellBadgeCount');
+            if (remainingCount <= 0) {
+                $badge.fadeOut(200, function() { $(this).remove(); });
+                $('#bellHeaderActions').html('<span style="background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.7);font-size:0.68rem;font-weight:600;padding:3px 8px;border-radius:10px;">Semua terbaca</span>');
+                $('#verifikasiFileSection').slideUp(250);
+                $('#notifEmptyState').fadeIn(250);
+            } else {
+                $badge.text(remainingCount > 99 ? '99+' : remainingCount);
+                $('#bellUnreadText').text(remainingCount + ' Tandai Dibaca');
+            }
+        }
+
+        function dismissNotification(e, notifId) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            var $item = $('#notif-item-' + notifId);
+            $item.css({
+                'transition': 'all 0.25s ease',
+                'opacity': '0',
+                'transform': 'translateX(30px)'
+            });
+
+            setTimeout(function() {
+                $item.remove();
+                var currentItems = $('#notifListContainer .notif-unread-item').length;
+                updateNotifUI(currentItems);
+            }, 250);
+
+            var csrfToken = $('meta[name="csrf-token"]').attr('content');
+            $.ajax({
+                url: '/admin/notifications/' + notifId + '/read',
+                type: 'POST',
+                headers: { 'X-CSRF-TOKEN': csrfToken },
+                dataType: 'json',
+                success: function(res) {
+                    if (res && typeof res.remaining !== 'undefined') {
+                        updateNotifUI(res.remaining);
+                    }
+                }
+            });
+        }
+
+        function markAllNotificationsAsRead(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            $('#notifListContainer .notif-unread-item').css({
+                'transition': 'all 0.25s ease',
+                'opacity': '0',
+                'transform': 'translateX(30px)'
+            });
+
+            setTimeout(function() {
+                $('#notifListContainer').empty();
+                updateNotifUI(0);
+            }, 250);
+
+            var csrfToken = $('meta[name="csrf-token"]').attr('content');
+            $.ajax({
+                url: '{{ route("admin.notifications.read-all") }}',
+                type: 'POST',
+                headers: { 'X-CSRF-TOKEN': csrfToken },
+                dataType: 'json',
+                success: function() {
+                    updateNotifUI(0);
+                }
+            });
+        }
     </script>
     @stack('scripts')
 </body>

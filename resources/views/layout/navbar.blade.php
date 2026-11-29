@@ -321,7 +321,7 @@
             <a class="nav-link dropdown-toggle d-flex align-items-center user-pill-qrop" href="#" id="userMenuBtn" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Menu Akun: {{ Auth::user()->name }}">
                 <div class="rounded-circle text-white d-flex align-items-center justify-content-center mr-2 shadow-xs overflow-hidden flex-shrink-0" style="width: 32px; height: 32px; background: linear-gradient(135deg, #1d4ed8, #1e40af); border: 2px solid #facc15; font-size: 0.78rem; font-weight: 800;">
                     @if(Auth::check() && Auth::user()->avatar_url)
-                        <img src="{{ Auth::user()->avatar_url }}" alt="Foto" style="width: 100%; height: 100%; object-fit: cover;">
+                        <img src="{{ Auth::user()->avatar_url }}" alt="Foto" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode(Auth::user()->name ?? 'User') }}&background=10143a&color=fad605';">
                     @else
                         <span>{{ Auth::user()->initials ?? 'AB' }}</span>
                     @endif
@@ -337,7 +337,7 @@
                     <div class="d-flex align-items-center" style="gap: 12px;">
                         <div class="rounded-circle text-white d-flex align-items-center justify-content-center shadow-xs overflow-hidden flex-shrink-0" style="width: 42px; height: 42px; background: linear-gradient(135deg, #1d4ed8, #1e40af); border: 2.5px solid #facc15; font-size: 0.95rem; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
                             @if(Auth::check() && Auth::user()->avatar_url)
-                                <img src="{{ Auth::user()->avatar_url }}" alt="Foto" style="width: 100%; height: 100%; object-fit: cover;">
+                                <img src="{{ Auth::user()->avatar_url }}" alt="Foto" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode(Auth::user()->name ?? 'User') }}&background=10143a&color=fad605';">
                             @else
                                 <span>{{ Auth::user()->initials ?? 'AB' }}</span>
                             @endif
@@ -422,7 +422,7 @@
                         <i class="fas fa-phone-alt text-success mr-3 mt-1 fa-lg"></i>
                         <div>
                             <strong>Telepon / Layanan:</strong><br>
-                            <a href="tel:+6281349497711" class="text-dark text-decoration-none font-weight-bold">+62 813-4949-7711</a>
+                            <a href="https://wa.me/6282144380839" target="_blank" rel="noopener noreferrer" class="text-dark text-decoration-none font-weight-bold">+62 821-4438-0839</a>
                         </div>
                     </div>
                     <div class="list-group-item d-flex align-items-start py-2.5 px-3">
