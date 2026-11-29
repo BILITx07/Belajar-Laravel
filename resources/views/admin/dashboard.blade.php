@@ -164,6 +164,60 @@
         border-color: #2563eb;
         color: #ffffff;
     }
+
+    /* ── TOMBOL AKSI CEPAT BUKA PETA SPASIAL (HEADER DASHBOARD) ── */
+    .bws-header-map-btn {
+        background: linear-gradient(135deg, #10143a 0%, #1e2560 100%);
+        color: #ffffff !important;
+        border: 1.5px solid #fad605;
+        border-radius: 20px;
+        padding: 6px 16px 6px 14px;
+        height: 38px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.82rem;
+        letter-spacing: 0.2px;
+        text-decoration: none !important;
+        box-shadow: 0 4px 14px rgba(16, 20, 58, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        cursor: pointer;
+    }
+    .bws-header-map-btn:hover {
+        background: linear-gradient(135deg, #181d52 0%, #252f7a 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(16, 20, 58, 0.26), 0 0 0 3px rgba(250, 214, 5, 0.25);
+        border-color: #fad605;
+        color: #ffffff !important;
+    }
+    .bws-header-map-btn:active {
+        transform: scale(0.98);
+    }
+    .bws-map-btn-icon {
+        color: #fad605;
+        font-size: 0.95rem;
+        filter: drop-shadow(0 1px 2px rgba(0,0,0,0.3));
+    }
+    .bws-map-btn-badge {
+        background: rgba(250, 214, 5, 0.18);
+        color: #fad605;
+        border: 1px solid rgba(250, 214, 5, 0.4);
+        padding: 2px 7px;
+        border-radius: 10px;
+        font-size: 0.65rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .bws-map-btn-arrow {
+        font-size: 0.72rem;
+        color: rgba(255, 255, 255, 0.75);
+        transition: transform 0.2s ease;
+    }
+    .bws-header-map-btn:hover .bws-map-btn-arrow {
+        transform: translateX(3px);
+        color: #ffffff;
+    }
 </style>
 @endpush
 
@@ -173,12 +227,15 @@
     <!-- ═══ HEADER BREADCRUMB & AKSI CEPAT (PERSIS REFERENSI FEWS BWS) ═══ -->
     <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between mb-4 pb-1" style="gap: 14px;">
         <div>
-            <div class="d-flex align-items-center" style="gap: 8px;">
+            <div class="d-flex align-items-center" style="gap: 10px;">
                 <h4 class="font-weight-bold mb-0" style="letter-spacing: 0.4px; font-size: 1.15rem; color: #1e293b;">
                     DASHBOARD UTAMA
                 </h4>
-                <span class="badge badge-primary px-2 py-1 font-weight-bold" style="font-size: 0.72rem; border-radius: 6px; background: #174ea6;">
-                    SIPDIRA &bull; BWSK I
+                <span class="d-inline-flex align-items-center" style="gap: 7px; padding: 3px 12px; border-radius: 20px; background: #f8fafc; border: 1.5px solid #cbd5e1; box-shadow: 0 1px 3px rgba(15,23,42,0.04);">
+                    <span style="width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 6px rgba(16,185,129,0.8); display: inline-block;"></span>
+                    <span style="font-size: 0.74rem; font-weight: 800; color: #10143a; letter-spacing: 0.4px;">SIPDIRA</span>
+                    <span style="color: #cbd5e1; font-size: 0.7rem;">&bull;</span>
+                    <span style="font-size: 0.74rem; font-weight: 700; color: #d97706; letter-spacing: 0.3px;">BWSK I</span>
                 </span>
             </div>
             <p class="text-muted small mb-0 mt-1" style="font-size: 0.82rem;">
@@ -186,9 +243,9 @@
             </p>
         </div>
 
-        <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
-            <span class="badge badge-light border text-secondary px-3 py-2 font-weight-bold shadow-sm" style="border-radius: 20px; font-size: 0.8rem; background: #ffffff; border-color: #e2e8f0;">
-                <i class="fas fa-calendar-alt text-primary mr-2"></i> {{ \Carbon\Carbon::now()->locale('id')->isoFormat('dddd, D MMMM Y') }}
+        <div class="d-flex align-items-center" style="gap: 10px;">
+            <span class="badge badge-light border text-secondary px-3 py-2 font-weight-bold shadow-sm" style="border-radius: 20px; font-size: 0.8rem; background: #ffffff; border-color: #e2e8f0; height: 38px; display: inline-flex; align-items: center;">
+                <i class="far fa-calendar-alt text-primary mr-2"></i> {{ \Carbon\Carbon::now()->locale('id')->isoFormat('dddd, D MMMM Y') }}
             </span>
         </div>
     </div>
@@ -289,7 +346,7 @@
                             <i class="fas fa-map-marked-alt"></i>
                         </div>
                     </div>
-                    <div class="siperisda-value">{{ $statistik['total_dir'] ?? 12 }}<span class="siperisda-unit">DIR</span></div>
+                    <div class="siperisda-value">{{ $statistik['total_dir'] ?? 14 }}<span class="siperisda-unit">DIR</span></div>
                 </div>
                 <div class="siperisda-footer">
                     <span>Kewenangan BWSK I</span>
@@ -502,12 +559,12 @@
                     <span>Rekapitulasi Eksekutif Daerah Irigasi (DIR) BWS Kalimantan I</span>
                 </h5>
                 <small class="text-muted" style="font-size: 0.78rem;">
-                    Inventarisasi luasan baku, fungsional, rasio pengairan sawah, dan status operasional di Kalimantan Barat
+                    Inventarisasi luasan baku, fungsional, rasio pengairan sawah, dan status operasional di Kalimantan Barat dari data spasial GeoJSON terverifikasi
                 </small>
             </div>
         </div>
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" style="font-size: 0.84rem;">
+            <table class="table table-hover align-middle mb-0" id="rekapDirTable" style="font-size: 0.84rem;">
                 <thead style="background: #f8fafc; color: #475569; font-weight: 700; border-bottom: 2px solid #e2e8f0;">
                     <tr>
                         <th width="4%" class="text-center">No.</th>
@@ -520,7 +577,7 @@
                         <th width="10%" class="text-center">Status</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody id="rekapDirTableBody">
                     @php
                         $sumBaku = 0;
                         $sumFung = 0;
@@ -546,7 +603,7 @@
                                 default      => 'bg-warning'
                             };
                         @endphp
-                        <tr>
+                        <tr class="rekap-dir-row">
                             <td class="text-center text-muted font-weight-bold">{{ $idx + 1 }}</td>
                             <td class="text-center">
                                 <span class="badge badge-light border text-monospace font-weight-bold text-dark px-1.5 py-1" style="font-size: 0.72rem; border-radius: 5px;">
@@ -621,6 +678,24 @@
                 </tfoot>
                 @endif
             </table>
+        </div>
+
+        <!-- Footer Paginasi Tabel Rekapitulasi (5 atau 10 Data per Halaman) -->
+        <div class="panel-card-footer px-3 py-2.5 bg-light border-top d-flex flex-column flex-sm-row align-items-center justify-content-between" style="border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; gap: 10px;">
+            <div id="dirTablePageInfo" class="text-muted font-weight-bold" style="font-size: 0.76rem;">
+                Menampilkan 1-10 dari {{ count($lokasi) }} data DIR
+            </div>
+            <div class="d-flex align-items-center" style="gap: 8px;">
+                <label class="text-muted small mb-0 d-none d-sm-inline" style="font-size: 0.74rem;">Tampilkan:</label>
+                <select id="dirTablePageSize" class="custom-select custom-select-sm" style="width: 75px; font-size: 0.74rem; height: 28px; border-radius: 6px;" onchange="changeDirTablePageSize(this.value)">
+                    <option value="5">5</option>
+                    <option value="10" selected>10</option>
+                    <option value="25">25</option>
+                </select>
+                <div id="dirTablePaginationButtons" class="d-flex align-items-center" style="gap: 3px;">
+                    <!-- Tombol Navigasi Halaman -->
+                </div>
+            </div>
         </div>
     </div>
 
@@ -794,6 +869,75 @@
             el.classList.remove('active');
         });
         if (btn) btn.classList.add('active');
+    }
+
+    // ═══ SISTEM PAGINASI TABEL REKAPITULASI EKSEKUTIF DAERAH IRIGASI (DIR) ═══
+    var dirTableCurrentPage = 1;
+    var dirTablePageSize = 10;
+
+    function renderDirTablePagination() {
+        var rows = Array.from(document.querySelectorAll('#rekapDirTableBody tr.rekap-dir-row'));
+        var totalRows = rows.length;
+        if (totalRows === 0) return;
+
+        var totalPages = Math.ceil(totalRows / dirTablePageSize) || 1;
+        if (dirTableCurrentPage > totalPages) dirTableCurrentPage = totalPages;
+        if (dirTableCurrentPage < 1) dirTableCurrentPage = 1;
+
+        var startIdx = (dirTableCurrentPage - 1) * dirTablePageSize;
+        var endIdx = Math.min(startIdx + dirTablePageSize, totalRows);
+
+        rows.forEach(function(row, idx) {
+            if (idx >= startIdx && idx < endIdx) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        // Update teks informasi baris
+        var infoEl = document.getElementById('dirTablePageInfo');
+        if (infoEl) {
+            infoEl.innerText = 'Menampilkan ' + (startIdx + 1) + '-' + endIdx + ' dari ' + totalRows + ' data DIR';
+        }
+
+        // Render tombol navigasi halaman
+        var btnContainer = document.getElementById('dirTablePaginationButtons');
+        if (btnContainer) {
+            var html = '';
+            var prevDisabled = (dirTableCurrentPage === 1);
+            html += '<button type="button" class="btn btn-xs ' + (prevDisabled ? 'btn-light text-muted border-0' : 'btn-outline-primary') + ' py-0 px-2 font-weight-bold" style="font-size:0.72rem; height:28px; min-width:28px; border-radius:6px;" onclick="gotoDirTablePage(' + (dirTableCurrentPage - 1) + ')" ' + (prevDisabled ? 'disabled' : '') + ' title="Halaman Sebelumnya"><i class="fas fa-chevron-left"></i></button>';
+
+            for (var p = 1; p <= totalPages; p++) {
+                var isCur = (p === dirTableCurrentPage);
+                html += '<button type="button" class="btn btn-xs ' + (isCur ? 'btn-primary shadow-xs' : 'btn-light border') + ' py-0 px-2.5 font-weight-bold" style="font-size:0.72rem; height:28px; min-width:28px; border-radius:6px;' + (isCur ? 'background:#1d4ed8; border-color:#1d4ed8;' : '') + '" onclick="gotoDirTablePage(' + p + ')">' + p + '</button>';
+            }
+
+            var nextDisabled = (dirTableCurrentPage === totalPages);
+            html += '<button type="button" class="btn btn-xs ' + (nextDisabled ? 'btn-light text-muted border-0' : 'btn-outline-primary') + ' py-0 px-2 font-weight-bold" style="font-size:0.72rem; height:28px; min-width:28px; border-radius:6px;" onclick="gotoDirTablePage(' + (dirTableCurrentPage + 1) + ')" ' + (nextDisabled ? 'disabled' : '') + ' title="Halaman Selanjutnya"><i class="fas fa-chevron-right"></i></button>';
+
+            btnContainer.innerHTML = html;
+        }
+    }
+
+    function gotoDirTablePage(p) {
+        dirTableCurrentPage = p;
+        renderDirTablePagination();
+    }
+
+    function changeDirTablePageSize(size) {
+        dirTablePageSize = parseInt(size, 10) || 10;
+        dirTableCurrentPage = 1;
+        renderDirTablePagination();
+    }
+
+    // Inisialisasi paginasi tabel saat dokumen selesai dimuat
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+        renderDirTablePagination();
+    } else {
+        document.addEventListener('DOMContentLoaded', function() {
+            renderDirTablePagination();
+        });
     }
 </script>
 @endpush

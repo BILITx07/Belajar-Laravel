@@ -26,6 +26,27 @@
     </div>
     @endif
 
+    {{-- ⏳ Info khusus staff: file masuk pending --}}
+    @if(session('info'))
+    <div class="alert alert-dismissible fade show shadow-sm mb-4" role="alert"
+         style="border-radius:10px;border-left:4px solid #f59e0b;background:#fffbeb;border:1px solid #fde68a;">
+        <div class="d-flex align-items-start" style="gap:10px;">
+            <i class="fas fa-hourglass-half fa-lg mt-1" style="color:#d97706;"></i>
+            <div class="flex-grow-1">
+                <strong style="color:#92400e;">File Menunggu Verifikasi</strong>
+                <div style="color:#78350f;font-size:0.88rem;margin-top:2px;">{{ session('info') }}</div>
+                <a href="{{ route('admin.submissions.index') }}" class="btn btn-sm mt-2 font-weight-bold"
+                   style="background:#d97706;color:#fff;border-radius:7px;font-size:0.78rem;padding:4px 12px;">
+                    <i class="fas fa-list mr-1"></i> Lihat Status Pengiriman
+                </a>
+            </div>
+        </div>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    @endif
+
     @if(session('error'))
     <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" role="alert" style="border-radius:10px;border-left:4px solid #ef4444;">
         <div class="d-flex align-items-center">

@@ -85,7 +85,7 @@ class User extends Authenticatable
     public function getAvatarUrlAttribute(): ?string
     {
         if (!empty($this->avatar)) {
-            return asset('storage/' . $this->avatar);
+            return '/storage/' . ltrim($this->avatar, '/');
         }
         return null;
     }
@@ -116,5 +116,20 @@ class User extends Authenticatable
     public function isViewer(): bool
     {
         return !in_array(strtolower($this->role ?? ''), ['admin', 'superadmin']);
+    }
+
+    public function notifications()
+    {
+        return $this->hasMany(\App\Models\Notification::class);
+    }
+
+    public function fileSubmissions()
+    {
+        return $this->hasMany(\App\Models\FileSubmission::class);
+    }
+
+    public function getUnreadNotificationsCountAttribute(): int
+    {
+        return $this->notifications()->where('is_read', false)->count();
     }
 }

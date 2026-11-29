@@ -39,11 +39,25 @@ class ProfileController extends Controller
         $user->name = $request->name;
 
         if ($request->hasFile('avatar')) {
-            if ($user->avatar && \Illuminate\Support\Facades\Storage::disk('public')->exists($user->avatar)) {
-                \Illuminate\Support\Facades\Storage::disk('public')->delete($user->avatar);
+            if ($user->avatar) {
+                if (\Illuminate\Support\Facades\Storage::disk('public')->exists($user->avatar)) {
+                    \Illuminate\Support\Facades\Storage::disk('public')->delete($user->avatar);
+                }
+                $oldPublic = public_path('storage/' . $user->avatar);
+                if (file_exists($oldPublic)) {
+                    @unlink($oldPublic);
+                }
             }
             $path = $request->file('avatar')->store('avatars', 'public');
             $user->avatar = $path;
+
+            // Salin juga ke public/storage agar selalu bisa dilayani langsung di Windows
+            $publicDest = public_path('storage/' . $path);
+            $publicDir = dirname($publicDest);
+            if (!file_exists($publicDir)) {
+                @mkdir($publicDir, 0755, true);
+            }
+            @copy(storage_path('app/public/' . $path), $publicDest);
         }
 
         $user->save();

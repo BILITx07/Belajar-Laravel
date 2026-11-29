@@ -1,0 +1,276 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\FileSubmission;
+use App\Models\Notification;
+use App\Models\User;
+use App\Helpers\ActivityLogger;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
+
+class FileSubmissionController extends Controller
+{
+    // ─────────────────────────────────────────────────────────────────
+    // ADMIN: Lihat riwayat file yang sudah dikirim
+    // ─────────────────────────────────────────────────────────────────
+    public function index(Request $request)
+    {
+        $search     = trim($request->input('search', ''));
+        $filterStatus = $request->input('status', 'all');
+        $perPage    = (int) $request->input('per_page', 10);
+        if (!in_array($perPage, [10, 25, 50])) $perPage = 10;
+
+        $query = FileSubmission::with(['uploader', 'reviewer'])
+            ->when(!auth()->user()->isSuperAdmin(), fn($q) => $q->where('user_id', auth()->id()))
+            ->when($search, fn($q) => $q->where('original_name', 'like', "%{$search}%"))
+            ->when($filterStatus !== 'all', fn($q) => $q->where('status', $filterStatus))
+            ->latest();
+
+        $submissions = $query->paginate($perPage)->withQueryString();
+
+        $stats = [
+            'pending'  => FileSubmission::when(!auth()->user()->isSuperAdmin(), fn($q) => $q->where('user_id', auth()->id()))->where('status', 'pending')->count(),
+            'approved' => FileSubmission::when(!auth()->user()->isSuperAdmin(), fn($q) => $q->where('user_id', auth()->id()))->where('status', 'approved')->count(),
+            'rejected' => FileSubmission::when(!auth()->user()->isSuperAdmin(), fn($q) => $q->where('user_id', auth()->id()))->where('status', 'rejected')->count(),
+            'total'    => FileSubmission::when(!auth()->user()->isSuperAdmin(), fn($q) => $q->where('user_id', auth()->id()))->count(),
+        ];
+
+        return view('admin.submissions.index', compact('submissions', 'stats', 'search', 'filterStatus', 'perPage'));
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // ADMIN/STAFF: Upload file → masuk antrian PENDING
+    // Dipanggil dari: form upload kelola_gis (via AdminController)
+    //                 dan form upload halaman submissions
+    // ─────────────────────────────────────────────────────────────────
+    public function store(Request $request)
+    {
+        @ini_set('memory_limit', '1024M');
+        @set_time_limit(300);
+
+        // Ambil file dari salah satu field (kompatibel dengan form lama & baru)
+        $rawFiles = $request->file('file_geojson') ?? $request->file('geojson_files');
+
+        if (!$rawFiles) {
+            $msg = 'Silakan pilih minimal satu file untuk diunggah.';
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            return redirect()->back()->with('error', $msg);
+        }
+
+        $files      = is_array($rawFiles) ? $rawFiles : [$rawFiles];
+        $kategori   = $request->input('kategori', 'auto');
+        $catatan    = $request->input('catatan');
+        $pendingDir = storage_path('app/pending');
+
+        if (!\Illuminate\Support\Facades\File::exists($pendingDir)) {
+            \Illuminate\Support\Facades\File::makeDirectory($pendingDir, 0755, true);
+        }
+
+        $submitted = [];
+        $failed    = [];
+
+        foreach ($files as $file) {
+            if (!$file || !$file->isValid()) {
+                $failed[] = ($file ? $file->getClientOriginalName() : '?') . ' (file tidak valid)';
+                continue;
+            }
+
+            $originalName = $file->getClientOriginalName();
+            $ext          = strtolower($file->getClientOriginalExtension());
+
+            if (!in_array($ext, ['json', 'geojson', 'zip'])) {
+                $failed[] = $originalName . ' (format harus .geojson, .json, atau .zip)';
+                continue;
+            }
+
+            // Nama unik agar tidak bentrok
+            $storedName = time() . '_' . auth()->id() . '_' . $originalName;
+            $file->move($pendingDir, $storedName);
+
+            $submission = FileSubmission::create([
+                'user_id'       => auth()->id(),
+                'original_name' => $originalName,
+                'stored_name'   => $storedName,
+                'kategori'      => $kategori,
+                'size'          => file_exists($pendingDir . '/' . $storedName)
+                                    ? filesize($pendingDir . '/' . $storedName) : 0,
+                'file_type'     => $ext,
+                'status'        => 'pending',
+                'catatan'       => $catatan,
+            ]);
+
+            // Notifikasi ke semua Superadmin
+            $superadmins = User::where('role', 'superadmin')->get();
+            foreach ($superadmins as $sa) {
+                Notification::create([
+                    'user_id'       => $sa->id,
+                    'type'          => 'new_upload',
+                    'message'       => auth()->user()->name . ' mengunggah file baru menunggu verifikasi: ' . $originalName,
+                    'submission_id' => $submission->id,
+                ]);
+            }
+
+            $submitted[] = $originalName;
+        }
+
+        ActivityLogger::log('upload_pending', 'Mengirimkan ' . count($submitted) . ' file untuk verifikasi: ' . implode(', ', array_slice($submitted, 0, 3)));
+
+        if (count($submitted) === 0) {
+            $errMsg = 'Gagal mengirim file: ' . implode(', ', $failed);
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $errMsg], 422);
+            }
+            return redirect()->back()->with('error', $errMsg);
+        }
+
+        $msg = count($submitted) . ' file berhasil dikirim dan menunggu verifikasi Superadmin.';
+        if (count($failed) > 0) {
+            $msg .= ' Gagal: ' . implode(', ', $failed);
+        }
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json(['success' => true, 'message' => $msg]);
+        }
+
+        // Jika dari halaman kelola-gis, kembali ke sana dengan pesan info
+        // Jika dari halaman submissions, kembali ke submissions
+        $backRoute = request()->headers->get('referer');
+        if ($backRoute && str_contains($backRoute, 'kelola-gis')) {
+            return redirect()->route('admin.kelola-gis')
+                ->with('info', '⏳ ' . $msg);
+        }
+
+        return redirect()->route('admin.submissions.index')
+            ->with('success', $msg);
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // SUPERADMIN: Halaman review semua file pending
+    // ─────────────────────────────────────────────────────────────────
+    public function reviewList(Request $request)
+    {
+        if (!auth()->user()->isSuperAdmin()) abort(403);
+
+        $search       = trim($request->input('search', ''));
+        $filterStatus = $request->input('status', 'pending');
+        $perPage      = (int) $request->input('per_page', 10);
+        if (!in_array($perPage, [10, 25, 50])) $perPage = 10;
+
+        $query = FileSubmission::with(['uploader', 'reviewer'])
+            ->when($search, fn($q) => $q->where('original_name', 'like', "%{$search}%")
+                ->orWhereHas('uploader', fn($u) => $u->where('name', 'like', "%{$search}%")))
+            ->when($filterStatus !== 'all', fn($q) => $q->where('status', $filterStatus))
+            ->latest();
+
+        $submissions = $query->paginate($perPage)->withQueryString();
+
+        $stats = [
+            'pending'  => FileSubmission::where('status', 'pending')->count(),
+            'approved' => FileSubmission::where('status', 'approved')->count(),
+            'rejected' => FileSubmission::where('status', 'rejected')->count(),
+            'total'    => FileSubmission::count(),
+        ];
+
+        return view('admin.submissions.review', compact('submissions', 'stats', 'search', 'filterStatus', 'perPage'));
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // SUPERADMIN: Setujui file
+    // ─────────────────────────────────────────────────────────────────
+    public function approve(FileSubmission $submission)
+    {
+        if (!auth()->user()->isSuperAdmin()) abort(403);
+
+        if (!$submission->isPending()) {
+            return redirect()->back()->with('error', 'File ini sudah diproses sebelumnya.');
+        }
+
+        $pendingPath = storage_path('app/pending/' . $submission->stored_name);
+
+        if (!File::exists($pendingPath)) {
+            return redirect()->back()->with('error', 'File tidak ditemukan di server. Mungkin sudah dihapus.');
+        }
+
+        // Pindahkan file ke public/geojson/ agar aktif di peta
+        $targetDir = public_path('geojson');
+        if (!File::exists($targetDir)) {
+            File::makeDirectory($targetDir, 0755, true);
+        }
+
+        // Hindari overwrite — tambahkan suffix jika nama sudah ada
+        $targetName = $submission->original_name;
+        $targetPath = $targetDir . '/' . $targetName;
+        if (File::exists($targetPath)) {
+            $info = pathinfo($targetName);
+            $targetName = $info['filename'] . '_' . time() . '.' . ($info['extension'] ?? 'geojson');
+            $targetPath = $targetDir . '/' . $targetName;
+        }
+
+        File::move($pendingPath, $targetPath);
+
+        $submission->update([
+            'status'      => 'approved',
+            'reviewed_by' => auth()->id(),
+            'reviewed_at' => now(),
+        ]);
+
+        // Notifikasi ke Admin pengunggah
+        Notification::create([
+            'user_id'       => $submission->user_id,
+            'type'          => 'approved',
+            'message'       => 'File "' . $submission->original_name . '" Anda telah DISETUJUI oleh ' . auth()->user()->name . ' dan kini aktif di peta WebGIS.',
+            'submission_id' => $submission->id,
+        ]);
+
+        ActivityLogger::log('approve', 'Menyetujui file spasial: ' . $submission->original_name . ' (dari ' . $submission->uploader->name . ')');
+
+        return redirect()->back()->with('success', "File \"{$submission->original_name}\" disetujui dan kini aktif di peta WebGIS.");
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // SUPERADMIN: Tolak file + alasan
+    // ─────────────────────────────────────────────────────────────────
+    public function reject(Request $request, FileSubmission $submission)
+    {
+        if (!auth()->user()->isSuperAdmin()) abort(403);
+
+        if (!$submission->isPending()) {
+            return redirect()->back()->with('error', 'File ini sudah diproses sebelumnya.');
+        }
+
+        $request->validate([
+            'rejection_reason' => 'required|string|min:5|max:1000',
+        ], [
+            'rejection_reason.required' => 'Alasan penolakan wajib diisi.',
+            'rejection_reason.min'      => 'Alasan penolakan minimal 5 karakter.',
+        ]);
+
+        // Hapus file dari pending
+        $pendingPath = storage_path('app/pending/' . $submission->stored_name);
+        if (File::exists($pendingPath)) {
+            File::delete($pendingPath);
+        }
+
+        $submission->update([
+            'status'           => 'rejected',
+            'rejection_reason' => $request->rejection_reason,
+            'reviewed_by'      => auth()->id(),
+            'reviewed_at'      => now(),
+        ]);
+
+        // Notifikasi ke Admin pengunggah
+        Notification::create([
+            'user_id'       => $submission->user_id,
+            'type'          => 'rejected',
+            'message'       => 'File "' . $submission->original_name . '" Anda DITOLAK oleh ' . auth()->user()->name . '. Alasan: ' . $request->rejection_reason,
+            'submission_id' => $submission->id,
+        ]);
+
+        ActivityLogger::log('reject', 'Menolak file spasial: ' . $submission->original_name . ' (dari ' . $submission->uploader->name . ')');
+
+        return redirect()->back()->with('success', "File \"{$submission->original_name}\" ditolak. Admin telah diberitahu.");
+    }
+}

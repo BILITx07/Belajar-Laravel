@@ -187,6 +187,18 @@ class AdminController extends Controller
         @ini_set('memory_limit', '1024M');
         @set_time_limit(300);
 
+        // ══════════════════════════════════════════════════════════════
+        // STAFF/ADMIN → File masuk antrian PENDING (butuh persetujuan)
+        // SUPERADMIN  → File langsung aktif di peta (seperti biasa)
+        // ══════════════════════════════════════════════════════════════
+        $isSuperAdmin = auth()->check() && auth()->user()->isSuperAdmin();
+
+        if (!$isSuperAdmin) {
+            // Redirect staff ke controller verifikasi
+            return app(\App\Http\Controllers\FileSubmissionController::class)->store($request);
+        }
+
+        // ── Alur SUPERADMIN: Upload langsung ke public/geojson/ ───────
         $rawFiles = $request->file('file_geojson') ?? $request->file('geojson_files');
 
         if (!$rawFiles || count((array) $rawFiles) === 0) {
@@ -202,22 +214,17 @@ class AdminController extends Controller
             File::makeDirectory($destinationPath, 0755, true);
         }
 
-        $files = is_array($rawFiles) ? $rawFiles : [$rawFiles];
+        $files    = is_array($rawFiles) ? $rawFiles : [$rawFiles];
         $uploaded = [];
-        $failed = [];
+        $failed   = [];
         $kategori = $request->input('kategori', 'auto');
 
-        // Fungsi pembantu untuk membubuhkan prefix kategori jika dipilih pengguna
         $applyKategoriPrefix = function ($fileName, $cat) {
-            if (!$cat || $cat === 'auto') {
-                return $fileName;
-            }
+            if (!$cat || $cat === 'auto') return $fileName;
             $prefix = strtolower($cat) . '_';
             $knownPrefixes = ['baku_', 'fungsional_', 'potensial_', 'saluran_', 'bangunan_', 'ws_kapuas_', 'ws_'];
             foreach ($knownPrefixes as $kp) {
-                if (str_starts_with(strtolower($fileName), $kp)) {
-                    return $fileName; // Sudah memiliki awalan kategori
-                }
+                if (str_starts_with(strtolower($fileName), $kp)) return $fileName;
             }
             return $prefix . $fileName;
         };
@@ -229,28 +236,22 @@ class AdminController extends Controller
             }
 
             $namaFile = $file->getClientOriginalName();
-            $ext = strtolower($file->getClientOriginalExtension());
+            $ext      = strtolower($file->getClientOriginalExtension());
 
             if (!in_array($ext, ['json', 'geojson', 'zip'])) {
                 $failed[] = $namaFile . ' (format harus .zip, .geojson, atau .json)';
                 continue;
             }
 
-            // Jika berupa file ZIP
             if ($ext === 'zip') {
                 $zip = new \ZipArchive();
                 if ($zip->open($file->getRealPath()) === true) {
                     $extractedInZip = 0;
                     for ($i = 0; $i < $zip->numFiles; $i++) {
-                        $stat = $zip->statIndex($i);
+                        $stat      = $zip->statIndex($i);
                         $entryName = basename($stat['name']);
-                        $entryExt = strtolower(pathinfo($entryName, PATHINFO_EXTENSION));
-
-                        // Lewati direktori, file tersembunyi macOS, atau file sistem
-                        if (str_starts_with($entryName, '.') || str_contains($stat['name'], '__MACOSX')) {
-                            continue;
-                        }
-
+                        $entryExt  = strtolower(pathinfo($entryName, PATHINFO_EXTENSION));
+                        if (str_starts_with($entryName, '.') || str_contains($stat['name'], '__MACOSX')) continue;
                         if (in_array($entryExt, ['json', 'geojson'])) {
                             $fileContent = $zip->getFromIndex($i);
                             if ($fileContent !== false) {
@@ -267,7 +268,6 @@ class AdminController extends Controller
                         }
                     }
                     $zip->close();
-
                     if ($extractedInZip === 0 && count($failed) === 0) {
                         $failed[] = $namaFile . ' (tidak ditemukan file .geojson/.json di dalam arsip ZIP)';
                     }
@@ -275,15 +275,12 @@ class AdminController extends Controller
                     $failed[] = $namaFile . ' (file arsip ZIP tidak dapat dibuka)';
                 }
             } else {
-                // File .geojson atau .json
                 $rawContent = file_get_contents($file->getRealPath());
                 [$isValid, $cleanContent, $err] = $this->sanitizeAndValidateGeoJson($rawContent);
-
                 if (!$isValid) {
                     $failed[] = $namaFile . ' (' . $err . ')';
                     continue;
                 }
-
                 $targetName = $applyKategoriPrefix($namaFile, $kategori);
                 file_put_contents($destinationPath . '/' . $targetName, $cleanContent);
                 $uploaded[] = $targetName;
@@ -303,7 +300,7 @@ class AdminController extends Controller
             $msg .= ' Catatan: ' . implode(', ', $failed);
         }
 
-        ActivityLogger::log('upload', 'Mengunggah ' . count($uploaded) . ' file spasial: ' . implode(', ', array_slice($uploaded, 0, 3)));
+        ActivityLogger::log('upload', 'Mengunggah ' . count($uploaded) . ' file spasial (langsung): ' . implode(', ', array_slice($uploaded, 0, 3)));
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json(['success' => true, 'message' => $msg, 'uploaded' => $uploaded]);
@@ -896,6 +893,7 @@ class AdminController extends Controller
             return [];
         }
 
+        $now = time();
         $files = File::files($path);
         foreach ($files as $file) {
             $ext = strtolower($file->getExtension());
@@ -917,6 +915,16 @@ class AdminController extends Controller
                 }
             }
 
+            // Deteksi Kabupaten otomatis berdasarkan pola nama daerah irigasi
+            $kabupaten = 'Kalbar';
+            if (preg_match('/(sambas|pemangkat|sebangkau|sarang_burung|sebubus|semelagi|samalagi|kerawang|pimpinan|selakau|sebawi|sbw|sbb|sbk|sbu|sml|slk|pmk|ppk|krw)/i', $nameLower)) {
+                $kabupaten = 'Sambas';
+            } elseif (preg_match('/(kubu|teluk_bayur|kk|tb)/i', $nameLower)) {
+                $kabupaten = 'Kubu Raya';
+            } elseif (preg_match('/(ketapang|pematang_gadung|sungai_kinjil|pgi|pgii|skj)/i', $nameLower)) {
+                $kabupaten = 'Ketapang';
+            }
+
             $bytes = $file->getSize();
             if ($bytes >= 1048576) {
                 $sizeStr = number_format($bytes / 1048576, 2) . ' MB';
@@ -926,19 +934,26 @@ class AdminController extends Controller
                 $sizeStr = $bytes . ' B';
             }
 
+            $mtime = $file->getMTime();
+            // Berkas ditandai 'Baru' jika diunggah dalam kurun 7 hari terakhir
+            $isRecent = ($now - $mtime) < (7 * 86400);
+
             $fileList[] = [
-                'name'       => $file->getFilename(),
-                'size'       => $sizeStr,
-                'size_bytes' => $bytes,
-                'date'       => date('d/m/Y H:i', $file->getMTime()),
-                'category'   => $category,
-                'extension'  => $ext,
+                'name'        => $file->getFilename(),
+                'size'        => $sizeStr,
+                'size_bytes'  => $bytes,
+                'timestamp'   => $mtime,
+                'date'        => date('d/m/Y H:i', $mtime),
+                'is_recent'   => $isRecent,
+                'category'    => $category,
+                'kabupaten'   => $kabupaten,
+                'extension'   => $ext,
             ];
         }
 
-        // Urutkan alfabetis
+        // ── LOGIKA UTAMA: Urutkan WAKTU TERBARU DI PALING PERTAMA (Jam & Tanggal Paling Baru) ──
         usort($fileList, function ($a, $b) {
-            return strcasecmp($a['name'], $b['name']);
+            return $b['timestamp'] <=> $a['timestamp'];
         });
 
         return $fileList;

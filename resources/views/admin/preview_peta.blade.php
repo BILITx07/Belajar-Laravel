@@ -12,25 +12,25 @@
 
 @push('styles')
 <!-- Leaflet CSS -->
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
     .studio-card {
         background: #ffffff;
-        border-radius: 16px;
+        border-radius: 14px;
         border: 1px solid #e2e8f0;
         box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
         overflow: hidden;
     }
 
     .studio-sidebar {
-        height: 720px;
+        height: 640px;
         display: flex;
         flex-direction: column;
         border-right: 1px solid #e2e8f0;
     }
 
     .studio-sidebar-header {
-        padding: 16px 18px 12px;
+        padding: 12px 14px 10px;
         border-bottom: 1px solid #f1f5f9;
         background: #ffffff;
     }
@@ -38,44 +38,117 @@
     .studio-sidebar-body {
         flex: 1;
         overflow-y: auto;
-        padding: 12px 14px;
+        padding: 10px;
         background: #f8fafc;
     }
 
     .studio-sidebar-body::-webkit-scrollbar {
-        width: 5px;
+        width: 4px;
     }
     .studio-sidebar-body::-webkit-scrollbar-thumb {
         background: #cbd5e1;
-        border-radius: 8px;
+        border-radius: 6px;
     }
 
+    /* ── KARTU DIREKTORI PENCARIAN (RAPI, PRESISI, TIDAK MENEMPEL) ── */
     .studio-file-card {
         background: #ffffff;
         border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 10px 12px;
-        margin-bottom: 8px;
-        transition: all 0.2s ease;
+        border-radius: 9px;
+        padding: 8px 10px;
+        margin-bottom: 7px;
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         position: relative;
+        cursor: pointer;
+        border-left: 3.5px solid transparent;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
 
     .studio-file-card:hover {
         border-color: #3b82f6;
-        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.08);
+        border-left-color: #1d4ed8;
+        box-shadow: 0 4px 14px rgba(29, 78, 216, 0.12);
         transform: translateY(-1px);
+        background: #ffffff;
     }
 
-    .studio-file-card.inactive {
-        opacity: 0.55;
-        background: #f1f5f9;
+    .studio-file-card.is-recent-upload {
+        border-color: #a7f3d0;
+        background: #fafdfb;
     }
+
+    .badge-file-new {
+        background: #ecfdf5;
+        color: #059669;
+        border: 1px solid #6ee7b7;
+        font-size: 0.58rem;
+        font-weight: 800;
+        padding: 1.5px 4.5px;
+        border-radius: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        display: inline-flex;
+        align-items: center;
+        line-height: 1.1;
+    }
+
+    .file-card-title {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .studio-file-card:hover .file-card-title {
+        color: #1d4ed8 !important;
+    }
+
+    .studio-file-card:hover .file-arrow {
+        color: #1d4ed8 !important;
+        transform: translateX(2px);
+    }
+
+    .file-arrow {
+        transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+    .studio-file-card.selected-card {
+        border-color: #1d4ed8 !important;
+        border-left-color: #1d4ed8 !important;
+        background: #eff6ff !important;
+        box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.2);
+    }
+
+    .studio-file-card.selected-card .file-card-title {
+        color: #1d4ed8 !important;
+    }
+
+    .file-icon-box {
+        width: 26px;
+        height: 26px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.72rem;
+        flex-shrink: 0;
+    }
+    .cat-icon-baku       { background: #ecfdf5; color: #059669; }
+    .cat-icon-fungsional { background: #eff6ff; color: #1d4ed8; }
+    .cat-icon-potensial  { background: #fffbeb; color: #d97706; }
+    .cat-icon-saluran    { background: #f0f9ff; color: #0284c7; }
+    .cat-icon-bangunan   { background: #fef2f2; color: #dc2626; }
+    .cat-icon-ws_kapuas  { background: #f5f3ff; color: #7c3aed; }
+    .cat-icon-custom     { background: #f1f5f9; color: #475569; }
 
     .category-pill {
-        font-size: 0.68rem;
+        font-size: 0.61rem;
         font-weight: 700;
-        padding: 2px 7px;
-        border-radius: 10px;
+        padding: 1.5px 5px;
+        border-radius: 4px;
         text-transform: uppercase;
         letter-spacing: 0.3px;
     }
@@ -89,7 +162,7 @@
     .cat-custom     { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
 
     .studio-map-area {
-        height: 720px;
+        height: 640px;
         display: flex;
         flex-direction: column;
         position: relative;
@@ -98,7 +171,7 @@
     .studio-map-topbar {
         background: #ffffff;
         border-bottom: 1px solid #e2e8f0;
-        padding: 10px 16px;
+        padding: 8px 14px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -107,11 +180,57 @@
         z-index: 10;
     }
 
-    #adminPreviewMap {
-        flex: 1;
-        width: 100%;
+    /* ── KPI MINI CARDS (Ringkas & Sleek) ── */
+    .kpi-mini-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 8px 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
         height: 100%;
-        background: #e2e8f0;
+    }
+    .kpi-mini-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.82rem;
+        flex-shrink: 0;
+    }
+    .bg-primary-light { background: #eff6ff; }
+    .bg-success-light { background: #ecfdf5; }
+    .bg-warning-light { background: #fffbeb; }
+    .kpi-mini-label {
+        font-size: 0.67rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #64748b;
+        letter-spacing: 0.3px;
+        line-height: 1.1;
+    }
+    .kpi-mini-val {
+        font-size: 0.95rem;
+        font-weight: 800;
+        line-height: 1.2;
+    }
+    .kpi-mini-unit {
+        font-size: 0.7rem;
+        font-weight: 500;
+        color: #94a3b8;
+    }
+
+    #adminPreviewMap {
+        height: 595px !important;
+        min-height: 595px !important;
+        width: 100% !important;
+        position: relative;
+        background: #f8fafc;
+        z-index: 1;
     }
 
     .nimbul-badge {
@@ -151,15 +270,17 @@
     }
 
     .layer-filter-btn {
-        font-size: 0.74rem;
+        font-size: 0.7rem;
         font-weight: 700;
-        padding: 3px 10px;
-        border-radius: 16px;
+        padding: 2.5px 8px;
+        border-radius: 12px;
         border: 1px solid #cbd5e1;
         background: #ffffff;
         color: #475569;
         cursor: pointer;
         transition: all 0.15s ease;
+        white-space: nowrap;
+        flex-shrink: 0;
     }
     .layer-filter-btn.active {
         background: #1d4ed8;
@@ -167,116 +288,546 @@
         border-color: #1d4ed8;
     }
 
-    /* Popup Tabel Properti Leaflet */
+    /* ── TAB FILTER KATEGORI (Halus, 1 Baris Tanpa Scrollbar Kaku) ── */
+    .layer-filter-scroll {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        overflow-x: auto;
+        white-space: nowrap;
+        flex-wrap: nowrap;
+        padding-bottom: 2px;
+        scroll-behavior: smooth;
+    }
+    .layer-filter-scroll::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+
+    /* ── SWATCH WARNA & LEGENDA PETA GIS PROFESIONAL ── */
+    .layer-swatch {
+        width: 14px;
+        height: 14px;
+        border-radius: 3px;
+        display: inline-block;
+        flex-shrink: 0;
+        margin: 0 4px 0 2px;
+        vertical-align: middle;
+    }
+    .swatch-baku       { background: #10b981; border: 1.5px solid #059669; }
+    .swatch-fungsional { background: #3b82f6; border: 1.5px solid #1d4ed8; }
+    .swatch-potensial  { background: #f59e0b; border: 1.5px solid #d97706; }
+    .swatch-saluran    { height: 4px; background: #0284c7; border-radius: 2px; width: 14px; }
+    .swatch-bangunan   { width: 11px; height: 11px; border-radius: 50%; background: #dc2626; border: 1.5px solid #991b1b; }
+
+    .leaflet-legend-box {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1px solid rgba(226, 232, 240, 0.9);
+        border-radius: 10px;
+        box-shadow: 0 4px 18px rgba(15, 23, 42, 0.12);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        overflow: hidden;
+        margin-bottom: 24px !important;
+        margin-left: 12px !important;
+        font-size: 11px;
+        color: #334155;
+    }
+    .leaflet-legend-header {
+        background: #f8fafc;
+        border-bottom: 1px solid #f1f5f9;
+        padding: 6px 12px;
+        font-weight: 700;
+        font-size: 11.5px;
+        color: #0f172a;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        user-select: none;
+        transition: background 0.15s ease;
+    }
+    .leaflet-legend-header:hover {
+        background: #f1f5f9;
+    }
+    .leaflet-legend-body {
+        padding: 7px 12px 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+    .legend-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #334155;
+    }
+
+    /* ── POPUP TABEL PROPERTI LEAFLET (Persis Gambar No. 2, Skala Dinamis Zoom In/Out) ── */
+    .leaflet-popup {
+        margin-bottom: 5px;
+    }
     .leaflet-popup-content-wrapper {
         border-radius: 12px;
-        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
-        border: 1px solid #cbd5e1;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2);
+        border: none;
         padding: 0;
         overflow: hidden;
+        transform-origin: bottom center;
+        transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .leaflet-popup-tip-container {
+        transform-origin: top center;
+        transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .leaflet-popup-content {
-        margin: 0;
-        line-height: 1.4;
+        margin: 0 !important;
+        line-height: 1.35;
+        min-width: 210px;
+        max-width: 260px;
     }
     .popup-header {
         background: #1d4ed8;
         color: #ffffff;
-        padding: 10px 14px;
+        padding: 7px 30px 7px 11px;
         font-weight: 700;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+    }
+    .popup-header i {
         font-size: 13px;
+        color: #ffffff;
+    }
+    .popup-header span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .leaflet-popup-close-button {
+        color: rgba(255, 255, 255, 0.85) !important;
+        padding: 6px 9px 0 0 !important;
+        font-size: 16px !important;
+        font-weight: 500 !important;
+        transition: color 0.15s ease !important;
+    }
+    .leaflet-popup-close-button:hover {
+        color: #ffffff !important;
     }
     .popup-body {
-        padding: 10px 14px;
-        max-height: 240px;
+        padding: 8px 11px;
+        max-height: 180px;
         overflow-y: auto;
-        font-size: 11.5px;
+        font-size: 11px;
+        background: #ffffff;
+    }
+    .popup-body::-webkit-scrollbar {
+        width: 3.5px;
+    }
+    .popup-body::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+    }
+    .popup-table {
+        margin: 0;
+        width: 100%;
+        border-collapse: collapse;
     }
     .popup-table td {
-        padding: 4px 6px;
+        padding: 3.5px 2px;
         border-bottom: 1px solid #f1f5f9;
+        vertical-align: top;
+    }
+    .popup-table tr:last-child td {
+        border-bottom: none;
+    }
+    .popup-key {
+        font-weight: 700;
+        color: #64748b;
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        width: 38%;
+    }
+    .popup-val {
+        color: #1e293b;
+        font-weight: 500;
+        font-size: 11px;
+        word-break: break-word;
+    }
+
+    /* ── STIL TOMBOL HEADER STUDIO PETA (RAPI, PRESISI, NO-WRAP) ── */
+    .bws-studio-btn {
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 8px;
+        font-size: 0.77rem;
+        font-weight: 700;
+        letter-spacing: 0.1px;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        text-decoration: none !important;
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        cursor: pointer;
+        line-height: 1;
+        flex-shrink: 0;
+    }
+    .bws-studio-btn-light {
+        background: #ffffff;
+        color: #1e293b;
+        border: 1.5px solid #cbd5e1;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .bws-studio-btn-light:hover {
+        background: #f8fafc;
+        border-color: #94a3b8;
+        color: #0f172a;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+    .bws-studio-btn-outline {
+        background: #ffffff;
+        color: #334155;
+        border: 1.5px solid #cbd5e1;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .bws-studio-btn-outline:hover {
+        background: #f1f5f9;
+        border-color: #2563eb;
+        color: #2563eb;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+    }
+    .bws-studio-btn-primary {
+        background: linear-gradient(135deg, #10143a 0%, #1e2560 100%);
+        color: #ffffff !important;
+        border: 1.5px solid #fad605;
+        box-shadow: 0 2px 8px rgba(16, 20, 58, 0.18);
+    }
+    .bws-studio-btn-primary:hover {
+        background: linear-gradient(135deg, #181d52 0%, #252f7a 100%);
+        color: #ffffff !important;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px rgba(16, 20, 58, 0.25), 0 0 0 3px rgba(250, 214, 5, 0.25);
+    }
+    .bws-studio-btn:active {
+        transform: scale(0.97);
+    }
+
+    /* ── LEAFLET CONTROL: MODERN, SLEEK, UNIFIED TOOLBAR (GAMBAR 2 DIRAPIKAN) ── */
+    .leaflet-bar {
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 8px !important;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12) !important;
+        background: #ffffff !important;
+        overflow: hidden !important;
+        margin-top: 10px !important;
+        margin-left: 10px !important;
+    }
+
+    .leaflet-bar a {
+        background: #ffffff !important;
+        color: #1e293b !important;
+        border: none !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+        border-radius: 0 !important;
+        width: 32px !important;
+        height: 32px !important;
+        line-height: 32px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+        transition: all 0.15s ease !important;
+        text-decoration: none !important;
+        margin-bottom: 0 !important;
+    }
+
+    .leaflet-bar a:last-child {
+        border-bottom: none !important;
+    }
+
+    .leaflet-bar a:hover {
+        background: #f1f5f9 !important;
+        color: #1d4ed8 !important;
+        box-shadow: none !important;
+        transform: none !important;
+    }
+
+    .leaflet-control-zoom a {
+        font-size: 15px !important;
+        font-weight: 700 !important;
+    }
+
+    .bws-map-toolbar {
+        margin-top: 8px !important;
+    }
+
+    .bws-map-btn i {
+        color: #334155 !important;
+        font-size: 12.5px !important;
+        transition: color 0.15s ease !important;
+    }
+
+    .bws-map-btn:hover i {
+        color: #1d4ed8 !important;
+    }
+
+    /* ── PANEL PILIHAN LAYER (Gambar 3 Reference) ── */
+    .leaflet-layer-panel {
+        background: #ffffff;
+        border-radius: 14px;
+        box-shadow: 0 8px 32px rgba(15,23,42,0.14), 0 2px 8px rgba(15,23,42,0.07);
+        padding: 0;
+        min-width: 240px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+    }
+    .layer-panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 13px 16px 11px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    .layer-panel-header h6 {
+        margin: 0;
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #1e293b;
+        letter-spacing: -0.1px;
+    }
+    .layer-panel-hide-btn {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #059669;
+        background: #ecfdf5;
+        border: 1.5px solid #a7f3d0;
+        border-radius: 20px;
+        padding: 3px 12px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        line-height: 1.4;
+    }
+    .layer-panel-hide-btn:hover {
+        background: #059669;
+        color: #fff;
+        border-color: #059669;
+    }
+    .layer-panel-section {
+        padding: 11px 16px 9px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    .layer-panel-section:last-child {
+        border-bottom: none;
+        padding-bottom: 13px;
+    }
+    .layer-panel-section-title {
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 0.1px;
+        color: #059669;
+        margin-bottom: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        user-select: none;
+    }
+    .layer-panel-section-title .toggle-arrow {
+        font-size: 0.6rem;
+        transition: transform 0.2s ease;
+        color: #94a3b8;
+    }
+    .layer-panel-section-title.collapsed .toggle-arrow {
+        transform: rotate(180deg);
+    }
+    .layer-panel-section-body {
+        display: block;
+    }
+    .layer-panel-radio-row,
+    .layer-panel-check-row {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 5px 4px;
+        border-radius: 7px;
+        cursor: pointer;
+        transition: background 0.12s ease;
+        font-size: 0.84rem;
+        color: #334155;
+        font-weight: 500;
+        margin-bottom: 1px;
+    }
+    .layer-panel-radio-row:hover,
+    .layer-panel-check-row:hover {
+        background: #f8fafc;
+        color: #059669;
+    }
+    .layer-panel-radio-row input[type="radio"] {
+        accent-color: #059669;
+        width: 16px;
+        height: 16px;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+    .layer-panel-check-row input[type="checkbox"] {
+        accent-color: #059669;
+        width: 16px;
+        height: 16px;
+        cursor: pointer;
+        flex-shrink: 0;
+        border-radius: 4px;
+    }
+
+    /* ── TOGGLE BUTTON: PILL "Pilihan layer" (Gambar 1) ── */
+    .leaflet-layer-btn-toggle {
+        background: #ffffff;
+        border: 1px solid rgba(226, 232, 240, 0.9);
+        border-radius: 12px;
+        height: 38px;
+        padding: 0 16px 0 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+        cursor: pointer;
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: #059669;
+        white-space: nowrap;
+    }
+    .leaflet-layer-btn-toggle:hover {
+        background: #f0fdf4;
+        border-color: #86efac;
+        color: #047857;
+        box-shadow: 0 4px 16px rgba(5, 150, 105, 0.18);
+        transform: translateY(-1px);
     }
 </style>
 @endpush
 
 @section('content')
+@php
+    if (!function_exists('formatDirTitle')) {
+        function formatDirTitle($filename, $category = '') {
+            $clean = preg_replace('/\.(geojson|json|zip)$/i', '', $filename);
+            $clean = preg_replace('/_+/', ' ', $clean);
+            $prefix = strtolower($category);
+            if ($prefix && str_starts_with(strtolower($clean), $prefix)) {
+                $clean = trim(substr($clean, strlen($prefix)));
+            }
+            $clean = trim($clean);
+            if (stripos($clean, 'overlap') !== false) {
+                $clean = str_ireplace('overlap', '(Overlap)', $clean);
+            }
+            if ($category === 'saluran') {
+                $clean = 'Saluran ' . ucwords(strtolower($clean));
+            } elseif ($category === 'bangunan') {
+                $clean = 'Bangunan ' . ucwords(strtolower($clean));
+            } else {
+                if (!preg_match('/^(dir|d\.i\.r|ws|das)/i', $clean)) {
+                    $clean = 'DIR ' . $clean;
+                } else {
+                    $clean = preg_replace('/^(dir|d\.i\.r)\s*/i', 'DIR ', $clean);
+                }
+                $clean = ucwords(strtolower($clean));
+            }
+            $clean = preg_replace('/\bDir\b/i', 'DIR', $clean);
+            $clean = preg_replace('/\bWs\b/i', 'WS', $clean);
+            $clean = preg_replace('/\bDas\b/i', 'DAS', $clean);
+            return $clean;
+        }
+    }
+
+    $catCounts = [
+        'all' => count($allFiles),
+        'baku' => 0,
+        'fungsional' => 0,
+        'potensial' => 0,
+        'saluran' => 0,
+        'bangunan' => 0,
+        'custom' => 0,
+    ];
+    foreach ($allFiles as $f) {
+        $c = $f['category'] ?? 'custom';
+        if (isset($catCounts[$c])) {
+            $catCounts[$c]++;
+        } else {
+            $catCounts['custom']++;
+        }
+    }
+@endphp
 <div class="anim-fade-in">
 
-    <!-- Header & Judul Halaman -->
-    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between mb-3" style="gap: 12px;">
+    <!-- Header & Judul Halaman (Clean, Compact, Profesional Tanpa Tombol Berlebih) -->
+    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between mb-2.5 pb-1" style="gap: 10px;">
         <div>
-            <div class="d-flex align-items-center mb-1">
-                <span class="badge badge-warning text-dark font-weight-bold px-2.5 py-1 mr-2" style="font-size: 0.75rem; border-radius: 6px;">
-                    <i class="fas fa-vial mr-1"></i> Laboratorium Spasial Admin
-                </span>
-                <h4 class="font-weight-bold text-dark mb-0" style="letter-spacing: -0.3px;">
+            <div class="d-flex align-items-center" style="gap: 8px;">
+                <h5 class="font-weight-bold text-dark mb-0" style="letter-spacing: -0.2px; font-size: 1.15rem;">
                     Uji Coba &amp; Pratinjau Peta Spasial
-                </h4>
+                </h5>
+                <span class="badge badge-light border text-primary font-weight-bold px-2 py-0.5" style="font-size: 0.7rem; border-radius: 4px;">
+                    <i class="fas fa-layer-group mr-1"></i> GIS Studio
+                </span>
             </div>
-            <p class="text-muted small mb-0">
-                Verifikasi langsung data geospasial yang telah diunggah: periksa kemunculan poligon lahan, jaringan saluran, dan bangunan air secara akurat pada koordinat Kalimantan Barat.
+            <p class="text-muted small mb-0" style="font-size: 0.78rem; margin-top: 2px;">
+                Verifikasi dan inspeksi visual berkas spasial GeoJSON Daerah Irigasi (DIR), saluran, dan bangunan air di Kalimantan Barat.
             </p>
-        </div>
-
-        <div class="d-flex align-items-center" style="gap: 8px;">
-            <a href="{{ route('admin.kelola-gis') }}" class="btn btn-outline-secondary btn-sm font-weight-bold px-3 shadow-xs" style="border-radius: 20px; height: 36px; display: inline-flex; align-items: center;">
-                <i class="fas fa-layer-group mr-2"></i> Kelola Data GIS
-            </a>
-            <button type="button" class="btn btn-primary btn-sm font-weight-bold px-3 shadow-sm text-white" style="border-radius: 20px; height: 36px; background: #1d4ed8; border: none; display: inline-flex; align-items: center;" data-toggle="modal" data-target="#modalUploadStudio">
-                <i class="fas fa-cloud-upload-alt mr-2"></i> Upload File Baru
-            </button>
-            <a href="{{ route('peta') }}" target="_blank" class="btn btn-light border btn-sm font-weight-bold px-3 shadow-xs" style="border-radius: 20px; height: 36px; display: inline-flex; align-items: center;" title="Buka Halaman Publik WebGIS untuk Melihat Versi Pengunjung">
-                <i class="fas fa-external-link-alt mr-2 text-muted"></i> Web Publik
-            </a>
         </div>
     </div>
 
-    <!-- KPI Ringkasan Status Pengujian -->
-    <div class="row mb-3" style="margin-left: -6px; margin-right: -6px;">
-        <div class="col-6 col-md-3 px-1.5 mb-2 mb-md-0">
-            <div class="p-2.5 rounded border bg-white shadow-xs d-flex align-items-center">
-                <div class="rounded-circle d-flex align-items-center justify-content-center mr-2.5" style="width: 38px; height: 38px; background: #eff6ff; color: #1d4ed8; font-size: 1rem;">
-                    <i class="fas fa-folder-open"></i>
+    <!-- KPI Ringkasan Status Spasial (3 Metrik Fungsional, Rapi & Ringkas) -->
+    <div class="row mb-2.5" style="margin-left: -5px; margin-right: -5px;">
+        <div class="col-4 px-1">
+            <div class="kpi-mini-card">
+                <div class="kpi-mini-icon text-primary bg-primary-light">
+                    <i class="fas fa-map"></i>
                 </div>
-                <div>
-                    <div class="text-muted" style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase;">Total File Spasial</div>
-                    <div class="font-weight-bold text-dark" style="font-size: 1.15rem; line-height: 1.2;">{{ count($allFiles) }} <span class="text-muted" style="font-size: 0.75rem;">Berkas</span></div>
+                <div class="min-w-0">
+                    <div class="kpi-mini-label">Total Berkas Spasial</div>
+                    <div class="kpi-mini-val text-dark">{{ count($allFiles) }} <span class="kpi-mini-unit">Berkas</span></div>
                 </div>
             </div>
         </div>
 
-        <div class="col-6 col-md-3 px-1.5 mb-2 mb-md-0">
-            <div class="p-2.5 rounded border bg-white shadow-xs d-flex align-items-center">
-                <div class="rounded-circle d-flex align-items-center justify-content-center mr-2.5" style="width: 38px; height: 38px; background: #ecfdf5; color: #059669; font-size: 1rem;">
+        <div class="col-4 px-1">
+            <div class="kpi-mini-card">
+                <div class="kpi-mini-icon text-success bg-success-light">
                     <i class="fas fa-check-circle"></i>
                 </div>
-                <div>
-                    <div class="text-muted" style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase;">Layer Nimbul di Peta</div>
-                    <div class="font-weight-bold text-success" id="counterLayerNimbul" style="font-size: 1.15rem; line-height: 1.2;">0 <span class="text-muted" style="font-size: 0.75rem;">Aktif</span></div>
+                <div class="min-w-0">
+                    <div class="kpi-mini-label">Layer Aktif di Peta</div>
+                    <div class="kpi-mini-val text-success" id="counterLayerNimbul">0 <span class="kpi-mini-unit">Aktif</span></div>
                 </div>
             </div>
         </div>
 
-        <div class="col-6 col-md-3 px-1.5 mb-2 mb-md-0">
-            <div class="p-2.5 rounded border bg-white shadow-xs d-flex align-items-center">
-                <div class="rounded-circle d-flex align-items-center justify-content-center mr-2.5" style="width: 38px; height: 38px; background: #fffbeb; color: #d97706; font-size: 1rem;">
+        <div class="col-4 px-1">
+            <div class="kpi-mini-card">
+                <div class="kpi-mini-icon text-warning bg-warning-light">
                     <i class="fas fa-database"></i>
                 </div>
-                <div>
-                    <div class="text-muted" style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase;">Kapasitas Geospasial</div>
-                    <div class="font-weight-bold text-dark" style="font-size: 1.15rem; line-height: 1.2;">{{ $stats['total_size'] }}</div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-6 col-md-3 px-1.5">
-            <div class="p-2.5 rounded border bg-white shadow-xs d-flex align-items-center">
-                <div class="rounded-circle d-flex align-items-center justify-content-center mr-2.5" style="width: 38px; height: 38px; background: #fdf2f8; color: #db2777; font-size: 1rem;">
-                    <i class="fas fa-map-pin"></i>
-                </div>
-                <div>
-                    <div class="text-muted" style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase;">Titik Pos DIR BWS</div>
-                    <div class="font-weight-bold text-dark" style="font-size: 1.15rem; line-height: 1.2;">{{ count($lokasi) }} <span class="text-muted" style="font-size: 0.75rem;">Lokasi</span></div>
+                <div class="min-w-0">
+                    <div class="kpi-mini-label">Kapasitas Geospasial</div>
+                    <div class="kpi-mini-val text-dark">{{ $stats['total_size'] }}</div>
                 </div>
             </div>
         </div>
@@ -286,79 +837,113 @@
     <div class="studio-card">
         <div class="row no-gutters">
 
-            <!-- ── PANEL KIRI: DAFTAR FILE & CONTROLLER LAYER (380px) ── -->
-            <div class="col-lg-4 col-xl-4 studio-sidebar">
+            <!-- ── PANEL KIRI: DIREKTORI & PENCARIAN DATA SPASIAL ── -->
+            <div class="col-lg-4 col-xl-3 studio-sidebar">
                 
-                <!-- Header Panel -->
-                <div class="studio-sidebar-header">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <div class="font-weight-bold text-dark" style="font-size: 0.95rem;">
-                            <i class="fas fa-layer-group text-primary mr-1"></i> Pengujian Layer Data
+                <!-- Header Panel Pencarian (Rapi, Terpisah Sempurna, Tanpa Elemen Menempel) -->
+                <div class="studio-sidebar-header" style="padding: 14px 14px 10px; background: #ffffff; border-bottom: 1px solid #e2e8f0;">
+                    <div class="d-flex align-items-center justify-content-between mb-2.5">
+                        <div class="font-weight-bold text-dark d-flex align-items-center" style="font-size: 0.84rem; gap: 7px;">
+                            <i class="fas fa-search-location text-primary"></i>
+                            <span>Direktori Spasial</span>
                         </div>
-                        <div class="btn-group btn-group-sm" role="group">
-                            <button type="button" class="btn btn-outline-primary btn-xs py-0.5 px-2" onclick="toggleAllLayers(true)" title="Tampilkan Semua File">
-                                Semua
-                            </button>
-                            <button type="button" class="btn btn-outline-secondary btn-xs py-0.5 px-2" onclick="toggleAllLayers(false)" title="Sembunyikan Semua File">
-                                Bersihkan
-                            </button>
-                        </div>
+                        <span class="badge badge-light border text-muted px-2 py-0.5" id="searchCountBadge" style="font-size: 0.68rem; border-radius: 10px; font-weight: 700;">
+                            {{ count($allFiles) }} Berkas
+                        </span>
                     </div>
 
-                    <!-- Search Input File -->
+                    <!-- 1. Search Input File -->
                     <div class="position-relative mb-2">
                         <input type="text" 
                                id="inputSearchStudio" 
                                class="form-control form-control-sm" 
-                               placeholder="Cari nama file GeoJSON..." 
+                               placeholder="Cari nama DIR / file GeoJSON..." 
                                onkeyup="filterStudioFiles(this.value)"
-                               style="border-radius: 8px; padding-left: 30px; font-size: 0.8rem;">
-                        <i class="fas fa-search position-absolute text-muted" style="left: 10px; top: 9px; font-size: 0.75rem;"></i>
+                               style="border-radius: 8px; padding-left: 30px; padding-right: 28px; font-size: 0.77rem; height: 32px; border-color: #cbd5e1;">
+                        <i class="fas fa-search position-absolute text-muted" style="left: 10px; top: 10px; font-size: 0.75rem;"></i>
+                        <button type="button" id="btnClearSearch" onclick="clearStudioSearch()" class="btn btn-link btn-sm position-absolute text-muted p-0" style="right: 8px; top: 6px; display: none; text-decoration: none;" title="Hapus teks pencarian">
+                            <i class="fas fa-times-circle" style="font-size: 0.85rem;"></i>
+                        </button>
                     </div>
 
-                    <!-- Filter Kategori Tabs -->
-                    <div class="d-flex align-items-center" style="gap: 5px; overflow-x: auto; padding-bottom: 2px;">
-                        <button type="button" class="layer-filter-btn active" onclick="filterByCategory('all', this)">Semua</button>
-                        <button type="button" class="layer-filter-btn" onclick="filterByCategory('baku', this)">Baku</button>
-                        <button type="button" class="layer-filter-btn" onclick="filterByCategory('fungsional', this)">Fungsional</button>
-                        <button type="button" class="layer-filter-btn" onclick="filterByCategory('potensial', this)">Potensial</button>
-                        <button type="button" class="layer-filter-btn" onclick="filterByCategory('saluran', this)">Saluran</button>
-                        <button type="button" class="layer-filter-btn" onclick="filterByCategory('bangunan', this)">Bangunan</button>
-                        <button type="button" class="layer-filter-btn" onclick="filterByCategory('custom', this)">Kustom</button>
+                    <!-- 2. Filter Wilayah Kabupaten & Urutan Waktu Upload (Presisi & Rapi) -->
+                    <div class="d-flex align-items-center mb-2" style="gap: 6px;">
+                        <select id="selectStudioKabupaten" class="custom-select custom-select-sm" style="flex: 1; font-size: 0.72rem; height: 30px; border-radius: 7px; border-color: #cbd5e1;" onchange="filterByStudioKabupaten(this.value)">
+                            <option value="all" selected>Semua Wilayah</option>
+                            <option value="Sambas">Kab. Sambas</option>
+                            <option value="Kubu Raya">Kab. Kubu Raya</option>
+                            <option value="Ketapang">Kab. Ketapang</option>
+                        </select>
+                        <select id="selectStudioSorting" class="custom-select custom-select-sm font-weight-bold" style="flex: 1; font-size: 0.72rem; height: 30px; border-radius: 7px; border-color: #bfdbfe; background-color: #eff6ff; color: #1d4ed8;" onchange="changeStudioSorting(this.value)">
+                            <option value="newest" selected>&#9201; Terbaru</option>
+                            <option value="az">Nama A&rarr;Z</option>
+                            <option value="za">Nama Z&rarr;A</option>
+                        </select>
+                    </div>
+
+                    <!-- 3. Filter Kategori Tabs (1 Baris Rapi, Halus & Ber-Counter) -->
+                    <div class="layer-filter-scroll">
+                        <button type="button" class="layer-filter-btn active" data-cat="all" onclick="filterByCategory('all', this)">Semua ({{ $catCounts['all'] }})</button>
+                        <button type="button" class="layer-filter-btn" data-cat="baku" onclick="filterByCategory('baku', this)">Baku ({{ $catCounts['baku'] }})</button>
+                        <button type="button" class="layer-filter-btn" data-cat="fungsional" onclick="filterByCategory('fungsional', this)">Fungsional ({{ $catCounts['fungsional'] }})</button>
+                        <button type="button" class="layer-filter-btn" data-cat="potensial" onclick="filterByCategory('potensial', this)">Potensial ({{ $catCounts['potensial'] }})</button>
+                        <button type="button" class="layer-filter-btn" data-cat="saluran" onclick="filterByCategory('saluran', this)">Saluran ({{ $catCounts['saluran'] }})</button>
+                        <button type="button" class="layer-filter-btn" data-cat="bangunan" onclick="filterByCategory('bangunan', this)">Bangunan ({{ $catCounts['bangunan'] }})</button>
+                        <button type="button" class="layer-filter-btn" data-cat="custom" onclick="filterByCategory('custom', this)">Kustom ({{ $catCounts['custom'] }})</button>
                     </div>
                 </div>
 
-                <!-- Body Panel: List Card File -->
-                <div class="studio-sidebar-body" id="studioFileListContainer">
+                <!-- Body Panel: List Card File Interaktif (Urut Waktu Terbaru, Rapi, Berjarak Nyaman) -->
+                <div class="studio-sidebar-body" id="studioFileListContainer" style="max-height: 520px; overflow-y: auto; padding: 12px 10px;">
                     @forelse($allFiles as $file)
-                    <div class="studio-file-card" data-filename="{{ $file['name'] }}" data-category="{{ $file['category'] }}">
-                        <div class="d-flex align-items-start justify-content-between mb-1">
-                            <div class="d-flex align-items-center" style="min-width: 0; flex: 1;">
-                                <input type="checkbox" 
-                                       class="chk-layer mr-2" 
-                                       id="chk_{{ md5($file['name']) }}" 
-                                       checked 
-                                       onchange="toggleLayer('{{ $file['name'] }}', this.checked)"
-                                       style="width: 16px; height: 16px; accent-color: #1d4ed8; cursor: pointer; flex-shrink: 0;">
-                                <div class="text-truncate mr-2">
-                                    <div class="font-weight-bold text-dark text-truncate" style="font-size: 0.82rem;" title="{{ $file['name'] }}">
-                                        {{ $file['name'] }}
-                                    </div>
-                                    <small class="text-muted">{{ $file['size'] }} &bull; {{ $file['date'] }}</small>
+                    @php
+                        $cleanTitle = formatDirTitle($file['name'], $file['category']);
+                        $isRecent = !empty($file['is_recent']);
+                    @endphp
+                    <div class="studio-file-card {{ $isRecent ? 'is-recent-upload' : '' }}" 
+                         data-filename="{{ $file['name'] }}" 
+                         data-title="{{ strtolower($cleanTitle) }}" 
+                         data-category="{{ $file['category'] }}" 
+                         data-kabupaten="{{ $file['kabupaten'] ?? 'Kalbar' }}"
+                         data-timestamp="{{ $file['timestamp'] ?? 0 }}"
+                         onclick="selectFileLayer('{{ $file['name'] }}', event)" 
+                         title="{{ $cleanTitle }} ({{ $file['name'] }}) - Diunggah: {{ $file['date'] }}">
+                        
+                        <!-- Baris 1: Judul Utama, Badge Baru, Kategori Pill, Arrow -->
+                        <div class="d-flex align-items-center justify-content-between mb-1" style="gap: 6px;">
+                            <div class="d-flex align-items-center" style="min-width: 0; flex: 1; gap: 7px;">
+                                <div class="file-icon-box cat-icon-{{ $file['category'] }} flex-shrink-0">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </div>
+                                <div class="file-card-title text-truncate font-weight-bold" title="{{ $cleanTitle }}">
+                                    {{ $cleanTitle }}
                                 </div>
                             </div>
-                            <span class="category-pill cat-{{ $file['category'] }} flex-shrink-0">
-                                {{ strtoupper($file['category']) }}
-                            </span>
+                            <div class="d-flex align-items-center flex-shrink-0" style="gap: 4px;">
+                                @if($isRecent)
+                                <span class="badge-file-new">BARU</span>
+                                @endif
+                                <span class="category-pill cat-{{ $file['category'] }}">
+                                    {{ strtoupper($file['category']) }}
+                                </span>
+                                <i class="fas fa-chevron-right text-muted file-arrow ml-1" style="font-size: 0.62rem;"></i>
+                            </div>
                         </div>
 
-                        <div class="d-flex align-items-center justify-content-between mt-2 pt-1.5 border-top">
-                            <span class="nimbul-badge nimbul-success" id="status_{{ md5($file['name']) }}">
-                                <i class="fas fa-spinner fa-spin"></i> Memuat...
-                            </span>
-                            <button type="button" class="focus-btn" onclick="focusLayer('{{ $file['name'] }}')" title="Arahkan peta langsung ke koordinat file ini">
-                                <i class="fas fa-crosshairs mr-1"></i> Fokuskan
-                            </button>
+                        <!-- Baris 2: Metadata (Waktu Upload, Ukuran File, Wilayah) - 1 Baris Presisi & Rapi -->
+                        <div class="d-flex align-items-center justify-content-between text-muted" style="font-size: 0.67rem; padding-left: 33px; line-height: 1.2;">
+                            <div class="text-truncate mr-1" style="white-space: nowrap;">
+                                <span style="color: #475569;" title="Waktu upload">
+                                    <i class="far fa-clock text-primary mr-1" style="font-size: 0.65rem;"></i>{{ $file['date'] }}
+                                </span>
+                                @if(!empty($file['kabupaten']) && $file['kabupaten'] !== 'Kalbar')
+                                <span class="mx-1 text-muted opacity-50">&bull;</span>
+                                <span class="font-weight-bold text-secondary">{{ $file['kabupaten'] }}</span>
+                                @endif
+                            </div>
+                            <div class="flex-shrink-0 font-weight-medium" style="color: #64748b; font-size: 0.66rem;">
+                                {{ $file['size'] }}
+                            </div>
                         </div>
                     </div>
                     @empty
@@ -368,45 +953,42 @@
                     </div>
                     @endforelse
                 </div>
+
+                <!-- Footer Sidebar: Kontrol Paginasi Berkas Spasial (10 Data per Halaman) -->
+                <div id="studioPaginationContainer" class="p-2 border-top bg-light d-flex align-items-center justify-content-between" style="border-bottom-left-radius: 10px; font-size: 0.72rem;">
+                    <div id="studioPageInfo" class="text-muted font-weight-bold" style="font-size: 0.68rem;">
+                        1-10 dari {{ count($allFiles) }}
+                    </div>
+                    <div id="studioPageButtons" class="d-flex align-items-center" style="gap: 3px;">
+                        <!-- Tombol Pagination dinamis lewat JavaScript -->
+                    </div>
+                </div>
             </div>
 
-            <!-- ── PANEL KANAN: STUDIO PETA LEAFLET INTERAKTIF ── -->
-            <div class="col-lg-8 col-xl-8 studio-map-area">
+            <!-- ── PANEL KANAN: STUDIO PETA LEAFLET INTERAKTIF (Lebih Fleksibel) ── -->
+            <div class="col-lg-8 col-xl-9 studio-map-area">
 
-                <!-- Map Studio Topbar -->
+                <!-- Map Studio Topbar (Bersih, Rapi, Tanpa Duplikat) -->
                 <div class="studio-map-topbar">
-                    <div class="d-flex align-items-center">
-                        <span class="badge badge-success px-2 py-1 mr-2" style="border-radius: 12px; font-size: 0.72rem;">
-                            <span class="spinner-grow spinner-grow-sm mr-1" role="status" aria-hidden="true" style="width: 7px; height: 7px;"></span> LIVE MAP
+                    <div class="d-flex align-items-center" style="gap: 8px;">
+                        <span class="badge badge-success px-2 py-0.5" style="border-radius: 10px; font-size: 0.7rem; font-weight: 700;">
+                            <span class="spinner-grow spinner-grow-sm mr-1" role="status" aria-hidden="true" style="width: 6px; height: 6px;"></span> LIVE MAP
                         </span>
-                        <span class="font-weight-bold text-dark small d-none d-sm-inline">
-                            Koordinat Kursor:
-                        </span>
-                        <code class="ml-1 px-1.5 py-0.5 rounded bg-light border text-primary small font-weight-bold" id="cursorCoordDisplay">
+                        <span class="text-muted small d-none d-sm-inline" style="font-size: 0.74rem;">Koordinat Kursor:</span>
+                        <code class="px-1.5 py-0.5 rounded bg-light border text-primary small font-weight-bold" id="cursorCoordDisplay" style="font-size: 0.74rem;">
                             -0.15000, 109.85000
                         </code>
                     </div>
 
                     <div class="d-flex align-items-center" style="gap: 8px;">
-                        <!-- Basemap Switcher -->
-                        <div class="btn-group btn-group-sm shadow-xs" role="group">
-                            <button type="button" class="btn btn-primary btn-sm active" id="btnAdminOsm" onclick="switchAdminBasemap('osm')">
-                                <i class="fas fa-map mr-1"></i> Peta
-                            </button>
-                            <button type="button" class="btn btn-outline-primary btn-sm" id="btnAdminSat" onclick="switchAdminBasemap('sat')">
-                                <i class="fas fa-satellite mr-1"></i> Satelit
-                            </button>
-                        </div>
-
-                        <!-- Reset Zoom -->
-                        <button type="button" class="btn btn-outline-secondary btn-sm shadow-xs" onclick="resetAdminKalbar()" title="Kembalikan zoom ke seluruh Kalimantan Barat">
-                            <i class="fas fa-home"></i>
-                        </button>
+                        <span class="badge badge-light border text-muted px-2 py-1" style="font-size: 0.72rem; border-radius: 6px;">
+                            <i class="fas fa-search-plus text-primary mr-1"></i> Zoom: <b id="zoomLevelDisplay" class="text-dark">8x</b>
+                        </span>
                     </div>
                 </div>
 
-                <!-- Leaflet Map Container -->
-                <div id="adminPreviewMap"></div>
+                <!-- Leaflet Map Container (Tinggi Pasti & Responsif) -->
+                <div id="adminPreviewMap" style="height: 595px; min-height: 595px; width: 100%; position: relative; z-index: 1;"></div>
 
                 <!-- Notification Toast Inside Map -->
                 <div id="mapStudioToast" class="position-absolute shadow-lg border" style="bottom: 20px; right: 20px; z-index: 999; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(8px); border-radius: 10px; padding: 8px 14px; font-size: 0.78rem; display: none;">
@@ -472,7 +1054,7 @@
 
 @push('scripts')
 <!-- Leaflet & Proj4js JS -->
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.0/proj4.js"></script>
 
 <script>
@@ -499,7 +1081,253 @@
     // Skala Peta
     L.control.scale({ imperial: false, metric: true, position: 'bottomleft' }).addTo(adminMap);
 
-    // Kursor Koordinat
+    // ── Google Streets Layer ──
+    var streetsLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+        maxZoom: 20,
+        subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+        attribution: '&copy; Google Maps | BWS Kalimantan I'
+    });
+
+    // ── State basemap aktif ──
+    var currentBasemap = 'osm'; // 'osm' | 'streets' | 'sat'
+
+    function switchAdminBasemap(type) {
+        [osmLayer, streetsLayer, satLayer].forEach(function(l) {
+            if (adminMap.hasLayer(l)) adminMap.removeLayer(l);
+        });
+        currentBasemap = type;
+        if (type === 'sat') {
+            adminMap.addLayer(satLayer);
+        } else if (type === 'streets') {
+            adminMap.addLayer(streetsLayer);
+        } else {
+            adminMap.addLayer(osmLayer);
+        }
+        // Update radio di panel
+        var radioOsm     = document.getElementById('radioOsm');
+        var radioStreets = document.getElementById('radioStreets');
+        var radioSat     = document.getElementById('radioSat');
+        if (radioOsm)     radioOsm.checked     = (type === 'osm');
+        if (radioStreets) radioStreets.checked  = (type === 'streets');
+        if (radioSat)     radioSat.checked      = (type === 'sat');
+        showStudioToast('Basemap diubah ke: ' + (type === 'sat' ? 'Google Satellite' : type === 'streets' ? 'Google Streets' : 'OpenStreetMap'));
+    }
+
+    function resetAdminKalbar() {
+        adminMap.flyTo(defaultKalbar, 8, { duration: 1 });
+        showStudioToast('Tampilan kamera diatur ulang ke seluruh Kalimantan Barat');
+    }
+
+    // ── UNIFIED MAP TOOLS CONTROL (Home, Locate, Fullscreen dalam 1 Toolbar Rapi) ──
+    var MapToolsControl = L.Control.extend({
+        options: { position: 'topleft' },
+        onAdd: function(map) {
+            var container = L.DomUtil.create('div', 'leaflet-bar leaflet-control bws-map-toolbar');
+
+            // 1. Tombol Home (Reset Kalbar)
+            var homeBtn = L.DomUtil.create('a', 'bws-tool-btn', container);
+            homeBtn.href = '#';
+            homeBtn.title = 'Reset tampilan ke Kalimantan Barat';
+            homeBtn.setAttribute('role', 'button');
+            homeBtn.innerHTML = '<i class="fas fa-home" style="font-size:13px;color:#334155;"></i>';
+            L.DomEvent.on(homeBtn, 'click', function(e) {
+                L.DomEvent.preventDefault(e);
+                L.DomEvent.stopPropagation(e);
+                resetAdminKalbar();
+            });
+
+            // 2. Tombol Geolokasi (Lokasi Saya)
+            var locBtn = L.DomUtil.create('a', 'bws-tool-btn', container);
+            locBtn.href = '#';
+            locBtn.title = 'Lokasi saya sekarang';
+            locBtn.setAttribute('role', 'button');
+            locBtn.innerHTML = '<i class="fas fa-crosshairs" style="font-size:13px;color:#334155;"></i>';
+            L.DomEvent.on(locBtn, 'click', function(e) {
+                L.DomEvent.preventDefault(e);
+                L.DomEvent.stopPropagation(e);
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(function(pos) {
+                        var ll = [pos.coords.latitude, pos.coords.longitude];
+                        adminMap.flyTo(ll, 13, { duration: 1.2 });
+                        L.marker(ll).addTo(adminMap).bindPopup('<b>Posisi Anda</b>').openPopup();
+                        showStudioToast('Lokasi ditemukan: ' + ll[0].toFixed(5) + ', ' + ll[1].toFixed(5));
+                    }, function() {
+                        showStudioToast('Gagal mendapatkan lokasi. Izin lokasi mungkin diblokir.');
+                    });
+                } else {
+                    showStudioToast('Browser tidak mendukung geolokasi.');
+                }
+            });
+
+            // 3. Tombol Layar Penuh (Fullscreen)
+            var fsBtn = L.DomUtil.create('a', 'bws-tool-btn', container);
+            fsBtn.href = '#';
+            fsBtn.title = 'Layar penuh';
+            fsBtn.setAttribute('role', 'button');
+            fsBtn.innerHTML = '<i class="fas fa-expand" style="font-size:12px;color:#334155;" id="fsIcon"></i>';
+            var isFs = false;
+            L.DomEvent.on(fsBtn, 'click', function(e) {
+                L.DomEvent.preventDefault(e);
+                L.DomEvent.stopPropagation(e);
+                var mapEl = document.getElementById('adminPreviewMap');
+                if (!isFs) {
+                    if (mapEl.requestFullscreen) mapEl.requestFullscreen();
+                    else if (mapEl.webkitRequestFullscreen) mapEl.webkitRequestFullscreen();
+                    document.getElementById('fsIcon').className = 'fas fa-compress';
+                    isFs = true;
+                } else {
+                    if (document.exitFullscreen) document.exitFullscreen();
+                    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                    document.getElementById('fsIcon').className = 'fas fa-expand';
+                    isFs = false;
+                }
+            });
+
+            return container;
+        }
+    });
+    new MapToolsControl().addTo(adminMap);
+
+    // ── PANEL PILIHAN LAYER (Gambar 1 & Gambar 2: Menjadi 1 Kesatuan Toggle) ──
+    var LayerPanelControl = L.Control.extend({
+        options: { position: 'topright' },
+        _visible: false,
+        onAdd: function(map) {
+            var self = this;
+            var wrapper = L.DomUtil.create('div', 'leaflet-layer-wrapper');
+            wrapper.style.cssText = 'position: relative;';
+
+            // ── 1. Tombol Pill Saat Tertutup (Gambar 1) ──
+            var toggleBtn = L.DomUtil.create('div', 'leaflet-layer-btn-toggle', wrapper);
+            toggleBtn.id = 'btnToggleLayerPanel';
+            toggleBtn.title = 'Buka Pilihan Layer';
+            toggleBtn.innerHTML =
+                '<i class="fas fa-layer-group" style="color:#059669;font-size:15px;"></i>' +
+                '<span style="color:#059669;font-weight:700;font-size:0.86rem;letter-spacing:-0.2px;">Pilihan layer</span>';
+            toggleBtn.style.display = 'inline-flex';
+
+            // ── 2. Panel Saat Terbuka (Gambar 2) ──
+            var panel = L.DomUtil.create('div', 'leaflet-layer-panel', wrapper);
+            panel.id = 'adminLayerPanel';
+            panel.style.cssText = 'width:248px;display:none;';
+
+            panel.innerHTML =
+                '<div class="layer-panel-header">' +
+                    '<div style="display:flex;align-items:center;gap:8px;">' +
+                        '<i class="fas fa-layer-group" style="color:#059669;font-size:15px;"></i>' +
+                        '<h6 style="margin:0;font-size:0.9rem;font-weight:700;color:#1e293b;">Pilihan layer</h6>' +
+                    '</div>' +
+                    '<button type="button" class="layer-panel-hide-btn" id="btnHideLayerPanel" title="Sembunyikan Panel">Sembunyikan</button>' +
+                '</div>' +
+                // Peta Dasar
+                '<div class="layer-panel-section">' +
+                    '<div class="layer-panel-section-title" id="sectionPetaDasar" onclick="toggleLayerSection(this,\'bodyPetaDasar\')">' +
+                        'Peta dasar <span class="toggle-arrow">&#9650;</span>' +
+                    '</div>' +
+                    '<div class="layer-panel-section-body" id="bodyPetaDasar">' +
+                        '<label class="layer-panel-radio-row">' +
+                            '<input type="radio" name="basemapAdmin" id="radioSat" value="sat" onchange="switchAdminBasemap(\'sat\')"> Google Satellite' +
+                        '</label>' +
+                        '<label class="layer-panel-radio-row">' +
+                            '<input type="radio" name="basemapAdmin" id="radioStreets" value="streets" onchange="switchAdminBasemap(\'streets\')"> Google Streets' +
+                        '</label>' +
+                        '<label class="layer-panel-radio-row">' +
+                            '<input type="radio" name="basemapAdmin" id="radioOsm" value="osm" onchange="switchAdminBasemap(\'osm\')" checked> OpenStreetMap' +
+                        '</label>' +
+                    '</div>' +
+                '</div>' +
+                // Data Spasial Irigasi
+                '<div class="layer-panel-section">' +
+                    '<div class="layer-panel-section-title" id="sectionDataSpasial" onclick="toggleLayerSection(this,\'bodyDataSpasial\')">' +
+                        'Data Spasial Irigasi <span class="toggle-arrow">&#9650;</span>' +
+                    '</div>' +
+                    '<div class="layer-panel-section-body" id="bodyDataSpasial">' +
+                        '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatBaku" checked onchange="toggleCategoryLayer(\'baku\',this.checked)"> <span class="layer-swatch swatch-baku"></span> Lahan Baku</label>' +
+                        '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatFungsional" checked onchange="toggleCategoryLayer(\'fungsional\',this.checked)"> <span class="layer-swatch swatch-fungsional"></span> Lahan Fungsional</label>' +
+                        '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatPotensial" checked onchange="toggleCategoryLayer(\'potensial\',this.checked)"> <span class="layer-swatch swatch-potensial"></span> Lahan Potensial</label>' +
+                        '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatSaluran" onchange="toggleCategoryLayer(\'saluran\',this.checked)"> <span class="layer-swatch swatch-saluran"></span> Jaringan Saluran</label>' +
+                        '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatBangunan" onchange="toggleCategoryLayer(\'bangunan\',this.checked)"> <span class="layer-swatch swatch-bangunan"></span> Bangunan Air</label>' +
+                    '</div>' +
+                '</div>';
+
+            // Stop propagasi klik agar tidak mengganggu peta
+            L.DomEvent.disableClickPropagation(wrapper);
+            L.DomEvent.disableScrollPropagation(wrapper);
+
+            // Fungsi Buka Panel (Ganti tombol pill dengan kotak panel)
+            function showPanel() {
+                self._visible = true;
+                toggleBtn.style.display = 'none';
+                panel.style.display = 'block';
+            }
+
+            // Fungsi Tutup Panel (Ganti kotak panel dengan tombol pill)
+            function hidePanel() {
+                self._visible = false;
+                panel.style.display = 'none';
+                toggleBtn.style.display = 'inline-flex';
+            }
+
+            // Klik pada tombol pill untuk membuka
+            L.DomEvent.on(toggleBtn, 'click', function(e) {
+                L.DomEvent.preventDefault(e);
+                L.DomEvent.stopPropagation(e);
+                showPanel();
+            });
+
+            // Klik tombol "Sembunyikan" di header untuk menutup
+            setTimeout(function() {
+                var hideBtn = document.getElementById('btnHideLayerPanel');
+                if (hideBtn) {
+                    L.DomEvent.on(hideBtn, 'click', function(e) {
+                        L.DomEvent.preventDefault(e);
+                        L.DomEvent.stopPropagation(e);
+                        hidePanel();
+                    });
+                }
+            }, 100);
+
+            return wrapper;
+        }
+    });
+    new LayerPanelControl().addTo(adminMap);
+
+    // ── LEGENDA SIMBOLOGI PETA (Leaflet Custom Control di Bawah Kiri) ──
+    var LegendControl = L.Control.extend({
+        options: { position: 'bottomleft' },
+        onAdd: function(map) {
+            var container = L.DomUtil.create('div', 'leaflet-legend-box');
+            container.id = 'mapLegendControl';
+            container.innerHTML =
+                '<div class="leaflet-legend-header" onclick="toggleMapLegend(this)" title="Klik untuk melipat / membuka legenda">' +
+                    '<span><i class="fas fa-th-list text-primary mr-1"></i> Legenda Peta</span>' +
+                    '<span class="legend-arrow" style="font-size:9px;">&#9650;</span>' +
+                '</div>' +
+                '<div class="leaflet-legend-body" id="legendBodyBox">' +
+                    '<div class="legend-row"><span class="layer-swatch swatch-baku"></span> Lahan Baku</div>' +
+                    '<div class="legend-row"><span class="layer-swatch swatch-fungsional"></span> Lahan Fungsional</div>' +
+                    '<div class="legend-row"><span class="layer-swatch swatch-potensial"></span> Lahan Potensial</div>' +
+                    '<div class="legend-row"><span class="layer-swatch swatch-saluran"></span> Jaringan Saluran</div>' +
+                    '<div class="legend-row"><span class="layer-swatch swatch-bangunan"></span> Bangunan Air</div>' +
+                '</div>';
+            L.DomEvent.disableClickPropagation(container);
+            L.DomEvent.disableScrollPropagation(container);
+            return container;
+        }
+    });
+    new LegendControl().addTo(adminMap);
+
+    function toggleMapLegend(headerEl) {
+        var body = document.getElementById('legendBodyBox');
+        var arrow = headerEl.querySelector('.legend-arrow');
+        if (body) {
+            var isHidden = body.style.display === 'none';
+            body.style.display = isHidden ? 'flex' : 'none';
+            if (arrow) arrow.innerHTML = isHidden ? '&#9650;' : '&#9660;';
+        }
+    }
+
+    // ── Kursor Koordinat ──
     adminMap.on('mousemove', function(e) {
         var coordEl = document.getElementById('cursorCoordDisplay');
         if (coordEl) {
@@ -507,25 +1335,87 @@
         }
     });
 
-    function switchAdminBasemap(type) {
-        var btnOsm = document.getElementById('btnAdminOsm');
-        var btnSat = document.getElementById('btnAdminSat');
-        if (type === 'sat') {
-            adminMap.removeLayer(osmLayer);
-            adminMap.addLayer(satLayer);
-            btnSat.className = 'btn btn-primary btn-sm active';
-            btnOsm.className = 'btn btn-outline-primary btn-sm';
+    // ── Skala Dinamis Popup Card saat Zoom In & Zoom Out & Update Zoom Display ──
+    function updatePopupScale() {
+        var z = adminMap.getZoom();
+        var zEl = document.getElementById('zoomLevelDisplay');
+        if (zEl) zEl.innerText = z + 'x';
+
+        var scale = 1.0;
+        if (z <= 6) {
+            scale = 0.65;
+        } else if (z <= 8) {
+            scale = 0.74;
+        } else if (z <= 10) {
+            scale = 0.84;
+        } else if (z <= 12) {
+            scale = 0.94;
         } else {
-            adminMap.removeLayer(satLayer);
-            adminMap.addLayer(osmLayer);
-            btnOsm.className = 'btn btn-primary btn-sm active';
-            btnSat.className = 'btn btn-outline-primary btn-sm';
+            scale = 1.0;
         }
+
+        var wrappers = document.querySelectorAll('.leaflet-popup-content-wrapper');
+        wrappers.forEach(function(el) {
+            el.style.transform = 'scale(' + scale + ')';
+        });
+        var tips = document.querySelectorAll('.leaflet-popup-tip-container');
+        tips.forEach(function(el) {
+            el.style.transform = 'scale(' + scale + ')';
+        });
     }
 
-    function resetAdminKalbar() {
-        adminMap.flyTo(defaultKalbar, 8, { duration: 1 });
-        showStudioToast('Tampilan kamera diatur ulang ke seluruh Kalimantan Barat');
+    adminMap.on('zoom', updatePopupScale);
+    adminMap.on('zoomend', updatePopupScale);
+    adminMap.on('popupopen', function() {
+        setTimeout(updatePopupScale, 20);
+    });
+
+    // ── Toggle Section Panel Layer (expand/collapse) ──
+    function toggleLayerSection(titleEl, bodyId) {
+        var body = document.getElementById(bodyId);
+        if (!body) return;
+        var isHidden = body.style.display === 'none';
+        body.style.display = isHidden ? 'block' : 'none';
+        titleEl.classList.toggle('collapsed', !isHidden);
+    }
+
+    // ── Toggle Semua Layer per Kategori (dari Panel) ──
+    function toggleCategoryLayer(cat, show) {
+        for (var fName in layerCollection) {
+            if (!layerCollection.hasOwnProperty(fName)) continue;
+            // Cari kategori dari fileDataList
+            var fileObj = fileDataList.find(function(f) { return f.name === fName; });
+            if (fileObj && fileObj.category === cat) {
+                var entry = layerCollection[fName];
+                if (show) {
+                    adminMap.addLayer(entry.layer);
+                    nimbulCount++;
+                } else {
+                    adminMap.removeLayer(entry.layer);
+                    nimbulCount = Math.max(0, nimbulCount - 1);
+                }
+                // Sync checkbox individu di sidebar
+                var chkEl = document.getElementById('chk_' + hashStr(fName));
+                if (chkEl) chkEl.checked = show;
+                var card = document.querySelector('[data-filename="' + fName + '"]');
+                if (card) {
+                    if (show) card.classList.remove('inactive');
+                    else card.classList.add('inactive');
+                }
+            }
+        }
+        updateNimbulCounter();
+        showStudioToast((show ? 'Menampilkan' : 'Menyembunyikan') + ' layer kategori: ' + cat);
+    }
+
+    function hashStr(str) {
+        var hash = 0;
+        for (var i = 0; i < str.length; i++) {
+            var c = str.charCodeAt(i);
+            hash = ((hash << 5) - hash) + c;
+            hash = hash & hash;
+        }
+        return 'h' + Math.abs(hash);
     }
 
     // Koleksi Layer Leaflet per File
@@ -557,8 +1447,6 @@
     function loadGeojsonFile(fileObj) {
         var fileName = fileObj.name;
         var category = fileObj.category;
-        var badgeId = 'status_' + md5(fileName);
-        var badgeEl = document.getElementById(badgeId);
 
         fetch('/geojson/' + encodeURIComponent(fileName))
             .then(function(res) {
@@ -567,14 +1455,12 @@
             })
             .then(function(data) {
                 if (!data || !data.features || data.features.length === 0) {
-                    if (badgeEl) {
-                        badgeEl.className = 'nimbul-badge nimbul-muted';
-                        badgeEl.innerHTML = '<i class="fas fa-exclamation-triangle text-warning"></i> Kosong (0 Fitur)';
-                    }
                     return;
                 }
 
                 var style = getCategoryStyle(category);
+                var firstFeatureLayer = null;
+                var samplePopupHtml = '';
                 var geoLayer = L.geoJSON(data, {
                     style: function() { return style; },
                     pointToLayer: function(feature, latlng) {
@@ -582,15 +1468,21 @@
                     },
                     onEachFeature: function(feature, layer) {
                         var props = feature.properties || {};
-                        var popupHtml = '<div class="popup-header"><i class="fas fa-layer-group mr-2"></i> ' + (props.NAMA_DIR || props.Nama_DIR || props.nama || fileName) + '</div>';
-                        popupHtml += '<div class="popup-body"><table class="table table-sm popup-table mb-0">';
+                        // Popup Card seperti Gambar No. 2: Header Biru + Icon Layer + Nama File + Tabel Properti
+                        var popupHtml = '<div class="popup-header"><i class="fas fa-layer-group"></i> <span>' + fileName + '</span></div>';
+                        popupHtml += '<div class="popup-body"><table class="popup-table">';
                         for (var key in props) {
                             if (props.hasOwnProperty(key)) {
-                                popupHtml += '<tr><td class="font-weight-bold text-muted" style="width:40%;">' + key + '</td><td>' + props[key] + '</td></tr>';
+                                popupHtml += '<tr><td class="popup-key">' + key + '</td><td class="popup-val">' + props[key] + '</td></tr>';
                             }
                         }
                         popupHtml += '</table></div>';
-                        layer.bindPopup(popupHtml, { maxWidth: 360 });
+                        layer.bindPopup(popupHtml, { maxWidth: 320, minWidth: 250 });
+
+                        if (!firstFeatureLayer) {
+                            firstFeatureLayer = layer;
+                            samplePopupHtml = popupHtml;
+                        }
 
                         // Hover effect
                         layer.on('mouseover', function() {
@@ -609,24 +1501,18 @@
                 adminMap.addLayer(geoLayer);
                 layerCollection[fileName] = {
                     layer: geoLayer,
+                    firstLayer: firstFeatureLayer,
+                    popupHtml: samplePopupHtml,
                     bounds: geoLayer.getBounds(),
-                    featureCount: data.features.length
+                    featureCount: data.features.length,
+                    category: category
                 };
 
                 nimbulCount++;
                 updateNimbulCounter();
-
-                if (badgeEl) {
-                    badgeEl.className = 'nimbul-badge nimbul-success';
-                    badgeEl.innerHTML = '<i class="fas fa-check-circle"></i> Nimbul (' + data.features.length + ' fitur)';
-                }
             })
             .catch(function(err) {
                 console.warn('Gagal memuat GeoJSON ' + fileName, err);
-                if (badgeEl) {
-                    badgeEl.className = 'nimbul-badge text-danger border border-danger';
-                    badgeEl.innerHTML = '<i class="fas fa-times-circle"></i> Gagal Muat';
-                }
             });
     }
 
@@ -634,6 +1520,10 @@
         var el = document.getElementById('counterLayerNimbul');
         if (el) {
             el.innerHTML = nimbulCount + ' <span class="text-muted" style="font-size:0.75rem;">Aktif</span>';
+        }
+        var elTop = document.getElementById('activeLayerTopDisplay');
+        if (elTop) {
+            elTop.innerText = nimbulCount;
         }
     }
 
@@ -658,59 +1548,248 @@
         updateNimbulCounter();
     }
 
-    // Fokuskan / Zoom Langsung ke Layer Tertentu
-    function focusLayer(fileName) {
+    // ── KLIK FILE DI SIDEBAR (Pencarian / List): Arahkan ke peta & buka popup card (Gambar No. 2) ──
+    function selectFileLayer(fileName, event) {
         var entry = layerCollection[fileName];
-        if (entry && entry.bounds && entry.bounds.isValid()) {
-            adminMap.fitBounds(entry.bounds, { padding: [40, 40], maxZoom: 15, duration: 1.2 });
-            showStudioToast('Peta difokuskan ke koordinat: ' + fileName + ' (' + entry.featureCount + ' fitur)');
-        } else {
-            showStudioToast('Layer ' + fileName + ' belum siap atau tidak memiliki koordinat valid.');
+        if (!entry) {
+            showStudioToast('Layer ' + fileName + ' sedang dimuat...');
+            return;
         }
-    }
 
-    // Toggle Semua Layer Sekaligus
-    function toggleAllLayers(show) {
-        var checkboxes = document.querySelectorAll('.chk-layer');
-        checkboxes.forEach(function(chk) {
-            chk.checked = show;
+        // 1. Jika layer belum aktif di peta, aktifkan otomatis
+        if (!adminMap.hasLayer(entry.layer)) {
+            adminMap.addLayer(entry.layer);
+            nimbulCount++;
+            updateNimbulCounter();
+        }
+
+        // 2. Beri efek seleksi aktif di card sidebar
+        document.querySelectorAll('.studio-file-card').forEach(function(c) {
+            c.classList.remove('selected-card');
         });
+        var activeCard = document.querySelector('[data-filename="' + fileName + '"]');
+        if (activeCard) {
+            activeCard.classList.add('selected-card');
+            activeCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
 
-        for (var fName in layerCollection) {
-            if (layerCollection.hasOwnProperty(fName)) {
-                var entry = layerCollection[fName];
-                if (show) {
-                    adminMap.addLayer(entry.layer);
+        // 3. Efek Sorot Berkilau (Pulse Highlight) Emas BWS PU (#fad605)
+        if (entry.layer) {
+            var origStyle = getCategoryStyle(entry.category || 'baku');
+            var pulseState = 0;
+            var highlightStyle = {
+                color: '#fad605',
+                weight: 5,
+                opacity: 1.0,
+                fillColor: '#fad605',
+                fillOpacity: 0.65
+            };
+            function pulseHighlight() {
+                if (pulseState < 4) {
+                    if (typeof entry.layer.setStyle === 'function') {
+                        entry.layer.setStyle(pulseState % 2 === 0 ? highlightStyle : origStyle);
+                    }
+                    pulseState++;
+                    setTimeout(pulseHighlight, 280);
                 } else {
-                    adminMap.removeLayer(entry.layer);
+                    if (typeof entry.layer.setStyle === 'function') {
+                        entry.layer.setStyle(origStyle);
+                    }
                 }
             }
+            pulseHighlight();
         }
 
-        nimbulCount = show ? Object.keys(layerCollection).length : 0;
-        updateNimbulCounter();
+        // 4. Arahkan peta langsung ke koordinat file tersebut secara akurat
+        if (entry.bounds && entry.bounds.isValid()) {
+            var isPoint = (entry.category === 'bangunan') || 
+                          (entry.bounds.getNorthEast().lat === entry.bounds.getSouthWest().lat && 
+                           entry.bounds.getNorthEast().lng === entry.bounds.getSouthWest().lng);
+            if (isPoint) {
+                adminMap.flyTo(entry.bounds.getCenter(), 15, { duration: 0.8 });
+            } else {
+                adminMap.fitBounds(entry.bounds, { padding: [50, 50], maxZoom: 14, duration: 0.8 });
+            }
+        }
 
-        var cards = document.querySelectorAll('.studio-file-card');
-        cards.forEach(function(c) {
-            if (show) c.classList.remove('inactive');
-            else c.classList.add('inactive');
-        });
+        // 5. Buka popup card di posisi pas fitur (seperti Gambar No. 2)
+        setTimeout(function() {
+            var targetLayer = null;
+            if (entry.layer && entry.layer.eachLayer) {
+                entry.layer.eachLayer(function(l) {
+                    if (!targetLayer) targetLayer = l;
+                });
+            }
+            if (targetLayer && targetLayer.openPopup) {
+                targetLayer.openPopup();
+            } else if (entry.firstLayer && entry.firstLayer.openPopup) {
+                entry.firstLayer.openPopup();
+            } else if (entry.bounds && entry.bounds.isValid() && entry.popupHtml) {
+                adminMap.openPopup(entry.popupHtml, entry.bounds.getCenter());
+            }
+            // Sesuaikan skala popup dengan level zoom saat ini
+            updatePopupScale();
+        }, 320);
 
-        showStudioToast(show ? 'Semua layer diaktifkan di peta' : 'Semua layer dinonaktifkan');
+        showStudioToast('Menampilkan data spasial: ' + fileName);
     }
 
-    // Filter Pencarian Teks
+    // Kompatibilitas fungsi fokus
+    function focusLayer(fileName) {
+        selectFileLayer(fileName);
+    }
+
+    // ── SISTEM PAGINASI & FILTER DIREKTORI BERKAS SPASIAL (10 Data per Halaman) ──
+    var studioCurrentPage = 1;
+    var studioPageSize = 10;
+    var studioFilteredCards = [];
+    var studioCurrentKabupaten = 'all';
+    var studioCurrentSort = 'newest';
+
+    function filterByStudioKabupaten(kab) {
+        studioCurrentKabupaten = kab;
+        studioCurrentPage = 1;
+        updateStudioPagination();
+    }
+
+    function changeStudioSorting(sortVal) {
+        studioCurrentSort = sortVal;
+        studioCurrentPage = 1;
+        updateStudioPagination();
+    }
+
+    function updateStudioPagination() {
+        var container = document.getElementById('studioFileListContainer');
+        var cards = Array.from(document.querySelectorAll('.studio-file-card'));
+        var activeCatBtn = document.querySelector('.layer-filter-btn.active');
+        var currentCat = activeCatBtn ? (activeCatBtn.getAttribute('data-cat') || 'all') : 'all';
+        var keyword = (document.getElementById('inputSearchStudio') ? document.getElementById('inputSearchStudio').value : '').toLowerCase().trim();
+
+        // 1. Filter Berdasarkan Keyword, Kategori, dan Kabupaten
+        studioFilteredCards = cards.filter(function(card) {
+            var title = (card.getAttribute('data-title') || '').toLowerCase();
+            var fName = (card.getAttribute('data-filename') || '').toLowerCase();
+            var cCat = card.getAttribute('data-category') || '';
+            var cKab = card.getAttribute('data-kabupaten') || 'Kalbar';
+
+            var matchesKey = (!keyword || fName.includes(keyword) || title.includes(keyword));
+            var matchesCat = (currentCat === 'all' || cCat === currentCat);
+            var matchesKab = (studioCurrentKabupaten === 'all' || cKab === studioCurrentKabupaten);
+
+            return matchesKey && matchesCat && matchesKab;
+        });
+
+        // 2. Pengurutan Dinamis: Default 'newest' (Jam Upload Paling Baru di Urutan No. 1)
+        studioFilteredCards.sort(function(a, b) {
+            if (studioCurrentSort === 'newest') {
+                var timeA = parseInt(a.getAttribute('data-timestamp') || '0', 10);
+                var timeB = parseInt(b.getAttribute('data-timestamp') || '0', 10);
+                return timeB - timeA; // Jam & tanggal paling baru berada di paling atas
+            } else if (studioCurrentSort === 'az') {
+                var titleA = (a.getAttribute('data-title') || '').toLowerCase();
+                var titleB = (b.getAttribute('data-title') || '').toLowerCase();
+                return titleA.localeCompare(titleB);
+            } else if (studioCurrentSort === 'za') {
+                var titleA = (a.getAttribute('data-title') || '').toLowerCase();
+                var titleB = (b.getAttribute('data-title') || '').toLowerCase();
+                return titleB.localeCompare(titleA);
+            }
+            return 0;
+        });
+
+        // Susun ulang posisi elemen fisik di DOM sesuai urutan hasil sort
+        if (container) {
+            studioFilteredCards.forEach(function(c) {
+                container.appendChild(c);
+            });
+        }
+
+        var totalItems = studioFilteredCards.length;
+        var totalPages = Math.ceil(totalItems / studioPageSize) || 1;
+        if (studioCurrentPage > totalPages) studioCurrentPage = totalPages;
+        if (studioCurrentPage < 1) studioCurrentPage = 1;
+
+        // Sembunyikan semua card terlebih dahulu
+        cards.forEach(function(c) { c.style.display = 'none'; });
+
+        // Tampilkan hanya berkas pada halaman aktif
+        var startIdx = (studioCurrentPage - 1) * studioPageSize;
+        var endIdx = Math.min(startIdx + studioPageSize, totalItems);
+
+        for (var i = startIdx; i < endIdx; i++) {
+            if (studioFilteredCards[i]) {
+                studioFilteredCards[i].style.display = '';
+            }
+        }
+
+        // Update Counter Badge Berkas
+        var badge = document.getElementById('searchCountBadge');
+        if (badge) {
+            badge.innerText = totalItems + ' Berkas';
+            badge.className = keyword ? 'badge badge-primary px-2 py-1' : 'badge badge-light border text-muted px-2 py-1';
+        }
+
+        // Update Info Teks Paginasi
+        var infoEl = document.getElementById('studioPageInfo');
+        if (infoEl) {
+            if (totalItems === 0) {
+                infoEl.innerText = '0 dari 0 berkas';
+            } else {
+                infoEl.innerText = (startIdx + 1) + '-' + endIdx + ' dari ' + totalItems;
+            }
+        }
+
+        // Render Tombol Navigasi Paginasi
+        var btnContainer = document.getElementById('studioPageButtons');
+        if (btnContainer) {
+            var html = '';
+            var prevDisabled = (studioCurrentPage === 1);
+            html += '<button type="button" class="btn btn-xs ' + (prevDisabled ? 'btn-light text-muted border-0' : 'btn-outline-primary') + ' py-0 px-1.5" style="font-size:0.68rem; height:24px; min-width:24px; border-radius:5px;" onclick="gotoStudioPage(' + (studioCurrentPage - 1) + ')" ' + (prevDisabled ? 'disabled' : '') + ' title="Halaman Sebelumnya"><i class="fas fa-chevron-left"></i></button>';
+
+            var maxButtons = 5;
+            var startPage = Math.max(1, studioCurrentPage - 2);
+            var endPage = Math.min(totalPages, startPage + maxButtons - 1);
+            if (endPage - startPage < maxButtons - 1) {
+                startPage = Math.max(1, endPage - maxButtons + 1);
+            }
+
+            for (var p = startPage; p <= endPage; p++) {
+                var isCurrent = (p === studioCurrentPage);
+                html += '<button type="button" class="btn btn-xs ' + (isCurrent ? 'btn-primary shadow-xs' : 'btn-light border') + ' py-0 px-2 font-weight-bold" style="font-size:0.68rem; height:24px; min-width:24px; border-radius:5px;' + (isCurrent ? 'background:#1d4ed8; border-color:#1d4ed8;' : '') + '" onclick="gotoStudioPage(' + p + ')">' + p + '</button>';
+            }
+
+            var nextDisabled = (studioCurrentPage === totalPages);
+            html += '<button type="button" class="btn btn-xs ' + (nextDisabled ? 'btn-light text-muted border-0' : 'btn-outline-primary') + ' py-0 px-1.5" style="font-size:0.68rem; height:24px; min-width:24px; border-radius:5px;" onclick="gotoStudioPage(' + (studioCurrentPage + 1) + ')" ' + (nextDisabled ? 'disabled' : '') + ' title="Halaman Selanjutnya"><i class="fas fa-chevron-right"></i></button>';
+
+            btnContainer.innerHTML = html;
+        }
+    }
+
+    function gotoStudioPage(p) {
+        studioCurrentPage = p;
+        updateStudioPagination();
+        var list = document.getElementById('studioFileListContainer');
+        if (list) list.scrollTop = 0;
+    }
+
+    // Filter Pencarian Teks Dinamis
     function filterStudioFiles(q) {
         var keyword = q.toLowerCase().trim();
-        var cards = document.querySelectorAll('.studio-file-card');
-        cards.forEach(function(card) {
-            var fName = (card.getAttribute('data-filename') || '').toLowerCase();
-            if (!keyword || fName.includes(keyword)) {
-                card.style.display = '';
-            } else {
-                card.style.display = 'none';
-            }
-        });
+        var clearBtn = document.getElementById('btnClearSearch');
+        if (clearBtn) clearBtn.style.display = keyword ? 'block' : 'none';
+
+        studioCurrentPage = 1;
+        updateStudioPagination();
+    }
+
+    // Tombol Hapus / Reset Pencarian
+    function clearStudioSearch() {
+        var input = document.getElementById('inputSearchStudio');
+        if (input) {
+            input.value = '';
+            filterStudioFiles('');
+            input.focus();
+        }
     }
 
     // Filter Kategori Tab
@@ -718,16 +1797,10 @@
         var buttons = document.querySelectorAll('.layer-filter-btn');
         buttons.forEach(function(b) { b.classList.remove('active'); });
         btnEl.classList.add('active');
+        btnEl.setAttribute('data-cat', cat);
 
-        var cards = document.querySelectorAll('.studio-file-card');
-        cards.forEach(function(card) {
-            var cCat = card.getAttribute('data-category') || '';
-            if (cat === 'all' || cCat === cat) {
-                card.style.display = '';
-            } else {
-                card.style.display = 'none';
-            }
-        });
+        studioCurrentPage = 1;
+        updateStudioPagination();
     }
 
     function showStudioToast(msg) {
@@ -754,14 +1827,35 @@
         return 'h' + Math.abs(hash);
     }
 
-    // Memuat seluruh file saat halaman siap
-    document.addEventListener('DOMContentLoaded', function() {
+    // Inisialisasi dan Memuat Seluruh Data Spasial saat Halaman Siap
+    function initStudioMap() {
+        updateStudioPagination();
+        if (!adminMap) return;
+        adminMap.invalidateSize();
         setTimeout(function() {
-            adminMap.invalidateSize();
+            if (adminMap) adminMap.invalidateSize();
+        }, 200);
+        setTimeout(function() {
+            if (adminMap) adminMap.invalidateSize();
+        }, 600);
+        if (Array.isArray(fileDataList)) {
             fileDataList.forEach(function(f) {
                 loadGeojsonFile(f);
             });
-        }, 300);
+        }
+    }
+
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+        setTimeout(initStudioMap, 150);
+    } else {
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(initStudioMap, 150);
+        });
+    }
+
+    // Tangani perubahan ukuran jendela (responsif)
+    window.addEventListener('resize', function() {
+        if (adminMap) adminMap.invalidateSize();
     });
 </script>
 @endpush
