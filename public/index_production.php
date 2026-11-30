@@ -49,7 +49,12 @@ if (file_exists(__DIR__ . '/laravel_core/vendor/autoload.php')) {
     die("<h3 style='color:red;'>Error: File vendor/autoload.php tidak ditemukan!</h3>");
 }
 
-// 4. Bootstrap Laravel
+// 4. Dummy class untuk Testing Provider (karena testing tidak dipakai di server hosting)
+if (!class_exists('Illuminate\Testing\ParallelTestingServiceProvider')) {
+    eval('namespace Illuminate\Testing; class ParallelTestingServiceProvider extends \Illuminate\Support\ServiceProvider { public function register(): void {} public function boot(): void {} }');
+}
+
+// 5. Bootstrap Laravel
 if (file_exists(__DIR__ . '/laravel_core/bootstrap/app.php')) {
     /** @var Application $app */
     $app = require_once __DIR__ . '/laravel_core/bootstrap/app.php';
@@ -60,14 +65,14 @@ if (file_exists(__DIR__ . '/laravel_core/bootstrap/app.php')) {
     die("<h3 style='color:red;'>Error: File bootstrap/app.php tidak ditemukan!</h3>");
 }
 
-// 5. Pastikan public path mengarah ke /htdocs
+// 6. Pastikan public path mengarah ke /htdocs
 $app->usePublicPath(__DIR__);
 
-// 6. Muat Environment & Konfigurasi terlebih dahulu
+// 7. Muat Environment & Konfigurasi terlebih dahulu
 (new \Illuminate\Foundation\Bootstrap\LoadEnvironmentVariables)->bootstrap($app);
 (new \Illuminate\Foundation\Bootstrap\LoadConfiguration)->bootstrap($app);
 
-// 7. Daftarkan Service Provider Inti secara eksplisit agar modul tidak pernah hilang
+// 8. Daftarkan Service Provider Inti secara eksplisit agar modul tidak pernah hilang
 $providers = [
     \Illuminate\Events\EventServiceProvider::class,
     \Illuminate\Log\LogServiceProvider::class,
@@ -91,7 +96,7 @@ if (class_exists(\App\Providers\AppServiceProvider::class)) {
     $app->register(\App\Providers\AppServiceProvider::class);
 }
 
-// 8. Handler Khusus untuk membongkar akar error sebenarnya
+// 9. Handler Khusus untuk membongkar akar error sebenarnya
 class DirectExceptionHandler implements \Illuminate\Contracts\Debug\ExceptionHandler
 {
     public function report(\Throwable $e) {}
@@ -116,7 +121,7 @@ class DirectExceptionHandler implements \Illuminate\Contracts\Debug\ExceptionHan
 }
 $app->instance(\Illuminate\Contracts\Debug\ExceptionHandler::class, new DirectExceptionHandler);
 
-// 9. Jalankan Aplikasi Laravel
+// 10. Jalankan Aplikasi Laravel
 try {
     $kernel = $app->make(\Illuminate\Contracts\Http\Kernel::class);
     $response = $kernel->handle(
