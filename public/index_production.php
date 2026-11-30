@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
 
-// 1. Pastikan folder bootstrap/cache dan storage ada dan writable
+// 1. Pastikan folder bootstrap/cache dan storage otomatis dibuat dengan izin penuh
 $dirs = [
     __DIR__ . '/laravel_core/bootstrap/cache',
     __DIR__ . '/laravel_core/storage/framework/views',
@@ -23,8 +23,11 @@ foreach ($dirs as $d) {
     }
 }
 
-// 2. Siapkan file manifest awal jika belum ada agar Laravel tidak gagal saat bootstrapping
-$packagesFile = __DIR__ . '/laravel_core/bootstrap/cache/packages.php';
+// 2. Siapkan file manifest awal secara otomatis agar Laravel tidak mencoba menulis manifest lewat tempnam
+$cacheDir = __DIR__ . '/laravel_core/bootstrap/cache';
+$packagesFile = $cacheDir . '/packages.php';
+$servicesFile = $cacheDir . '/services.php';
+
 if (!file_exists($packagesFile)) {
     @file_put_contents($packagesFile, '<?php return array (
   \'laravel/pail\' => array (\'providers\' => array (0 => \'Laravel\\\\Pail\\\\PailServiceProvider\',),),
@@ -35,6 +38,11 @@ if (!file_exists($packagesFile)) {
   \'nunomaduro/collision\' => array (\'providers\' => array (0 => \'NunoMaduro\\\\Collision\\\\Adapters\\\\Laravel\\\\CollisionServiceProvider\',),),
   \'nunomaduro/termwind\' => array (\'providers\' => array (0 => \'Termwind\\\\Laravel\\\\TermwindServiceProvider\',),),
 );');
+}
+
+if (!file_exists($servicesFile) || filesize($servicesFile) < 100) {
+    $gzServices = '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';
+    @file_put_contents($servicesFile, @gzuncompress(base64_decode($gzServices)));
 }
 
 // 3. Register Composer Autoloader
@@ -64,7 +72,6 @@ $app->usePublicPath(__DIR__);
 try {
     $app->handleRequest(Request::capture());
 } catch (\Throwable $e) {
-    // Cari akar error utama
     $root = $e;
     while ($root->getPrevious()) {
         $root = $root->getPrevious();
