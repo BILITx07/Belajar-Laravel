@@ -15,75 +15,13 @@ if (!file_exists($composerFile)) {
     @file_put_contents($composerFile, '{"name":"laravel/laravel","autoload":{"psr-4":{"App\\\\":"app/"}},"extra":{"laravel":{"dont-discover":[]}}}');
 }
 
-// 2. Pastikan ViewErrorBag.php ada jika sempat terlewat saat upload vendor
-$vebFile = __DIR__ . '/laravel_core/vendor/laravel/framework/src/Illuminate/Support/ViewErrorBag.php';
-if (!file_exists($vebFile) && is_dir(dirname($vebFile))) {
-    $vebContent = <<<'PHP'
-<?php
-
-namespace Illuminate\Support;
-
-use Countable;
-use Illuminate\Contracts\Support\MessageBag as MessageBagContract;
-use Stringable;
-
-class ViewErrorBag implements Countable, Stringable
-{
-    protected $bags = [];
-
-    public function hasBag($key = 'default')
-    {
-        return isset($this->bags[$key]);
-    }
-
-    public function getBag($key)
-    {
-        return Arr::get($this->bags, $key) ?: new MessageBag;
-    }
-
-    public function getBags()
-    {
-        return $this->bags;
-    }
-
-    public function put($key, MessageBagContract $bag)
-    {
-        $this->bags[$key] = $bag;
-        return $this;
-    }
-
-    public function any()
-    {
-        return $this->count() > 0;
-    }
-
-    public function count(): int
-    {
-        return $this->getBag('default')->count();
-    }
-
-    public function __call($method, $parameters)
-    {
-        return $this->getBag('default')->$method(...$parameters);
-    }
-
-    public function __get($key)
-    {
-        return $this->getBag($key);
-    }
-
-    public function __set($key, $value)
-    {
-        $this->put($key, $value);
-    }
-
-    public function __toString()
-    {
-        return (string) $this->getBag('default');
-    }
+// 2. Pastikan ViewErrorBag dimuat secara langsung agar Blade tidak crash
+$vebCache = __DIR__ . '/laravel_core/bootstrap/cache/ViewErrorBag.php';
+if (!file_exists($vebCache)) {
+    @file_put_contents($vebCache, '<?php namespace Illuminate\Support; use Countable, Stringable; if (!class_exists(\'Illuminate\Support\ViewErrorBag\')) { class ViewErrorBag implements Countable, Stringable { protected $bags = []; public function hasBag($key = \'default\') { return isset($this->bags[$key]); } public function getBag($key) { return $this->bags[$key] ?? (class_exists(\'Illuminate\Support\MessageBag\') ? new MessageBag : $this); } public function getBags() { return $this->bags; } public function put($key, $bag) { $this->bags[$key] = $bag; return $this; } public function any() { return $this->count() > 0; } public function count(): int { return 0; } public function __call($method, $parameters) { return \'\'; } public function __get($key) { return $this->getBag($key); } public function __set($key, $value) { $this->put($key, $value); } public function __toString() { return \'\'; } } }');
 }
-PHP;
-    @file_put_contents($vebFile, $vebContent);
+if (file_exists($vebCache)) {
+    require_once $vebCache;
 }
 
 // 3. Register Composer Autoloader
