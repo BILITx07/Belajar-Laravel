@@ -9,7 +9,24 @@ use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
 
-// 1. Pastikan folder sistem ada dan memiliki izin penuh
+// 1. Cek keberadaan folder penting
+if (!is_dir(__DIR__ . '/laravel_core/app')) {
+    die("<div style='font-family:Segoe UI,sans-serif; padding:25px; background:#fff1f2; border:2px solid #e11d48; margin:25px; border-radius:10px; max-width:800px;'>"
+        . "<h2 style='color:#be123c; margin-top:0;'>⚠️ Folder `app` Belum Ter-upload di Server!</h2>"
+        . "<p style='font-size:16px;'>Folder <b><code>app</code></b> belum ada di dalam <b><code>/htdocs/laravel_core/</code></b>.</p>"
+        . "<p style='font-size:15px;'>Silakan buka <b>FileZilla</b>, lalu upload folder <b><code>app</code></b> dan <b><code>resources</code></b> dari komputer abang ke <b><code>/htdocs/laravel_core/</code></b>.</p>"
+        . "</div>");
+}
+
+if (!is_dir(__DIR__ . '/laravel_core/resources')) {
+    die("<div style='font-family:Segoe UI,sans-serif; padding:25px; background:#fff1f2; border:2px solid #e11d48; margin:25px; border-radius:10px; max-width:800px;'>"
+        . "<h2 style='color:#be123c; margin-top:0;'>⚠️ Folder `resources` Belum Ter-upload di Server!</h2>"
+        . "<p style='font-size:16px;'>Folder <b><code>resources</code></b> (berisi template halaman view peta) belum ada di <b><code>/htdocs/laravel_core/</code></b>.</p>"
+        . "<p style='font-size:15px;'>Silakan upload folder <b><code>resources</code></b> lewat FileZilla ke <b><code>/htdocs/laravel_core/</code></b>.</p>"
+        . "</div>");
+}
+
+// 2. Pastikan folder sistem ada dan memiliki izin penuh
 $dirs = [
     __DIR__ . '/laravel_core/bootstrap/cache',
     __DIR__ . '/laravel_core/storage/framework/views',
@@ -23,7 +40,7 @@ foreach ($dirs as $d) {
     }
 }
 
-// 2. Register Composer Autoloader
+// 3. Register Composer Autoloader
 if (file_exists(__DIR__ . '/laravel_core/vendor/autoload.php')) {
     require __DIR__ . '/laravel_core/vendor/autoload.php';
 } elseif (file_exists(__DIR__ . '/vendor/autoload.php')) {
@@ -32,7 +49,7 @@ if (file_exists(__DIR__ . '/laravel_core/vendor/autoload.php')) {
     die("<h3 style='color:red;'>Error: File vendor/autoload.php tidak ditemukan!</h3>");
 }
 
-// 3. Bootstrap Laravel
+// 4. Bootstrap Laravel
 if (file_exists(__DIR__ . '/laravel_core/bootstrap/app.php')) {
     /** @var Application $app */
     $app = require_once __DIR__ . '/laravel_core/bootstrap/app.php';
@@ -43,14 +60,14 @@ if (file_exists(__DIR__ . '/laravel_core/bootstrap/app.php')) {
     die("<h3 style='color:red;'>Error: File bootstrap/app.php tidak ditemukan!</h3>");
 }
 
-// 4. Pastikan public path mengarah ke /htdocs
+// 5. Pastikan public path mengarah ke /htdocs
 $app->usePublicPath(__DIR__);
 
-// 5. Muat Environment & Konfigurasi terlebih dahulu
+// 6. Muat Environment & Konfigurasi terlebih dahulu
 (new \Illuminate\Foundation\Bootstrap\LoadEnvironmentVariables)->bootstrap($app);
 (new \Illuminate\Foundation\Bootstrap\LoadConfiguration)->bootstrap($app);
 
-// 6. Daftarkan Service Provider Inti secara eksplisit agar modul tidak pernah hilang
+// 7. Daftarkan Service Provider Inti secara eksplisit agar modul tidak pernah hilang
 $providers = [
     \Illuminate\Events\EventServiceProvider::class,
     \Illuminate\Log\LogServiceProvider::class,
@@ -65,13 +82,16 @@ $providers = [
     \Illuminate\Validation\ValidationServiceProvider::class,
     \Illuminate\Translation\TranslationServiceProvider::class,
     \Illuminate\Pagination\PaginationServiceProvider::class,
-    \App\Providers\AppServiceProvider::class,
 ];
 foreach ($providers as $provider) {
     $app->register($provider);
 }
 
-// 7. Handler Khusus untuk membongkar akar error sebenarnya (Bebas dari Class view error)
+if (class_exists(\App\Providers\AppServiceProvider::class)) {
+    $app->register(\App\Providers\AppServiceProvider::class);
+}
+
+// 8. Handler Khusus untuk membongkar akar error sebenarnya
 class DirectExceptionHandler implements \Illuminate\Contracts\Debug\ExceptionHandler
 {
     public function report(\Throwable $e) {}
@@ -96,7 +116,7 @@ class DirectExceptionHandler implements \Illuminate\Contracts\Debug\ExceptionHan
 }
 $app->instance(\Illuminate\Contracts\Debug\ExceptionHandler::class, new DirectExceptionHandler);
 
-// 8. Jalankan Aplikasi Laravel
+// 9. Jalankan Aplikasi Laravel
 try {
     $kernel = $app->make(\Illuminate\Contracts\Http\Kernel::class);
     $response = $kernel->handle(
