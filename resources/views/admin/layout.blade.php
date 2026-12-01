@@ -936,35 +936,24 @@
                         <i class="fas fa-bars"></i>
                     </button>
 
-                    <!-- Judul & Status Sistem (Tata Letak Presisi & 1 Baris Rapi) -->
-                    <div class="d-none d-md-flex flex-column justify-content-center mr-3" style="line-height: 1.25; min-width: 0;">
-                        <div class="d-flex align-items-center" style="gap: 8px; white-space: nowrap;">
-                            <span class="font-weight-bold text-dark" style="font-size: 0.9rem; letter-spacing: -0.2px; font-family: 'Plus Jakarta Sans', sans-serif; white-space: nowrap;">
-                                Sistem Informasi Peta Daerah Irigasi
-                            </span>
-                            <span class="badge" style="font-size: 0.64rem; font-weight: 700; padding: 3px 8px; border-radius: 5px; background: #eff6ff; color: #1d4ed8; border: 1px solid #dbeafe; letter-spacing: 0.4px; white-space: nowrap; flex-shrink: 0;">
-                                BWS KALIMANTAN I
-                            </span>
+                    <!-- Judul & Instansi (Bersih, Resmi, Tanpa Badge Berlebih) -->
+                    <div class="d-none d-md-flex flex-column justify-content-center mr-3" style="line-height: 1.3; min-width: 0;">
+                        <div class="font-weight-bold text-dark" style="font-size: 0.94rem; letter-spacing: -0.2px; font-family: 'Plus Jakarta Sans', sans-serif; white-space: nowrap;">
+                            Sistem Informasi Peta Daerah Irigasi
                         </div>
-                        <div class="d-flex align-items-center" style="gap: 6px; font-size: 0.72rem; margin-top: 3px; white-space: nowrap;">
-                            <span class="badge badge-pill d-inline-flex align-items-center" style="background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; font-weight: 600; font-size: 0.67rem; padding: 2px 8px; gap: 5px;">
-                                <span style="width: 6px; height: 6px; border-radius: 50%; background: #16a34a; display: inline-block; box-shadow: 0 0 5px rgba(22, 163, 74, 0.6);"></span>
-                                Sistem Spasial Aktif
-                            </span>
-                            <span class="text-muted d-none d-xl-inline" style="font-size: 0.68rem;">&bull;</span>
-                            <span class="text-muted font-weight-medium d-none d-xl-inline" style="font-size: 0.7rem;">Terhubung ke Repositori GIS</span>
+                        <div class="text-muted" style="font-size: 0.74rem; font-weight: 500; white-space: nowrap;">
+                            Balai Wilayah Sungai Kalimantan I Pontianak
                         </div>
                     </div>
                 </div>
 
                 <!-- Tombol Aksi & Profil Petugas -->
-                <div class="bws-topbar-actions" style="flex-shrink: 0; gap: 8px;">
-                    <!-- Tanggal & Jam Live (WIB / Pontianak) - 1 Baris Presisi -->
-                    <div id="adminLiveClockBadge" class="d-none d-lg-inline-flex align-items-center"
-                         style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9999px; height: 34px; padding: 0 12px; font-size: 0.74rem; color: #334155; font-weight: 600; gap: 7px; white-space: nowrap; flex-shrink: 0;">
-                        <i class="far fa-clock text-primary" style="font-size: 0.78rem;"></i>
+                <div class="bws-topbar-actions" style="flex-shrink: 0; gap: 10px;">
+                    <!-- Tanggal & Jam Live (Teks Bersih Tanpa Pill Ganda) -->
+                    <div id="adminLiveClockBadge" class="d-none d-lg-inline-flex align-items-center pr-2"
+                         style="font-size: 0.76rem; color: #475569; font-weight: 600; gap: 7px; white-space: nowrap; flex-shrink: 0; border-right: 1px solid #e2e8f0; height: 24px;">
+                        <i class="far fa-clock text-muted" style="font-size: 0.78rem;"></i>
                         <span id="adminLiveClockText" style="white-space: nowrap;">Memuat waktu...</span>
-                        <span class="badge" style="background: #eff6ff; color: #1d4ed8; font-size: 0.64rem; font-weight: 700; padding: 2px 6px; border-radius: 4px;">WIB</span>
                     </div>
 
                     <!-- Fullscreen Toggle -->
@@ -1317,7 +1306,7 @@
                     hour12: false,
                     timeZone: 'Asia/Pontianak'
                 }).replace(/\./g, ':');
-                el.textContent = tgl + ' • ' + jam;
+                el.textContent = tgl + ' • ' + jam + ' WIB';
             }
             updateAdminLiveClock();
             setInterval(updateAdminLiveClock, 1000);
