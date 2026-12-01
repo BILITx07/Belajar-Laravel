@@ -1625,31 +1625,9 @@
             activeCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
-        // 3. Efek Sorot Berkilau (Pulse Highlight) Emas BWS PU (#fad605)
-        if (entry.layer) {
-            var origStyle = getCategoryStyle(entry.category || 'baku');
-            var pulseState = 0;
-            var highlightStyle = {
-                color: '#fad605',
-                weight: 5,
-                opacity: 1.0,
-                fillColor: '#fad605',
-                fillOpacity: 0.65
-            };
-            function pulseHighlight() {
-                if (pulseState < 4) {
-                    if (typeof entry.layer.setStyle === 'function') {
-                        entry.layer.setStyle(pulseState % 2 === 0 ? highlightStyle : origStyle);
-                    }
-                    pulseState++;
-                    setTimeout(pulseHighlight, 280);
-                } else {
-                    if (typeof entry.layer.setStyle === 'function') {
-                        entry.layer.setStyle(origStyle);
-                    }
-                }
-            }
-            pulseHighlight();
+        // 3. Pastikan warna layer langsung sesuai kategorinya (mis. biru untuk saluran, tanpa kedip kuning)
+        if (entry.layer && typeof entry.layer.setStyle === 'function') {
+            entry.layer.setStyle(getCategoryStyle(entry.category || 'baku'));
         }
 
         // 4. Arahkan peta langsung ke koordinat file tersebut secara proporsional & akurat
