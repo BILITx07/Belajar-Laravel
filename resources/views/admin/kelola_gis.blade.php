@@ -730,6 +730,53 @@
 @push('styles')
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
+    .mini-map-popup .leaflet-popup-content-wrapper {
+        padding: 0;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.22);
+    }
+    .mini-map-popup .leaflet-popup-content {
+        margin: 0;
+        min-width: 210px;
+        max-width: 260px;
+    }
+    .mini-popup-header {
+        background: #10143a;
+        color: #ffffff;
+        padding: 7px 11px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .mini-popup-body {
+        padding: 7px 10px;
+        background: #ffffff;
+        font-size: 0.71rem;
+        color: #1e293b;
+        max-height: 115px;
+        overflow-y: auto;
+    }
+    .mini-popup-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .mini-popup-table td {
+        padding: 2px 4px;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: top;
+    }
+    .mini-popup-key {
+        color: #64748b;
+        font-weight: 600;
+        width: 42%;
+    }
+    .mini-popup-val {
+        color: #0f172a;
+        font-weight: 700;
+    }
     .table-gis-row {
         transition: background-color 0.15s ease-in-out;
     }
@@ -761,17 +808,15 @@
 <script>
     var activeZipInstance = null;
     var activeZipEntries = [];
-    var existingServerFiles = @json($activeFiles ?? []);
     var uploadMiniMap = null;
-    var miniOldLayerGroup = null;
     var miniNewLayerGroup = null;
-    var miniOldLoaded = false;
     var miniMapMode = 'after';
     var pendingNewGeojsons = []; // Array of { name, data }
+    var firstFeatureForPopup = null;
 
     function initUploadMiniMap() {
         if (uploadMiniMap) {
-            setTimeout(function() { uploadMiniMap.invalidateSize(); }, 120);
+            setTimeout(function() { uploadMiniMap.invalidateSize(false); }, 120);
             return;
         }
         var el = document.getElementById('uploadMiniMap');
@@ -790,9 +835,7 @@
             attribution: '&copy; OSM'
         }).addTo(uploadMiniMap);
 
-        miniOldLayerGroup = L.layerGroup().addTo(uploadMiniMap);
         miniNewLayerGroup = L.layerGroup().addTo(uploadMiniMap);
-        loadExistingOldLayersForMiniMap();
     }
 
     function detectMiniMapCategory(fileName) {
@@ -810,58 +853,44 @@
         return 'baku';
     }
 
-    function getMiniMapCategoryStyle(category, isDimmed) {
-        var op = isDimmed ? 0.35 : 0.95;
-        var fOp = isDimmed ? 0.14 : 0.48;
+    function getMiniMapCategoryStyle(category) {
         switch (category) {
             case 'baku':
-                return { color: '#059669', fillColor: '#10b981', fillOpacity: fOp, opacity: op, weight: isDimmed ? 1.5 : 2.5 };
+                return { color: '#059669', fillColor: '#10b981', fillOpacity: 0.45, opacity: 0.95, weight: 2.5 };
             case 'fungsional':
-                return { color: '#1d4ed8', fillColor: '#3b82f6', fillOpacity: fOp, opacity: op, weight: isDimmed ? 1.5 : 2.5 };
+                return { color: '#1d4ed8', fillColor: '#3b82f6', fillOpacity: 0.45, opacity: 0.95, weight: 2.5 };
             case 'potensial':
-                return { color: '#d97706', fillColor: '#f59e0b', fillOpacity: fOp, opacity: op, weight: isDimmed ? 1.5 : 2.5 };
+                return { color: '#d97706', fillColor: '#f59e0b', fillOpacity: 0.45, opacity: 0.95, weight: 2.5 };
             case 'saluran':
-                return { color: '#0284c7', opacity: isDimmed ? 0.35 : 0.95, weight: isDimmed ? 2 : 3.5 };
+                return { color: '#0284c7', opacity: 0.95, weight: 3.5 };
             case 'bangunan':
-                return { color: '#dc2626', fillColor: '#f87171', fillOpacity: isDimmed ? 0.35 : 0.95, opacity: op, radius: isDimmed ? 4 : 7, weight: 2 };
+                return { color: '#dc2626', fillColor: '#f87171', fillOpacity: 0.95, opacity: 1, radius: 7, weight: 2 };
             case 'ws_kapuas':
-                return { color: '#7c3aed', fillColor: '#8b5cf6', fillOpacity: isDimmed ? 0.08 : 0.25, opacity: op, weight: 1.5 };
+                return { color: '#7c3aed', fillColor: '#8b5cf6', fillOpacity: 0.25, opacity: 0.95, weight: 2 };
             default:
-                return { color: '#475569', fillColor: '#94a3b8', fillOpacity: fOp, opacity: op, weight: 2 };
+                return { color: '#475569', fillColor: '#94a3b8', fillOpacity: 0.45, opacity: 0.95, weight: 2 };
         }
     }
 
-    function loadExistingOldLayersForMiniMap() {
-        if (miniOldLoaded || !miniOldLayerGroup) return;
-        miniOldLoaded = true;
-        existingServerFiles.forEach(function(f) {
-            fetch('/geojson/' + encodeURIComponent(f.name))
-                .then(function(r) { return r.ok ? r.json() : null; })
-                .then(function(data) {
-                    if (!data || !data.features) return;
-                    var cat = f.category || detectMiniMapCategory(f.name);
-                    var dimmed = (miniMapMode === 'after');
-                    var st = getMiniMapCategoryStyle(cat, dimmed);
-                    var layer = L.geoJSON(data, {
-                        style: function() { return getMiniMapCategoryStyle(cat, miniMapMode === 'after'); },
-                        pointToLayer: function(feat, latlng) {
-                            return L.circleMarker(latlng, getMiniMapCategoryStyle(cat, miniMapMode === 'after'));
-                        }
-                    }).bindTooltip(f.name + ' (Data Lama)').addTo(miniOldLayerGroup);
-                    layer._bwsCategory = cat;
-                })
-                .catch(function() {});
-        });
-    }
-
-    function refreshOldLayersOpacity() {
-        if (!miniOldLayerGroup) return;
-        var dimmed = (miniMapMode === 'after');
-        miniOldLayerGroup.eachLayer(function(layer) {
-            if (typeof layer.setStyle === 'function' && layer._bwsCategory) {
-                layer.setStyle(getMiniMapCategoryStyle(layer._bwsCategory, dimmed));
+    function buildMiniPopupHtml(fileName, props) {
+        var html = '<div class="mini-popup-header"><i class="fas fa-layer-group text-warning"></i><span style="word-break:break-all;">' + fileName + '</span></div>';
+        html += '<div class="mini-popup-body"><table class="mini-popup-table">';
+        var shown = 0;
+        if (props) {
+            for (var key in props) {
+                if (!Object.prototype.hasOwnProperty.call(props, key)) continue;
+                var val = props[key];
+                if (val === null || val === undefined || String(val).trim() === '') continue;
+                html += '<tr><td class="mini-popup-key">' + key + '</td><td class="mini-popup-val">' + val + '</td></tr>';
+                shown++;
+                if (shown >= 5) break;
             }
-        });
+        }
+        if (shown === 0) {
+            html += '<tr><td class="mini-popup-val">Berkas siap diunggah</td></tr>';
+        }
+        html += '</table></div>';
+        return html;
     }
 
     function switchUploadRightTab(tab) {
@@ -899,23 +928,24 @@
         if (mode === 'before') {
             if (btnBefore) btnBefore.className = 'btn btn-primary btn-sm font-weight-bold';
             if (btnAfter) btnAfter.className = 'btn btn-outline-secondary btn-sm font-weight-bold';
-            if (miniNewLayerGroup && uploadMiniMap && uploadMiniMap.hasLayer(miniNewLayerGroup)) {
-                uploadMiniMap.removeLayer(miniNewLayerGroup);
+            if (uploadMiniMap) {
+                uploadMiniMap.closePopup();
+                if (miniNewLayerGroup && uploadMiniMap.hasLayer(miniNewLayerGroup)) {
+                    uploadMiniMap.removeLayer(miniNewLayerGroup);
+                }
             }
-            refreshOldLayersOpacity();
-            if (note) note.innerHTML = '<i class="fas fa-history text-secondary mr-1"></i> Menampilkan kondisi peta <b>Sebelum Upload</b> (data lama).';
+            if (note) note.innerHTML = '<i class="fas fa-map-marked text-secondary mr-1"></i> Menampilkan <b>Sebelum Upload</b> (peta kosong sebelum file diunggah).';
         } else {
             if (btnAfter) btnAfter.className = 'btn btn-primary btn-sm font-weight-bold';
             if (btnBefore) btnBefore.className = 'btn btn-outline-secondary btn-sm font-weight-bold';
             if (miniNewLayerGroup && uploadMiniMap && !uploadMiniMap.hasLayer(miniNewLayerGroup)) {
                 uploadMiniMap.addLayer(miniNewLayerGroup);
             }
-            refreshOldLayersOpacity();
             renderPendingNewGeojsons();
             if (note) {
                 note.innerHTML = pendingNewGeojsons.length > 0
-                    ? '<i class="fas fa-check-circle text-success mr-1"></i> Menampilkan <b>Sesudah Upload</b>: otomatis zoom ke lokasi data baru (warna sesuai kategori).'
-                    : '<i class="fas fa-info-circle text-primary mr-1"></i> Pilih file .geojson / .zip untuk melihat data baru di sini.';
+                    ? '<i class="fas fa-check-circle text-success mr-1"></i> Menampilkan <b>Sesudah Upload</b>: <b>' + pendingNewGeojsons[0].name + '</b>.'
+                    : '<i class="fas fa-info-circle text-primary mr-1"></i> Pilih file .geojson / .zip untuk melihat pratinjau di sini.';
             }
         }
     }
@@ -925,26 +955,39 @@
     function zoomToNewUpload() {
         if (!uploadMiniMap || !lastNewUploadBounds || !lastNewUploadBounds.isValid()) return;
         uploadMiniMap.invalidateSize(false);
-        uploadMiniMap.fitBounds(lastNewUploadBounds, { padding: [28, 28], maxZoom: 13, animate: false });
+        uploadMiniMap.fitBounds(lastNewUploadBounds, { padding: [26, 26], maxZoom: 13, animate: false });
+        if (firstFeatureForPopup && miniMapMode === 'after') {
+            try {
+                firstFeatureForPopup.openPopup();
+            } catch (e) {}
+        }
     }
 
     function renderPendingNewGeojsons() {
         if (!miniNewLayerGroup || !uploadMiniMap) return;
         uploadMiniMap.invalidateSize(false);
         miniNewLayerGroup.clearLayers();
+        firstFeatureForPopup = null;
         var combinedBounds = null;
         pendingNewGeojsons.forEach(function(item) {
             try {
                 var cat = detectMiniMapCategory(item.name);
-                var st = getMiniMapCategoryStyle(cat, false);
+                var st = getMiniMapCategoryStyle(cat);
                 var layer = L.geoJSON(item.data, {
                     pane: 'newUploadPane',
                     style: function() { return st; },
                     pointToLayer: function(feat, latlng) {
                         var ptStyle = Object.assign({}, st, { pane: 'newUploadPane' });
                         return L.circleMarker(latlng, ptStyle);
+                    },
+                    onEachFeature: function(feat, fLayer) {
+                        var popupHtml = buildMiniPopupHtml(item.name, feat.properties || {});
+                        fLayer.bindPopup(popupHtml, { className: 'mini-map-popup', maxWidth: 260, minWidth: 210 });
+                        if (!firstFeatureForPopup) {
+                            firstFeatureForPopup = fLayer;
+                        }
                     }
-                }).bindTooltip('BARU: ' + item.name).addTo(miniNewLayerGroup);
+                }).addTo(miniNewLayerGroup);
                 if (typeof layer.bringToFront === 'function') {
                     layer.bringToFront();
                 }
