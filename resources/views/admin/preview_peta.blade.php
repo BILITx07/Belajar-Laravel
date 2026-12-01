@@ -787,9 +787,9 @@
         </p>
     </div>
 
-    <!-- KPI Ringkasan Status Spasial (3 Metrik Fungsional dengan Jarak Lega) -->
+    <!-- KPI Ringkasan Status Spasial (2 Metrik Fungsional dengan Jarak Lega) -->
     <div class="row" id="kpiSummaryRow" style="margin-left: -8px; margin-right: -8px; margin-bottom: 18px;">
-        <div class="col-md-4 mb-2 mb-md-0" style="padding-left: 8px; padding-right: 8px;">
+        <div class="col-md-6 mb-2 mb-md-0" style="padding-left: 8px; padding-right: 8px;">
             <div class="kpi-mini-card" style="padding: 14px 16px;">
                 <div class="kpi-mini-icon text-primary bg-primary-light">
                     <i class="fas fa-map"></i>
@@ -801,7 +801,7 @@
             </div>
         </div>
 
-        <div class="col-md-4 mb-2 mb-md-0" style="padding-left: 8px; padding-right: 8px;">
+        <div class="col-md-6" style="padding-left: 8px; padding-right: 8px;">
             <div class="kpi-mini-card" style="padding: 14px 16px;">
                 <div class="kpi-mini-icon text-success bg-success-light">
                     <i class="fas fa-check-circle"></i>
@@ -809,18 +809,6 @@
                 <div class="min-w-0">
                     <div class="kpi-mini-label">Layer Aktif di Peta</div>
                     <div class="kpi-mini-val text-success" id="counterLayerNimbul">0 <span class="kpi-mini-unit">Aktif</span></div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4" style="padding-left: 8px; padding-right: 8px;">
-            <div class="kpi-mini-card" style="padding: 14px 16px;">
-                <div class="kpi-mini-icon text-warning bg-warning-light">
-                    <i class="fas fa-database"></i>
-                </div>
-                <div class="min-w-0">
-                    <div class="kpi-mini-label">Kapasitas Geospasial</div>
-                    <div class="kpi-mini-val text-dark">{{ $stats['total_size'] }}</div>
                 </div>
             </div>
         </div>
@@ -964,19 +952,10 @@
                 <!-- Map Studio Topbar (Bersih, Rapi, Tanpa Duplikat) -->
                 <div class="studio-map-topbar">
                     <div class="d-flex align-items-center" style="gap: 8px;">
-                        <span class="badge badge-success px-2 py-0.5" style="border-radius: 10px; font-size: 0.7rem; font-weight: 700;">
-                            <span class="spinner-grow spinner-grow-sm mr-1" role="status" aria-hidden="true" style="width: 6px; height: 6px;"></span> LIVE MAP
-                        </span>
                         <span class="text-muted small d-none d-sm-inline" style="font-size: 0.74rem;">Koordinat Kursor:</span>
                         <code class="px-1.5 py-0.5 rounded bg-light border text-primary small font-weight-bold" id="cursorCoordDisplay" style="font-size: 0.74rem;">
                             -0.15000, 109.85000
                         </code>
-                    </div>
-
-                    <div class="d-flex align-items-center" style="gap: 8px;">
-                        <span class="badge badge-light border text-muted px-2 py-1" style="font-size: 0.72rem; border-radius: 6px;">
-                            <i class="fas fa-search-plus text-primary mr-1"></i> Zoom: <b id="zoomLevelDisplay" class="text-dark">8x</b>
-                        </span>
                     </div>
                 </div>
 
