@@ -949,11 +949,16 @@
 
                 <!-- Tombol Aksi & Profil Petugas -->
                 <div class="bws-topbar-actions" style="flex-shrink: 0; gap: 10px;">
-                    <!-- Tanggal & Jam Live (Teks Bersih Tanpa Pill Ganda) -->
-                    <div id="adminLiveClockBadge" class="d-none d-lg-inline-flex align-items-center pr-2"
-                         style="font-size: 0.76rem; color: #475569; font-weight: 600; gap: 7px; white-space: nowrap; flex-shrink: 0; border-right: 1px solid #e2e8f0; height: 24px;">
-                        <i class="far fa-clock text-muted" style="font-size: 0.78rem;"></i>
-                        <span id="adminLiveClockText" style="white-space: nowrap;">Memuat waktu...</span>
+                    <!-- Tanggal & Jam Live (Tata Letak 2 Baris Profesional & Simetris) -->
+                    <div id="adminLiveClockBadge" class="d-none d-lg-flex flex-column justify-content-center text-right pr-3 mr-1"
+                         style="line-height: 1.25; white-space: nowrap; flex-shrink: 0; border-right: 1px solid #e2e8f0; font-variant-numeric: tabular-nums;">
+                        <div class="font-weight-bold text-dark" style="font-size: 0.88rem; letter-spacing: 0.2px; font-family: 'Plus Jakarta Sans', sans-serif;">
+                            <span id="adminLiveClockTime">--:--:--</span>
+                            <span class="text-primary font-weight-bold" style="font-size: 0.72rem; margin-left: 2px;">WIB</span>
+                        </div>
+                        <div id="adminLiveClockDate" class="text-muted" style="font-size: 0.71rem; font-weight: 500;">
+                            Memuat tanggal...
+                        </div>
                     </div>
 
                     <!-- Fullscreen Toggle -->
@@ -1289,13 +1294,14 @@
 
             // Live Clock (WIB / Pontianak) di Topbar
             function updateAdminLiveClock() {
-                var el = document.getElementById('adminLiveClockText');
-                if (!el) return;
+                var timeEl = document.getElementById('adminLiveClockTime');
+                var dateEl = document.getElementById('adminLiveClockDate');
+                if (!timeEl || !dateEl) return;
                 var now = new Date();
                 var tgl = now.toLocaleDateString('id-ID', {
-                    weekday: 'short',
-                    day: '2-digit',
-                    month: 'short',
+                    weekday: 'long',
+                    day: 'numeric',
+                    month: 'long',
                     year: 'numeric',
                     timeZone: 'Asia/Pontianak'
                 });
@@ -1306,7 +1312,8 @@
                     hour12: false,
                     timeZone: 'Asia/Pontianak'
                 }).replace(/\./g, ':');
-                el.textContent = tgl + ' • ' + jam + ' WIB';
+                timeEl.textContent = jam;
+                dateEl.textContent = tgl;
             }
             updateAdminLiveClock();
             setInterval(updateAdminLiveClock, 1000);
