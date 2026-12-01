@@ -830,9 +830,9 @@
 
         /* ── KONTEN AREA ── */
         .admin-main-container {
-            padding: 24px 28px 48px;
-            max-width: 1440px;
-            margin: 0 auto;
+            padding: 20px 24px 40px;
+            width: 100%;
+            max-width: 100%;
         }
     </style>
     @stack('styles')
