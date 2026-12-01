@@ -792,6 +792,20 @@
                 Verifikasi dan inspeksi visual berkas spasial GeoJSON Daerah Irigasi (DIR), saluran, dan bangunan air di Kalimantan Barat.
             </p>
         </div>
+
+        <!-- Tombol Aksi Cepat di Kanan Header -->
+        <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
+            <a href="{{ route('admin.kelola-gis') }}" class="btn btn-sm font-weight-bold shadow-xs d-inline-flex align-items-center"
+               style="background: #10143a; color: #ffffff; border-radius: 8px; padding: 6px 13px; font-size: 0.78rem; gap: 6px;">
+                <i class="fas fa-cloud-upload-alt text-warning"></i>
+                <span>Upload GeoJSON</span>
+            </a>
+            <a href="{{ route('peta') }}" target="_blank" class="btn btn-sm btn-light border font-weight-bold d-inline-flex align-items-center"
+               style="color: #1e293b; border-radius: 8px; padding: 6px 13px; font-size: 0.78rem; gap: 6px;">
+                <i class="fas fa-external-link-alt text-primary"></i>
+                <span>Lihat Peta Publik</span>
+            </a>
+        </div>
     </div>
 
     <!-- KPI Ringkasan Status Spasial (3 Metrik Fungsional, Rapi & Ringkas) -->

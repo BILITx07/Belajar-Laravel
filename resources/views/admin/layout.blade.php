@@ -959,6 +959,14 @@
 
                 <!-- Tombol Aksi & Profil Petugas -->
                 <div class="bws-topbar-actions">
+                    <!-- Tanggal & Jam Live (WIB / Pontianak) -->
+                    <div class="d-none d-lg-inline-flex align-items-center px-3 py-1.5 mr-1"
+                         style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9999px; font-size: 0.75rem; color: #334155; font-weight: 600; gap: 8px;">
+                        <i class="far fa-clock text-primary" style="font-size: 0.8rem;"></i>
+                        <span id="adminLiveClockText">Memuat waktu...</span>
+                        <span class="badge px-1.5 py-0.5" style="background: #eff6ff; color: #1d4ed8; font-size: 0.65rem; font-weight: 700; border-radius: 4px;">WIB</span>
+                    </div>
+
                     <!-- Fullscreen Toggle -->
                     <a href="#" class="bws-action-icon d-none d-sm-flex" onclick="toggleFullScreen(event)" title="Layar Penuh">
                         <i class="fas fa-expand"></i>
@@ -1289,6 +1297,30 @@
                 $('#bwsSidebar').removeClass('show');
                 $(this).removeClass('show');
             });
+
+            // Live Clock (WIB / Pontianak) di Topbar
+            function updateAdminLiveClock() {
+                var el = document.getElementById('adminLiveClockText');
+                if (!el) return;
+                var now = new Date();
+                var tgl = now.toLocaleDateString('id-ID', {
+                    weekday: 'short',
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                    timeZone: 'Asia/Pontianak'
+                });
+                var jam = now.toLocaleTimeString('id-ID', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: false,
+                    timeZone: 'Asia/Pontianak'
+                }).replace(/\./g, ':');
+                el.textContent = tgl + ' • ' + jam;
+            }
+            updateAdminLiveClock();
+            setInterval(updateAdminLiveClock, 1000);
         });
 
         // ─── Manajemen Notifikasi (Hilang saat dibaca) ───────────
