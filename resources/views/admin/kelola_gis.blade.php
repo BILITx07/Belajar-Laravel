@@ -804,8 +804,92 @@
 
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.0/proj4.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
+    if (typeof proj4 !== 'undefined') {
+        proj4.defs('EPSG:32649', '+proj=utm +zone=49 +datum=WGS84 +units=m +no_defs');
+        proj4.defs('EPSG:32749', '+proj=utm +zone=49 +south +datum=WGS84 +units=m +no_defs');
+        proj4.defs('EPSG:32648', '+proj=utm +zone=48 +datum=WGS84 +units=m +no_defs');
+        proj4.defs('EPSG:32748', '+proj=utm +zone=48 +south +datum=WGS84 +units=m +no_defs');
+    }
+
+    function miniProjectCoord(x, y, wkid) {
+        if (typeof x !== 'number' || typeof y !== 'number' || isNaN(x) || isNaN(y)) return [x, y];
+        if (Math.abs(x) <= 180 && Math.abs(y) <= 90) return [x, y];
+        if (Math.abs(x) >= 5000000 && Math.abs(x) <= 20000000 && Math.abs(y) <= 2000000) {
+            var lon = (x / 6378137.0) * (180.0 / Math.PI);
+            var lat = (2.0 * Math.atan(Math.exp(y / 6378137.0)) - (Math.PI / 2.0)) * (180.0 / Math.PI);
+            return [lon, lat];
+        }
+        try {
+            var wkidStr = String(wkid || '');
+            if (wkid === 54034 || wkidStr.indexOf('54034') !== -1) {
+                return [(x / 6378137.0) * (180.0 / Math.PI), (2.0 * Math.atan(Math.exp(y / 6378137.0)) - (Math.PI / 2.0)) * (180.0 / Math.PI)];
+            }
+            if (typeof proj4 !== 'undefined') {
+                if (wkid === 3857 || wkidStr.indexOf('3857') !== -1) return proj4('EPSG:3857', 'EPSG:4326', [x, y]);
+                if (wkid === 32649 || wkidStr.indexOf('32649') !== -1) return proj4('EPSG:32649', 'EPSG:4326', [x, y]);
+                if (wkid === 32749 || wkidStr.indexOf('32749') !== -1) return proj4('EPSG:32749', 'EPSG:4326', [x, y]);
+                if (wkid && proj4.defs['EPSG:' + wkid]) return proj4('EPSG:' + wkid, 'EPSG:4326', [x, y]);
+                if (x > 100000 && x < 1000000) return proj4('EPSG:32649', 'EPSG:4326', [x, y]);
+            }
+        } catch (e) {}
+        return [x, y];
+    }
+
+    function miniTransformCoords(coords, geomType, wkid) {
+        if (!coords) return coords;
+        if (geomType === 'Point') return miniProjectCoord(coords[0], coords[1], wkid);
+        if (geomType === 'LineString' || geomType === 'MultiPoint') return coords.map(function(c) { return miniProjectCoord(c[0], c[1], wkid); });
+        if (geomType === 'Polygon' || geomType === 'MultiLineString') return coords.map(function(r) { return r.map(function(c) { return miniProjectCoord(c[0], c[1], wkid); }); });
+        if (geomType === 'MultiPolygon') return coords.map(function(p) { return p.map(function(r) { return r.map(function(c) { return miniProjectCoord(c[0], c[1], wkid); }); }); });
+        return coords;
+    }
+
+    function normalizeToStandardGeoJson(data) {
+        if (!data) return null;
+        var wkid = null;
+        if (data.crs && data.crs.properties && data.crs.properties.name) wkid = String(data.crs.properties.name);
+        else if (data.spatialReference) wkid = data.spatialReference.wkid || data.spatialReference.latestWkid;
+
+        if (data.type === 'FeatureCollection' && Array.isArray(data.features)) {
+            data.features.forEach(function(f) {
+                if (f.geometry && f.geometry.coordinates) {
+                    f.geometry.coordinates = miniTransformCoords(f.geometry.coordinates, f.geometry.type, wkid);
+                }
+            });
+            return data;
+        }
+        if (!data.features || !Array.isArray(data.features)) return null;
+
+        var geomType = data.geometryType;
+        var gj = { type: 'FeatureCollection', features: [] };
+        data.features.forEach(function(f, idx) {
+            if (!f.geometry) return;
+            var geom = null;
+            if (geomType === 'esriGeometryPoint' || (f.geometry.x !== undefined && f.geometry.y !== undefined)) {
+                var pt = miniProjectCoord(f.geometry.x, f.geometry.y, wkid);
+                geom = { type: 'Point', coordinates: [pt[0], pt[1]] };
+            } else if (geomType === 'esriGeometryPolyline' || f.geometry.paths) {
+                var paths = f.geometry.paths || [];
+                if (paths.length === 1) geom = { type: 'LineString', coordinates: paths[0].map(function(c) { return miniProjectCoord(c[0], c[1], wkid); }) };
+                else if (paths.length > 1) geom = { type: 'MultiLineString', coordinates: paths.map(function(p) { return p.map(function(c) { return miniProjectCoord(c[0], c[1], wkid); }); }) };
+            } else if (geomType === 'esriGeometryPolygon' || f.geometry.rings) {
+                var rings = f.geometry.rings || [];
+                if (rings.length > 0) geom = { type: 'Polygon', coordinates: rings.map(function(r) { return r.map(function(c) { return miniProjectCoord(c[0], c[1], wkid); }); }) };
+            }
+            if (geom) {
+                gj.features.push({
+                    type: 'Feature',
+                    id: (f.attributes && (f.attributes.FID || f.attributes.OBJECTID)) ? (f.attributes.FID || f.attributes.OBJECTID) : idx,
+                    geometry: geom,
+                    properties: f.attributes || {}
+                });
+            }
+        });
+        return gj;
+    }
     var activeZipInstance = null;
     var activeZipEntries = [];
     var uploadMiniMap = null;
@@ -933,6 +1017,10 @@
                 if (miniNewLayerGroup && uploadMiniMap.hasLayer(miniNewLayerGroup)) {
                     uploadMiniMap.removeLayer(miniNewLayerGroup);
                 }
+                if (lastNewUploadBounds && lastNewUploadBounds.isValid()) {
+                    uploadMiniMap.invalidateSize(false);
+                    uploadMiniMap.fitBounds(lastNewUploadBounds, { padding: [26, 26], maxZoom: 13, animate: false });
+                }
             }
             if (note) note.innerHTML = '<i class="fas fa-map-marked text-secondary mr-1"></i> Menampilkan <b>Sebelum Upload</b> (peta kosong sebelum file diunggah).';
         } else {
@@ -971,9 +1059,11 @@
         var combinedBounds = null;
         pendingNewGeojsons.forEach(function(item) {
             try {
+                var stdData = normalizeToStandardGeoJson(item.data);
+                if (!stdData || !stdData.features || stdData.features.length === 0) return;
                 var cat = detectMiniMapCategory(item.name);
                 var st = getMiniMapCategoryStyle(cat);
-                var layer = L.geoJSON(item.data, {
+                var layer = L.geoJSON(stdData, {
                     pane: 'newUploadPane',
                     style: function() { return st; },
                     pointToLayer: function(feat, latlng) {
