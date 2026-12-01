@@ -1462,6 +1462,7 @@
     var layerCollection = {};
     var fileDataList = {!! json_encode($allFiles) !!};
     var nimbulCount = 0;
+    window._pendingHighlightFile = new URLSearchParams(window.location.search).get('highlight');
 
     // Palet Warna Kategori
     function getCategoryStyle(category) {
@@ -1555,6 +1556,11 @@
                 };
 
                 updateNimbulCounter();
+
+                if (window._pendingHighlightFile && window._pendingHighlightFile === fileName) {
+                    window._pendingHighlightFile = null;
+                    setTimeout(function() { selectFileLayer(fileName); }, 200);
+                }
             })
             .catch(function(err) {
                 console.warn('Gagal memuat GeoJSON ' + fileName, err);

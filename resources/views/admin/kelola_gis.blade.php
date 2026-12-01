@@ -528,7 +528,7 @@
                         <div class="col-lg-7 col-md-7 d-flex flex-column">
                             <div class="card border-0 shadow-sm flex-fill d-flex flex-column" style="border-radius:12px; overflow:hidden; background:#ffffff; min-height:340px;">
                                 
-                                <!-- Header Card Pemilah -->
+                                <!-- Header Card Pemilah + Tab Mini Peta Sebelum/Sesudah -->
                                 <div class="card-header bg-white py-2 px-3 border-bottom d-flex align-items-center justify-content-between flex-wrap" style="gap:6px;">
                                     <div style="min-width:0;">
                                         <div class="font-weight-bold text-dark d-flex align-items-center" style="font-size:0.86rem;">
@@ -539,13 +539,24 @@
                                             Pilih berkas .geojson atau .zip di sebelah kiri
                                         </div>
                                     </div>
-                                    <div id="zipActionButtons" class="btn-group btn-group-sm" style="display:none;">
-                                        <button type="button" class="btn btn-outline-primary btn-sm py-1 px-2 font-weight-bold" style="font-size:0.72rem;border-radius:6px 0 0 6px;" onclick="toggleAllZipEntries(true)">
-                                            Pilih Semua
-                                        </button>
-                                        <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2 font-weight-bold" style="font-size:0.72rem;border-radius:0 6px 6px 0;" onclick="toggleAllZipEntries(false)">
-                                            Kosongkan
-                                        </button>
+                                    <div class="d-flex align-items-center flex-wrap" style="gap:6px;">
+                                        <!-- Tab Pilihan: Daftar Berkas vs Mini Peta -->
+                                        <div class="btn-group btn-group-sm" id="uploadRightTabs">
+                                            <button type="button" id="tabBtnList" class="btn btn-primary btn-sm py-1 px-2 font-weight-bold" style="font-size:0.72rem;border-radius:6px 0 0 6px;" onclick="switchUploadRightTab('list')">
+                                                <i class="fas fa-list mr-1"></i> Berkas
+                                            </button>
+                                            <button type="button" id="tabBtnMiniMap" class="btn btn-outline-primary btn-sm py-1 px-2 font-weight-bold" style="font-size:0.72rem;border-radius:0 6px 6px 0;" onclick="switchUploadRightTab('map')">
+                                                <i class="fas fa-map-marked-alt mr-1"></i> Mini Peta
+                                            </button>
+                                        </div>
+                                        <div id="zipActionButtons" class="btn-group btn-group-sm" style="display:none;">
+                                            <button type="button" class="btn btn-outline-primary btn-sm py-1 px-2 font-weight-bold" style="font-size:0.72rem;border-radius:6px 0 0 6px;" onclick="toggleAllZipEntries(true)">
+                                                Pilih Semua
+                                            </button>
+                                            <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2 font-weight-bold" style="font-size:0.72rem;border-radius:0 6px 6px 0;" onclick="toggleAllZipEntries(false)">
+                                                Kosongkan
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -570,6 +581,28 @@
                                         <p class="small text-muted mb-0" style="font-size:0.75rem;line-height:1.45;max-width:280px;">
                                             Pilih file <strong>.geojson</strong> satuan atau arsip <strong>.zip</strong> di sebelah kiri. Berkas di dalamnya akan langsung tampil di sini untuk Anda pilah.
                                         </p>
+                                    </div>
+                                </div>
+
+                                <!-- Kontainer Mini Peta Preview (Sebelum vs Sesudah Upload) -->
+                                <div id="miniMapPreviewContainer" class="p-2 bg-white flex-fill" style="display:none;">
+                                    <div class="d-flex align-items-center justify-content-between flex-wrap mb-2" style="gap:6px;">
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <button type="button" id="btnMiniBefore" onclick="setMiniMapMode('before')" class="btn btn-outline-secondary btn-sm font-weight-bold" style="font-size:0.72rem; border-radius:6px 0 0 6px;">
+                                                <i class="fas fa-history mr-1"></i> Sebelum Upload
+                                            </button>
+                                            <button type="button" id="btnMiniAfter" onclick="setMiniMapMode('after')" class="btn btn-primary btn-sm font-weight-bold" style="font-size:0.72rem; border-radius:0 6px 6px 0;">
+                                                <i class="fas fa-plus-circle mr-1"></i> Sesudah Upload
+                                            </button>
+                                        </div>
+                                        <div class="d-flex align-items-center" style="gap:8px; font-size:0.7rem;">
+                                            <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#10b981;margin-right:3px;"></span>Data Lama</span>
+                                            <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#f97316;margin-right:3px;"></span>Data Baru</span>
+                                        </div>
+                                    </div>
+                                    <div id="uploadMiniMap" style="height:225px; width:100%; border-radius:8px; border:1px solid #cbd5e1; background:#f1f5f9;"></div>
+                                    <div id="miniMapStatusNote" class="text-muted mt-1" style="font-size:0.71rem;">
+                                        Menampilkan pratinjau perbandingan data lama dan data yang baru diunggah.
                                     </div>
                                 </div>
 
@@ -693,6 +726,7 @@
 @endsection
 
 @push('styles')
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
     .table-gis-row {
         transition: background-color 0.15s ease-in-out;
@@ -720,10 +754,177 @@
 @endpush
 
 @push('scripts')
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
     var activeZipInstance = null;
     var activeZipEntries = [];
+    var existingServerFiles = @json($activeFiles ?? []);
+    var uploadMiniMap = null;
+    var miniOldLayerGroup = null;
+    var miniNewLayerGroup = null;
+    var miniOldLoaded = false;
+    var miniMapMode = 'after';
+    var pendingNewGeojsons = []; // Array of { name, data }
+
+    function initUploadMiniMap() {
+        if (uploadMiniMap) {
+            setTimeout(function() { uploadMiniMap.invalidateSize(); }, 120);
+            return;
+        }
+        var el = document.getElementById('uploadMiniMap');
+        if (!el || typeof L === 'undefined') return;
+
+        uploadMiniMap = L.map('uploadMiniMap', {
+            center: [-0.15, 109.85],
+            zoom: 7,
+            zoomControl: true
+        });
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OSM'
+        }).addTo(uploadMiniMap);
+
+        miniOldLayerGroup = L.layerGroup().addTo(uploadMiniMap);
+        miniNewLayerGroup = L.layerGroup().addTo(uploadMiniMap);
+        loadExistingOldLayersForMiniMap();
+    }
+
+    function loadExistingOldLayersForMiniMap() {
+        if (miniOldLoaded || !miniOldLayerGroup) return;
+        miniOldLoaded = true;
+        // Muat maksimal 15 layer eksisting agar mini peta tetap ringan & cepat
+        var sampleFiles = existingServerFiles.slice(0, 15);
+        sampleFiles.forEach(function(f) {
+            fetch('/geojson/' + encodeURIComponent(f.name))
+                .then(function(r) { return r.ok ? r.json() : null; })
+                .then(function(data) {
+                    if (!data || !data.features) return;
+                    L.geoJSON(data, {
+                        style: function() {
+                            return { color: '#059669', weight: 1.5, opacity: 0.7, fillColor: '#10b981', fillOpacity: 0.25 };
+                        },
+                        pointToLayer: function(feat, latlng) {
+                            return L.circleMarker(latlng, { radius: 4, color: '#059669', fillColor: '#10b981', fillOpacity: 0.7, weight: 1 });
+                        }
+                    }).bindTooltip(f.name + ' (Data Lama)').addTo(miniOldLayerGroup);
+                })
+                .catch(function() {});
+        });
+    }
+
+    function switchUploadRightTab(tab) {
+        var listBox = document.getElementById('zipEntriesContainer');
+        var searchBox = document.getElementById('zipSearchContainer');
+        var mapBox = document.getElementById('miniMapPreviewContainer');
+        var btnList = document.getElementById('tabBtnList');
+        var btnMap = document.getElementById('tabBtnMiniMap');
+
+        if (tab === 'map') {
+            if (listBox) listBox.style.display = 'none';
+            if (searchBox) searchBox.style.display = 'none';
+            if (mapBox) mapBox.style.display = 'block';
+            if (btnList) { btnList.className = 'btn btn-outline-primary btn-sm py-1 px-2 font-weight-bold'; }
+            if (btnMap) { btnMap.className = 'btn btn-primary btn-sm py-1 px-2 font-weight-bold'; }
+            initUploadMiniMap();
+            setMiniMapMode(miniMapMode);
+        } else {
+            if (mapBox) mapBox.style.display = 'none';
+            if (listBox) listBox.style.display = 'block';
+            if (btnMap) { btnMap.className = 'btn btn-outline-primary btn-sm py-1 px-2 font-weight-bold'; }
+            if (btnList) { btnList.className = 'btn btn-primary btn-sm py-1 px-2 font-weight-bold'; }
+            if (activeZipEntries.length > 5 && searchBox) {
+                searchBox.style.display = 'block';
+            }
+        }
+    }
+
+    function setMiniMapMode(mode) {
+        miniMapMode = mode;
+        var btnBefore = document.getElementById('btnMiniBefore');
+        var btnAfter = document.getElementById('btnMiniAfter');
+        var note = document.getElementById('miniMapStatusNote');
+
+        if (mode === 'before') {
+            if (btnBefore) btnBefore.className = 'btn btn-primary btn-sm font-weight-bold';
+            if (btnAfter) btnAfter.className = 'btn btn-outline-secondary btn-sm font-weight-bold';
+            if (miniNewLayerGroup && uploadMiniMap && uploadMiniMap.hasLayer(miniNewLayerGroup)) {
+                uploadMiniMap.removeLayer(miniNewLayerGroup);
+            }
+            if (note) note.innerHTML = '<i class="fas fa-history text-secondary mr-1"></i> Menampilkan kondisi peta <b>Sebelum Upload</b> (hanya data lama).';
+        } else {
+            if (btnAfter) btnAfter.className = 'btn btn-primary btn-sm font-weight-bold';
+            if (btnBefore) btnBefore.className = 'btn btn-outline-secondary btn-sm font-weight-bold';
+            if (miniNewLayerGroup && uploadMiniMap && !uploadMiniMap.hasLayer(miniNewLayerGroup)) {
+                uploadMiniMap.addLayer(miniNewLayerGroup);
+            }
+            renderPendingNewGeojsons();
+            if (note) {
+                note.innerHTML = pendingNewGeojsons.length > 0
+                    ? '<i class="fas fa-check-circle text-success mr-1"></i> Menampilkan <b>Sesudah Upload</b>: ' + pendingNewGeojsons.length + ' data baru disorot warna oranye.'
+                    : '<i class="fas fa-info-circle text-primary mr-1"></i> Pilih file .geojson / .zip untuk melihat data baru di sini.';
+            }
+        }
+        if (uploadMiniMap) {
+            setTimeout(function() { uploadMiniMap.invalidateSize(); }, 100);
+        }
+    }
+
+    function renderPendingNewGeojsons() {
+        if (!miniNewLayerGroup || !uploadMiniMap) return;
+        miniNewLayerGroup.clearLayers();
+        var combinedBounds = null;
+        pendingNewGeojsons.forEach(function(item) {
+            try {
+                var layer = L.geoJSON(item.data, {
+                    style: function() {
+                        return { color: '#ea580c', weight: 3, opacity: 1, fillColor: '#f97316', fillOpacity: 0.45 };
+                    },
+                    pointToLayer: function(feat, latlng) {
+                        return L.circleMarker(latlng, { radius: 6, color: '#ea580c', fillColor: '#f97316', fillOpacity: 0.9, weight: 2 });
+                    }
+                }).bindTooltip('BARU: ' + item.name).addTo(miniNewLayerGroup);
+                var b = layer.getBounds();
+                if (b && b.isValid()) {
+                    combinedBounds = combinedBounds ? combinedBounds.extend(b) : b;
+                }
+            } catch (e) {}
+        });
+        if (combinedBounds && combinedBounds.isValid()) {
+            uploadMiniMap.fitBounds(combinedBounds, { padding: [20, 20], maxZoom: 13 });
+        }
+    }
+
+    async function extractPreviewGeojsons(files) {
+        pendingNewGeojsons = [];
+        for (var i = 0; i < files.length; i++) {
+            var f = files[i];
+            var lower = f.name.toLowerCase();
+            if (lower.endsWith('.geojson') || lower.endsWith('.json')) {
+                try {
+                    var txt = await f.text();
+                    var parsed = JSON.parse(txt);
+                    pendingNewGeojsons.push({ name: f.name, data: parsed });
+                } catch (e) {}
+            } else if (lower.endsWith('.zip') && typeof shp !== 'undefined') {
+                try {
+                    var buf = await f.arrayBuffer();
+                    var geo = await shp(buf);
+                    if (Array.isArray(geo)) {
+                        geo.forEach(function(g, idx) {
+                            pendingNewGeojsons.push({ name: g.fileName || (f.name + '_' + (idx + 1)), data: g });
+                        });
+                    } else if (geo) {
+                        pendingNewGeojsons.push({ name: f.name, data: geo });
+                    }
+                } catch (e) {}
+            }
+        }
+        if (pendingNewGeojsons.length > 0) {
+            switchUploadRightTab('map');
+            setMiniMapMode('after');
+        }
+    }
 
     async function handleFileChange(input) {
         var files = input.files;
@@ -789,6 +990,9 @@
             if (container) container.innerHTML = list.innerHTML;
             updateSubmitButtonText(files.length);
         }
+
+        // Otomatis ekstrak & tampilkan Mini Peta Sebelum/Sesudah Upload
+        await extractPreviewGeojsons(files);
     }
 
     // Fungsi membaca & membedah isi file ZIP untuk dipilih satuan
@@ -1169,8 +1373,23 @@
 
             var resData = await response.json().catch(function() { return null; });
             if (response.ok && resData && resData.success) {
-                alert('✅ Berhasil!\n\n' + resData.message);
-                window.location.reload();
+                var uploadedList = resData.uploaded || [];
+                var firstUploaded = uploadedList.length > 0 ? uploadedList[0] : '';
+                var previewUrl = '{{ route("admin.preview-peta") }}' + (firstUploaded ? ('?highlight=' + encodeURIComponent(firstUploaded)) : '');
+
+                switchUploadRightTab('map');
+                setMiniMapMode('after');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-check mr-1"></i> Selesai &amp; Muat Ulang';
+                submitBtn.type = 'button';
+                submitBtn.onclick = function() { window.location.reload(); };
+
+                statusText.className = 'alert alert-success py-2 px-3 small font-weight-bold text-success mt-3 mb-0 d-flex align-items-center justify-content-between flex-wrap';
+                statusText.style.background = '#f0fdf4';
+                statusText.style.borderColor = '#bbf7d0';
+                statusText.style.gap = '8px';
+                statusText.innerHTML = '<span><i class="fas fa-check-circle mr-1"></i> ' + (resData.message || 'Berhasil diunggah!') + ' Cek perbandingan Sebelum/Sesudah di Mini Peta di atas.</span>' +
+                    '<a href="' + previewUrl + '" class="btn btn-sm btn-primary font-weight-bold" style="border-radius:6px; font-size:0.75rem;"><i class="fas fa-map-marked-alt mr-1"></i> Buka Peta Spasial</a>';
             } else if (resData && !resData.success) {
                 alert('❌ Gagal Mengunggah:\n\n' + (resData.message || 'File tidak dapat diproses oleh server.'));
                 submitBtn.disabled = false;

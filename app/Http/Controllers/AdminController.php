@@ -144,6 +144,7 @@ class AdminController extends Controller
         return view('admin.kelola_gis', [
             'title'        => 'Manajemen Master Data GIS — BWS Kalimantan I',
             'fileList'     => $fileList,
+            'activeFiles'  => $activeFiles,
             'stats'        => $stats,
             'search'       => $search,
             'filterType'   => $filterType,
