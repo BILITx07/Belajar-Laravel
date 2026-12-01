@@ -595,7 +595,10 @@
                                                 <i class="fas fa-plus-circle mr-1"></i> Sesudah Upload
                                             </button>
                                         </div>
-                                        <div class="d-flex align-items-center" style="gap:8px; font-size:0.7rem; color:#475569;">
+                                        <div class="d-flex align-items-center" style="gap:6px;">
+                                            <button type="button" id="btnFocusNewData" onclick="zoomToNewUpload()" class="btn btn-outline-primary btn-sm font-weight-bold" style="font-size:0.7rem; padding:2px 8px; border-radius:6px; display:none;" title="Zoom ke lokasi data yang baru dipilih">
+                                                <i class="fas fa-crosshairs mr-1"></i> Fokus Data Baru
+                                            </button>
                                             <span class="badge badge-light border" style="font-size:0.68rem;">Warna sesuai kategori peta</span>
                                         </div>
                                     </div>
@@ -915,14 +918,19 @@
                     : '<i class="fas fa-info-circle text-primary mr-1"></i> Pilih file .geojson / .zip untuk melihat data baru di sini.';
             }
         }
-        if (uploadMiniMap) {
-            setTimeout(function() { uploadMiniMap.invalidateSize(); }, 100);
-        }
+    }
+
+    var lastNewUploadBounds = null;
+
+    function zoomToNewUpload() {
+        if (!uploadMiniMap || !lastNewUploadBounds || !lastNewUploadBounds.isValid()) return;
+        uploadMiniMap.invalidateSize(false);
+        uploadMiniMap.fitBounds(lastNewUploadBounds, { padding: [28, 28], maxZoom: 13, animate: false });
     }
 
     function renderPendingNewGeojsons() {
         if (!miniNewLayerGroup || !uploadMiniMap) return;
-        uploadMiniMap.invalidateSize();
+        uploadMiniMap.invalidateSize(false);
         miniNewLayerGroup.clearLayers();
         var combinedBounds = null;
         pendingNewGeojsons.forEach(function(item) {
@@ -948,14 +956,15 @@
                 console.warn('Preview GeoJSON error:', e);
             }
         });
+        lastNewUploadBounds = combinedBounds;
+        var focusBtn = document.getElementById('btnFocusNewData');
+        if (focusBtn) {
+            focusBtn.style.display = (combinedBounds && combinedBounds.isValid()) ? 'inline-flex' : 'none';
+        }
         if (combinedBounds && combinedBounds.isValid()) {
-            uploadMiniMap.fitBounds(combinedBounds, { padding: [24, 24], maxZoom: 13 });
-            setTimeout(function() {
-                if (uploadMiniMap && combinedBounds.isValid()) {
-                    uploadMiniMap.invalidateSize();
-                    uploadMiniMap.fitBounds(combinedBounds, { padding: [24, 24], maxZoom: 13 });
-                }
-            }, 180);
+            zoomToNewUpload();
+            setTimeout(zoomToNewUpload, 220);
+            setTimeout(zoomToNewUpload, 450);
         }
     }
 
