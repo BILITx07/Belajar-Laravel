@@ -1088,13 +1088,6 @@
         attribution: '&copy; OpenStreetMap | BWS Kalimantan I'
     });
 
-    var darkLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        maxZoom: 19,
-        subdomains: 'abcd',
-        crossOrigin: true,
-        attribution: '&copy; OpenStreetMap &copy; CARTO | BWS Kalimantan I'
-    });
-
     var satLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
         maxZoom: 20,
         subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
@@ -1102,11 +1095,10 @@
         attribution: '&copy; Google Maps Satelit | BWS Kalimantan I'
     });
 
-    var isInitialDark = (localStorage.getItem('bws_admin_theme') === 'dark');
     var adminMap = L.map('adminPreviewMap', {
         center: defaultKalbar,
         zoom: 8,
-        layers: [isInitialDark ? darkLayer : osmLayer],
+        layers: [osmLayer],
         zoomControl: true
     });
     window.leafletMap = adminMap;
@@ -1123,19 +1115,21 @@
     });
 
     // ── State basemap aktif ──
-    var currentBasemap = isInitialDark ? 'dark' : 'osm'; // 'osm' | 'dark' | 'streets' | 'sat'
+    var currentBasemap = 'osm'; // 'osm' | 'streets' | 'sat'
 
     function switchAdminBasemap(type) {
-        [osmLayer, darkLayer, streetsLayer, satLayer].forEach(function(l) {
+        [osmLayer, streetsLayer, satLayer].forEach(function(l) {
             if (adminMap.hasLayer(l)) adminMap.removeLayer(l);
         });
         currentBasemap = type;
+        var mapEl = document.getElementById('adminPreviewMap');
+        if (mapEl) {
+            mapEl.classList.toggle('basemap-sat', type === 'sat');
+        }
         if (type === 'sat') {
             adminMap.addLayer(satLayer);
         } else if (type === 'streets') {
             adminMap.addLayer(streetsLayer);
-        } else if (type === 'dark') {
-            adminMap.addLayer(darkLayer);
         } else {
             adminMap.addLayer(osmLayer);
         }
@@ -1143,19 +1137,11 @@
         var radioOsm     = document.getElementById('radioOsm');
         var radioStreets = document.getElementById('radioStreets');
         var radioSat     = document.getElementById('radioSat');
-        if (radioOsm)     radioOsm.checked     = (type === 'osm' || type === 'dark');
+        if (radioOsm)     radioOsm.checked     = (type === 'osm');
         if (radioStreets) radioStreets.checked  = (type === 'streets');
         if (radioSat)     radioSat.checked      = (type === 'sat');
-        showStudioToast('Basemap diubah ke: ' + (type === 'sat' ? 'Google Satellite' : type === 'streets' ? 'Google Streets' : type === 'dark' ? 'Dark Studio Map' : 'OpenStreetMap'));
+        showStudioToast('Basemap diubah ke: ' + (type === 'sat' ? 'Google Satellite' : type === 'streets' ? 'Google Streets' : 'OpenStreetMap'));
     }
-
-    // Sinkronisasi otomatis basemap saat user menekan sakelar Mode Gelap / Mode Terang
-    window.addEventListener('bwsThemeChanged', function(e) {
-        var isDark = !!(e.detail && e.detail.dark);
-        if (currentBasemap === 'osm' || currentBasemap === 'dark') {
-            switchAdminBasemap(isDark ? 'dark' : 'osm');
-        }
-    });
 
     // Toggle Mode Fokus (Sembunyikan KPI & Panel Kiri agar Peta Luas)
     var isFocusMode = false;

@@ -845,10 +845,17 @@
             background: #090d16 !important;
             border-right: 1px solid #1e293b;
         }
-        body.bws-dark-mode .bws-topbar {
+        body.bws-dark-mode .bws-topbar,
+        body.bws-dark-mode .bws-topbar-primary {
             background: #1e293b !important;
             border-bottom: 1px solid #334155 !important;
             color: #f1f5f9 !important;
+        }
+        body.bws-dark-mode .bws-desktop-toggle,
+        body.bws-dark-mode .bws-mobile-toggle {
+            background: #0f172a !important;
+            border-color: #334155 !important;
+            color: #e2e8f0 !important;
         }
         body.bws-dark-mode .bws-topbar-title,
         body.bws-dark-mode .bws-profile-name,
@@ -901,10 +908,17 @@
             border-color: #334155 !important;
             color: #e2e8f0 !important;
         }
+        body.bws-dark-mode .file-card-title {
+            color: #f1f5f9 !important;
+        }
         body.bws-dark-mode .studio-file-card:hover,
         body.bws-dark-mode .studio-file-card.selected-card {
             background-color: #263449 !important;
             border-color: #38bdf8 !important;
+        }
+        body.bws-dark-mode .studio-file-card:hover .file-card-title,
+        body.bws-dark-mode .studio-file-card.selected-card .file-card-title {
+            color: #38bdf8 !important;
         }
         body.bws-dark-mode .form-control,
         body.bws-dark-mode .custom-select,
@@ -933,7 +947,10 @@
             border-color: #334155 !important;
         }
         body.bws-dark-mode .leaflet-layer-panel,
+        body.bws-dark-mode .leaflet-layer-panel-header,
+        body.bws-dark-mode .leaflet-layer-toggle-btn,
         body.bws-dark-mode .leaflet-legend-box,
+        body.bws-dark-mode .leaflet-legend-header,
         body.bws-dark-mode .bws-map-toolbar a,
         body.bws-dark-mode .leaflet-control-zoom a,
         body.bws-dark-mode .leaflet-popup-content-wrapper,
@@ -941,6 +958,10 @@
             background-color: #1e293b !important;
             color: #f1f5f9 !important;
             border-color: #334155 !important;
+        }
+        /* Peta Gelap Otomatis dari OpenStreetMap (tanpa API Key) */
+        body.bws-dark-mode #adminPreviewMap:not(.basemap-sat) .leaflet-tile-pane {
+            filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
         }
     </style>
     @stack('styles')
