@@ -602,7 +602,7 @@
                                             <span class="badge badge-light border" style="font-size:0.68rem;">Warna sesuai kategori peta</span>
                                         </div>
                                     </div>
-                                    <div id="uploadMiniMap" style="height:225px; width:100%; border-radius:8px; border:1px solid #cbd5e1; background:#f1f5f9;"></div>
+                                    <div id="uploadMiniMap" style="height:310px; width:100%; border-radius:8px; border:1px solid #cbd5e1; background:#f1f5f9;"></div>
                                     <div id="miniMapStatusNote" class="text-muted mt-1" style="font-size:0.71rem;">
                                         Menampilkan pratinjau perbandingan data lama dan data yang baru diunggah.
                                     </div>
@@ -732,31 +732,31 @@
 <style>
     .mini-map-popup .leaflet-popup-content-wrapper {
         padding: 0;
-        border-radius: 10px;
+        border-radius: 8px;
         overflow: hidden;
-        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.22);
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
     }
     .mini-map-popup .leaflet-popup-content {
         margin: 0;
-        min-width: 210px;
-        max-width: 260px;
+        min-width: 160px;
+        max-width: 200px;
     }
     .mini-popup-header {
         background: #10143a;
         color: #ffffff;
-        padding: 7px 11px;
-        font-size: 0.74rem;
+        padding: 5px 9px;
+        font-size: 0.68rem;
         font-weight: 700;
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 5px;
     }
     .mini-popup-body {
-        padding: 7px 10px;
+        padding: 5px 8px;
         background: #ffffff;
-        font-size: 0.71rem;
+        font-size: 0.65rem;
         color: #1e293b;
-        max-height: 115px;
+        max-height: 75px;
         overflow-y: auto;
     }
     .mini-popup-table {
@@ -764,9 +764,10 @@
         border-collapse: collapse;
     }
     .mini-popup-table td {
-        padding: 2px 4px;
+        padding: 1.5px 3px;
         border-bottom: 1px solid #f1f5f9;
         vertical-align: top;
+        line-height: 1.25;
     }
     .mini-popup-key {
         color: #64748b;
@@ -963,11 +964,13 @@
         if (props) {
             for (var key in props) {
                 if (!Object.prototype.hasOwnProperty.call(props, key)) continue;
+                var upperKey = key.toUpperCase();
+                if (upperKey === 'FID' || upperKey === 'ID' || upperKey === 'OBJECTID') continue;
                 var val = props[key];
                 if (val === null || val === undefined || String(val).trim() === '') continue;
                 html += '<tr><td class="mini-popup-key">' + key + '</td><td class="mini-popup-val">' + val + '</td></tr>';
                 shown++;
-                if (shown >= 5) break;
+                if (shown >= 3) break;
             }
         }
         if (shown === 0) {
@@ -1072,7 +1075,7 @@
                     },
                     onEachFeature: function(feat, fLayer) {
                         var popupHtml = buildMiniPopupHtml(item.name, feat.properties || {});
-                        fLayer.bindPopup(popupHtml, { className: 'mini-map-popup', maxWidth: 260, minWidth: 210 });
+                        fLayer.bindPopup(popupHtml, { className: 'mini-map-popup', maxWidth: 200, minWidth: 160 });
                         if (!firstFeatureForPopup) {
                             firstFeatureForPopup = fLayer;
                         }
