@@ -793,23 +793,30 @@
             </p>
         </div>
 
-        <!-- Tombol Aksi Cepat di Kanan Header -->
+        <!-- Tombol Aksi Cepat di Kanan Header (Tanpa Upload GeoJSON) -->
         <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
-            <a href="{{ route('admin.kelola-gis') }}" class="btn btn-sm font-weight-bold shadow-xs d-inline-flex align-items-center"
+            <button type="button" id="btnFocusMode" onclick="toggleFocusMode()"
+                    class="btn btn-sm btn-light border font-weight-bold d-inline-flex align-items-center"
+                    style="color: #1e293b; border-radius: 8px; padding: 6px 13px; font-size: 0.78rem; gap: 6px;">
+                <i class="fas fa-expand-alt text-primary" id="focusModeIcon"></i>
+                <span id="focusModeText">Mode Fokus</span>
+            </button>
+            <button type="button" id="btnDownloadMap" onclick="downloadMapPng()"
+                    class="btn btn-sm btn-light border font-weight-bold d-inline-flex align-items-center"
+                    style="color: #1e293b; border-radius: 8px; padding: 6px 13px; font-size: 0.78rem; gap: 6px;">
+                <i class="fas fa-download text-success"></i>
+                <span>Unduh Peta</span>
+            </button>
+            <a href="{{ route('peta') }}" target="_blank" class="btn btn-sm font-weight-bold shadow-xs d-inline-flex align-items-center"
                style="background: #10143a; color: #ffffff; border-radius: 8px; padding: 6px 13px; font-size: 0.78rem; gap: 6px;">
-                <i class="fas fa-cloud-upload-alt text-warning"></i>
-                <span>Upload GeoJSON</span>
-            </a>
-            <a href="{{ route('peta') }}" target="_blank" class="btn btn-sm btn-light border font-weight-bold d-inline-flex align-items-center"
-               style="color: #1e293b; border-radius: 8px; padding: 6px 13px; font-size: 0.78rem; gap: 6px;">
-                <i class="fas fa-external-link-alt text-primary"></i>
+                <i class="fas fa-external-link-alt text-warning"></i>
                 <span>Lihat Peta Publik</span>
             </a>
         </div>
     </div>
 
     <!-- KPI Ringkasan Status Spasial (3 Metrik Fungsional, Rapi & Ringkas) -->
-    <div class="row mb-2.5" style="margin-left: -5px; margin-right: -5px;">
+    <div class="row mb-2.5" id="kpiSummaryRow" style="margin-left: -5px; margin-right: -5px;">
         <div class="col-4 px-1">
             <div class="kpi-mini-card">
                 <div class="kpi-mini-icon text-primary bg-primary-light">
@@ -852,7 +859,7 @@
         <div class="row no-gutters">
 
             <!-- ── PANEL KIRI: DIREKTORI & PENCARIAN DATA SPASIAL ── -->
-            <div class="col-lg-4 col-xl-3 studio-sidebar">
+            <div class="col-lg-4 col-xl-3 studio-sidebar" id="studioSidebarCol">
                 
                 <!-- Header Panel Pencarian (Rapi, Terpisah Sempurna, Tanpa Elemen Menempel) -->
                 <div class="studio-sidebar-header" style="padding: 14px 14px 10px; background: #ffffff; border-bottom: 1px solid #e2e8f0;">
@@ -980,7 +987,7 @@
             </div>
 
             <!-- ── PANEL KANAN: STUDIO PETA LEAFLET INTERAKTIF (Lebih Fleksibel) ── -->
-            <div class="col-lg-8 col-xl-9 studio-map-area">
+            <div class="col-lg-8 col-xl-9 studio-map-area" id="studioMapCol">
 
                 <!-- Map Studio Topbar (Bersih, Rapi, Tanpa Duplikat) -->
                 <div class="studio-map-topbar">
@@ -1067,30 +1074,42 @@
 @endsection
 
 @push('scripts')
-<!-- Leaflet & Proj4js JS -->
+<!-- Leaflet, Proj4js & html2canvas JS -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.0/proj4.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
 <script>
     // Inisialisasi Peta Leaflet Studio Admin
     var defaultKalbar = [-0.15, 109.85];
     var osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
+        crossOrigin: true,
         attribution: '&copy; OpenStreetMap | BWS Kalimantan I'
+    });
+
+    var darkLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        maxZoom: 19,
+        subdomains: 'abcd',
+        crossOrigin: true,
+        attribution: '&copy; OpenStreetMap &copy; CARTO | BWS Kalimantan I'
     });
 
     var satLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
         maxZoom: 20,
         subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+        crossOrigin: true,
         attribution: '&copy; Google Maps Satelit | BWS Kalimantan I'
     });
 
+    var isInitialDark = (localStorage.getItem('bws_admin_theme') === 'dark');
     var adminMap = L.map('adminPreviewMap', {
         center: defaultKalbar,
         zoom: 8,
-        layers: [osmLayer],
+        layers: [isInitialDark ? darkLayer : osmLayer],
         zoomControl: true
     });
+    window.leafletMap = adminMap;
 
     // Skala Peta
     L.control.scale({ imperial: false, metric: true, position: 'bottomleft' }).addTo(adminMap);
@@ -1099,14 +1118,15 @@
     var streetsLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
         maxZoom: 20,
         subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+        crossOrigin: true,
         attribution: '&copy; Google Maps | BWS Kalimantan I'
     });
 
     // ── State basemap aktif ──
-    var currentBasemap = 'osm'; // 'osm' | 'streets' | 'sat'
+    var currentBasemap = isInitialDark ? 'dark' : 'osm'; // 'osm' | 'dark' | 'streets' | 'sat'
 
     function switchAdminBasemap(type) {
-        [osmLayer, streetsLayer, satLayer].forEach(function(l) {
+        [osmLayer, darkLayer, streetsLayer, satLayer].forEach(function(l) {
             if (adminMap.hasLayer(l)) adminMap.removeLayer(l);
         });
         currentBasemap = type;
@@ -1114,6 +1134,8 @@
             adminMap.addLayer(satLayer);
         } else if (type === 'streets') {
             adminMap.addLayer(streetsLayer);
+        } else if (type === 'dark') {
+            adminMap.addLayer(darkLayer);
         } else {
             adminMap.addLayer(osmLayer);
         }
@@ -1121,10 +1143,82 @@
         var radioOsm     = document.getElementById('radioOsm');
         var radioStreets = document.getElementById('radioStreets');
         var radioSat     = document.getElementById('radioSat');
-        if (radioOsm)     radioOsm.checked     = (type === 'osm');
+        if (radioOsm)     radioOsm.checked     = (type === 'osm' || type === 'dark');
         if (radioStreets) radioStreets.checked  = (type === 'streets');
         if (radioSat)     radioSat.checked      = (type === 'sat');
-        showStudioToast('Basemap diubah ke: ' + (type === 'sat' ? 'Google Satellite' : type === 'streets' ? 'Google Streets' : 'OpenStreetMap'));
+        showStudioToast('Basemap diubah ke: ' + (type === 'sat' ? 'Google Satellite' : type === 'streets' ? 'Google Streets' : type === 'dark' ? 'Dark Studio Map' : 'OpenStreetMap'));
+    }
+
+    // Sinkronisasi otomatis basemap saat user menekan sakelar Mode Gelap / Mode Terang
+    window.addEventListener('bwsThemeChanged', function(e) {
+        var isDark = !!(e.detail && e.detail.dark);
+        if (currentBasemap === 'osm' || currentBasemap === 'dark') {
+            switchAdminBasemap(isDark ? 'dark' : 'osm');
+        }
+    });
+
+    // Toggle Mode Fokus (Sembunyikan KPI & Panel Kiri agar Peta Luas)
+    var isFocusMode = false;
+    function toggleFocusMode() {
+        isFocusMode = !isFocusMode;
+        var kpiRow = document.getElementById('kpiSummaryRow');
+        var sidebarCol = document.getElementById('studioSidebarCol');
+        var mapCol = document.getElementById('studioMapCol');
+        var mapEl = document.getElementById('adminPreviewMap');
+        var btn = document.getElementById('btnFocusMode');
+        var txt = document.getElementById('focusModeText');
+        var icon = document.getElementById('focusModeIcon');
+
+        if (isFocusMode) {
+            if (kpiRow) kpiRow.style.display = 'none';
+            if (sidebarCol) sidebarCol.style.display = 'none';
+            if (mapCol) {
+                mapCol.classList.remove('col-lg-8', 'col-xl-9');
+                mapCol.classList.add('col-12');
+            }
+            if (mapEl) mapEl.style.height = 'calc(100vh - 205px)';
+            if (txt) txt.textContent = 'Keluar Fokus';
+            if (icon) icon.className = 'fas fa-compress-alt text-warning';
+            if (btn) btn.style.borderColor = '#3b82f6';
+        } else {
+            if (kpiRow) kpiRow.style.display = '';
+            if (sidebarCol) sidebarCol.style.display = '';
+            if (mapCol) {
+                mapCol.classList.remove('col-12');
+                mapCol.classList.add('col-lg-8', 'col-xl-9');
+            }
+            if (mapEl) mapEl.style.height = '595px';
+            if (txt) txt.textContent = 'Mode Fokus';
+            if (icon) icon.className = 'fas fa-expand-alt text-primary';
+            if (btn) btn.style.borderColor = '';
+        }
+        setTimeout(function() {
+            if (adminMap) adminMap.invalidateSize();
+        }, 220);
+    }
+
+    // Unduh Tangkapan Peta sebagai PNG
+    function downloadMapPng() {
+        var mapEl = document.getElementById('adminPreviewMap');
+        if (!mapEl || typeof html2canvas !== 'function') {
+            window.print();
+            return;
+        }
+        showStudioToast('Sedang menyiapkan gambar peta...');
+        html2canvas(mapEl, {
+            useCORS: true,
+            allowTaint: false,
+            scale: 2,
+            backgroundColor: document.body.classList.contains('bws-dark-mode') ? '#0f172a' : '#f8fafc'
+        }).then(function(canvas) {
+            var link = document.createElement('a');
+            link.download = 'Peta_SIPDIRA_BWS_Kalbar_' + new Date().toISOString().slice(0, 10) + '.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showStudioToast('Gambar peta berhasil diunduh!');
+        }).catch(function() {
+            window.print();
+        });
     }
 
     var activePreviewFileName = null;
