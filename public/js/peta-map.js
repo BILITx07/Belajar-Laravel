@@ -317,6 +317,13 @@ window.toggleBatasAdminLayer = function(isChecked) {
 /* ============================================================
    3. REPROYEKSI KOORDINAT (ArcMap / WGS84)
    ============================================================ */
+if (typeof proj4 !== 'undefined') {
+    proj4.defs('EPSG:32649', '+proj=utm +zone=49 +datum=WGS84 +units=m +no_defs');
+    proj4.defs('EPSG:32749', '+proj=utm +zone=49 +south +datum=WGS84 +units=m +no_defs');
+    proj4.defs('EPSG:32648', '+proj=utm +zone=48 +datum=WGS84 +units=m +no_defs');
+    proj4.defs('EPSG:32748', '+proj=utm +zone=48 +south +datum=WGS84 +units=m +no_defs');
+}
+
 function projectCoordinate(x, y, wkid) {
     if (typeof x !== 'number' || typeof y !== 'number' || isNaN(x) || isNaN(y)) return [x, y];
     if (Math.abs(x) <= 180 && Math.abs(y) <= 90) return [x, y];

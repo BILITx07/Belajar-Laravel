@@ -1463,6 +1463,88 @@
         }
     }
 
+    if (typeof proj4 !== 'undefined') {
+        proj4.defs('EPSG:32649', '+proj=utm +zone=49 +datum=WGS84 +units=m +no_defs');
+        proj4.defs('EPSG:32749', '+proj=utm +zone=49 +south +datum=WGS84 +units=m +no_defs');
+        proj4.defs('EPSG:32648', '+proj=utm +zone=48 +datum=WGS84 +units=m +no_defs');
+        proj4.defs('EPSG:32748', '+proj=utm +zone=48 +south +datum=WGS84 +units=m +no_defs');
+    }
+
+    function previewProjectCoord(x, y, wkid) {
+        if (typeof x !== 'number' || typeof y !== 'number' || isNaN(x) || isNaN(y)) return [x, y];
+        if (Math.abs(x) <= 180 && Math.abs(y) <= 90) return [x, y];
+        if (Math.abs(x) >= 5000000 && Math.abs(x) <= 20000000 && Math.abs(y) <= 2000000) {
+            return [(x / 6378137.0) * (180.0 / Math.PI), (2.0 * Math.atan(Math.exp(y / 6378137.0)) - (Math.PI / 2.0)) * (180.0 / Math.PI)];
+        }
+        try {
+            var wkidStr = String(wkid || '');
+            if (wkid === 54034 || wkidStr.indexOf('54034') !== -1) {
+                return [(x / 6378137.0) * (180.0 / Math.PI), (2.0 * Math.atan(Math.exp(y / 6378137.0)) - (Math.PI / 2.0)) * (180.0 / Math.PI)];
+            }
+            if (typeof proj4 !== 'undefined') {
+                if (wkid === 3857 || wkidStr.indexOf('3857') !== -1) return proj4('EPSG:3857', 'EPSG:4326', [x, y]);
+                if (wkid === 32649 || wkidStr.indexOf('32649') !== -1) return proj4('EPSG:32649', 'EPSG:4326', [x, y]);
+                if (wkid === 32749 || wkidStr.indexOf('32749') !== -1) return proj4('EPSG:32749', 'EPSG:4326', [x, y]);
+                if (wkid && proj4.defs['EPSG:' + wkid]) return proj4('EPSG:' + wkid, 'EPSG:4326', [x, y]);
+                if (x > 100000 && x < 1000000) return proj4('EPSG:32649', 'EPSG:4326', [x, y]);
+            }
+        } catch (e) {}
+        return [x, y];
+    }
+
+    function previewTransformCoords(coords, geomType, wkid) {
+        if (!coords) return coords;
+        if (geomType === 'Point') return previewProjectCoord(coords[0], coords[1], wkid);
+        if (geomType === 'LineString' || geomType === 'MultiPoint') return coords.map(function(c) { return previewProjectCoord(c[0], c[1], wkid); });
+        if (geomType === 'Polygon' || geomType === 'MultiLineString') return coords.map(function(r) { return r.map(function(c) { return previewProjectCoord(c[0], c[1], wkid); }); });
+        if (geomType === 'MultiPolygon') return coords.map(function(p) { return p.map(function(r) { return r.map(function(c) { return previewProjectCoord(c[0], c[1], wkid); }); }); });
+        return coords;
+    }
+
+    function normalizePreviewGeoJson(data) {
+        if (!data) return null;
+        var wkid = null;
+        if (data.crs && data.crs.properties && data.crs.properties.name) wkid = String(data.crs.properties.name);
+        else if (data.spatialReference) wkid = data.spatialReference.wkid || data.spatialReference.latestWkid;
+
+        if (data.type === 'FeatureCollection' && Array.isArray(data.features)) {
+            data.features.forEach(function(f) {
+                if (f.geometry && f.geometry.coordinates) {
+                    f.geometry.coordinates = previewTransformCoords(f.geometry.coordinates, f.geometry.type, wkid);
+                }
+            });
+            return data;
+        }
+        if (!data.features || !Array.isArray(data.features)) return null;
+
+        var geomType = data.geometryType;
+        var gj = { type: 'FeatureCollection', features: [] };
+        data.features.forEach(function(f, idx) {
+            if (!f.geometry) return;
+            var geom = null;
+            if (geomType === 'esriGeometryPoint' || (f.geometry.x !== undefined && f.geometry.y !== undefined)) {
+                var pt = previewProjectCoord(f.geometry.x, f.geometry.y, wkid);
+                geom = { type: 'Point', coordinates: [pt[0], pt[1]] };
+            } else if (geomType === 'esriGeometryPolyline' || f.geometry.paths) {
+                var paths = f.geometry.paths || [];
+                if (paths.length === 1) geom = { type: 'LineString', coordinates: paths[0].map(function(c) { return previewProjectCoord(c[0], c[1], wkid); }) };
+                else if (paths.length > 1) geom = { type: 'MultiLineString', coordinates: paths.map(function(p) { return p.map(function(c) { return previewProjectCoord(c[0], c[1], wkid); }); }) };
+            } else if (geomType === 'esriGeometryPolygon' || f.geometry.rings) {
+                var rings = f.geometry.rings || [];
+                if (rings.length > 0) geom = { type: 'Polygon', coordinates: rings.map(function(r) { return r.map(function(c) { return previewProjectCoord(c[0], c[1], wkid); }); }) };
+            }
+            if (geom) {
+                gj.features.push({
+                    type: 'Feature',
+                    id: (f.attributes && (f.attributes.FID || f.attributes.OBJECTID)) ? (f.attributes.FID || f.attributes.OBJECTID) : idx,
+                    geometry: geom,
+                    properties: f.attributes || {}
+                });
+            }
+        });
+        return gj;
+    }
+
     // Memuat File GeoJSON ke Peta secara Asinkron
     function loadGeojsonFile(fileObj) {
         var fileName = fileObj.name;
@@ -1473,7 +1555,8 @@
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 return res.json();
             })
-            .then(function(data) {
+            .then(function(rawData) {
+                var data = normalizePreviewGeoJson(rawData);
                 if (!data || !data.features || data.features.length === 0) {
                     return;
                 }
