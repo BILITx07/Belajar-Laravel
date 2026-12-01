@@ -472,7 +472,7 @@
                                 <label class="font-weight-bold text-dark mb-1 d-block" style="font-size:0.82rem;">
                                     <i class="fas fa-layer-group text-primary mr-1"></i> Kategori Lapisan Peta:
                                 </label>
-                                <select name="kategori" id="selectKategoriUpload" class="form-control" style="border-radius:8px;font-size:0.82rem;font-weight:600;border:1.5px solid #cbd5e1;height:40px;">
+                                <select name="kategori" id="selectKategoriUpload" onchange="if (typeof renderPendingNewGeojsons === 'function' && miniMapMode === 'after') renderPendingNewGeojsons();" class="form-control" style="border-radius:8px;font-size:0.82rem;font-weight:600;border:1.5px solid #cbd5e1;height:40px;">
                                     <option value="auto" selected>🔄 Otomatis (Sesuai nama file)</option>
                                     <option value="baku">🌱 Lahan Baku (DIR Baku)</option>
                                     <option value="fungsional">💧 Lahan Fungsional (Aktif Teraliri)</option>
@@ -595,9 +595,8 @@
                                                 <i class="fas fa-plus-circle mr-1"></i> Sesudah Upload
                                             </button>
                                         </div>
-                                        <div class="d-flex align-items-center" style="gap:8px; font-size:0.7rem;">
-                                            <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#10b981;margin-right:3px;"></span>Data Lama</span>
-                                            <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#f97316;margin-right:3px;"></span>Data Baru</span>
+                                        <div class="d-flex align-items-center" style="gap:8px; font-size:0.7rem; color:#475569;">
+                                            <span class="badge badge-light border" style="font-size:0.68rem;">Warna sesuai kategori peta</span>
                                         </div>
                                     </div>
                                     <div id="uploadMiniMap" style="height:225px; width:100%; border-radius:8px; border:1px solid #cbd5e1; background:#f1f5f9;"></div>
@@ -793,6 +792,42 @@
         loadExistingOldLayersForMiniMap();
     }
 
+    function detectMiniMapCategory(fileName) {
+        var sel = document.getElementById('selectKategoriUpload');
+        if (sel && sel.value && sel.value !== 'auto') {
+            return sel.value;
+        }
+        var lower = (fileName || '').toLowerCase();
+        if (lower.includes('kapuas') || lower.startsWith('ws') || lower.includes('das')) return 'ws_kapuas';
+        if (lower.includes('fungsional')) return 'fungsional';
+        if (lower.includes('potensial')) return 'potensial';
+        if (lower.includes('saluran')) return 'saluran';
+        if (lower.includes('bangunan') || lower.includes('bendung')) return 'bangunan';
+        if (lower.includes('baku')) return 'baku';
+        return 'baku';
+    }
+
+    function getMiniMapCategoryStyle(category, isDimmed) {
+        var op = isDimmed ? 0.35 : 0.95;
+        var fOp = isDimmed ? 0.14 : 0.48;
+        switch (category) {
+            case 'baku':
+                return { color: '#059669', fillColor: '#10b981', fillOpacity: fOp, opacity: op, weight: isDimmed ? 1.5 : 2.5 };
+            case 'fungsional':
+                return { color: '#1d4ed8', fillColor: '#3b82f6', fillOpacity: fOp, opacity: op, weight: isDimmed ? 1.5 : 2.5 };
+            case 'potensial':
+                return { color: '#d97706', fillColor: '#f59e0b', fillOpacity: fOp, opacity: op, weight: isDimmed ? 1.5 : 2.5 };
+            case 'saluran':
+                return { color: '#0284c7', opacity: isDimmed ? 0.35 : 0.95, weight: isDimmed ? 2 : 3.5 };
+            case 'bangunan':
+                return { color: '#dc2626', fillColor: '#f87171', fillOpacity: isDimmed ? 0.35 : 0.95, opacity: op, radius: isDimmed ? 4 : 7, weight: 2 };
+            case 'ws_kapuas':
+                return { color: '#7c3aed', fillColor: '#8b5cf6', fillOpacity: isDimmed ? 0.08 : 0.25, opacity: op, weight: 1.5 };
+            default:
+                return { color: '#475569', fillColor: '#94a3b8', fillOpacity: fOp, opacity: op, weight: 2 };
+        }
+    }
+
     function loadExistingOldLayersForMiniMap() {
         if (miniOldLoaded || !miniOldLayerGroup) return;
         miniOldLoaded = true;
@@ -801,16 +836,28 @@
                 .then(function(r) { return r.ok ? r.json() : null; })
                 .then(function(data) {
                     if (!data || !data.features) return;
-                    L.geoJSON(data, {
-                        style: function() {
-                            return { color: '#059669', weight: 1.5, opacity: 0.65, fillColor: '#10b981', fillOpacity: 0.22 };
-                        },
+                    var cat = f.category || detectMiniMapCategory(f.name);
+                    var dimmed = (miniMapMode === 'after');
+                    var st = getMiniMapCategoryStyle(cat, dimmed);
+                    var layer = L.geoJSON(data, {
+                        style: function() { return getMiniMapCategoryStyle(cat, miniMapMode === 'after'); },
                         pointToLayer: function(feat, latlng) {
-                            return L.circleMarker(latlng, { radius: 4, color: '#059669', fillColor: '#10b981', fillOpacity: 0.65, weight: 1 });
+                            return L.circleMarker(latlng, getMiniMapCategoryStyle(cat, miniMapMode === 'after'));
                         }
                     }).bindTooltip(f.name + ' (Data Lama)').addTo(miniOldLayerGroup);
+                    layer._bwsCategory = cat;
                 })
                 .catch(function() {});
+        });
+    }
+
+    function refreshOldLayersOpacity() {
+        if (!miniOldLayerGroup) return;
+        var dimmed = (miniMapMode === 'after');
+        miniOldLayerGroup.eachLayer(function(layer) {
+            if (typeof layer.setStyle === 'function' && layer._bwsCategory) {
+                layer.setStyle(getMiniMapCategoryStyle(layer._bwsCategory, dimmed));
+            }
         });
     }
 
@@ -852,17 +899,19 @@
             if (miniNewLayerGroup && uploadMiniMap && uploadMiniMap.hasLayer(miniNewLayerGroup)) {
                 uploadMiniMap.removeLayer(miniNewLayerGroup);
             }
-            if (note) note.innerHTML = '<i class="fas fa-history text-secondary mr-1"></i> Menampilkan kondisi peta <b>Sebelum Upload</b> (hanya data lama).';
+            refreshOldLayersOpacity();
+            if (note) note.innerHTML = '<i class="fas fa-history text-secondary mr-1"></i> Menampilkan kondisi peta <b>Sebelum Upload</b> (data lama).';
         } else {
             if (btnAfter) btnAfter.className = 'btn btn-primary btn-sm font-weight-bold';
             if (btnBefore) btnBefore.className = 'btn btn-outline-secondary btn-sm font-weight-bold';
             if (miniNewLayerGroup && uploadMiniMap && !uploadMiniMap.hasLayer(miniNewLayerGroup)) {
                 uploadMiniMap.addLayer(miniNewLayerGroup);
             }
+            refreshOldLayersOpacity();
             renderPendingNewGeojsons();
             if (note) {
                 note.innerHTML = pendingNewGeojsons.length > 0
-                    ? '<i class="fas fa-check-circle text-success mr-1"></i> Menampilkan <b>Sesudah Upload</b>: ' + pendingNewGeojsons.length + ' data baru disorot warna oranye.'
+                    ? '<i class="fas fa-check-circle text-success mr-1"></i> Menampilkan <b>Sesudah Upload</b>: otomatis zoom ke lokasi data baru (warna sesuai kategori).'
                     : '<i class="fas fa-info-circle text-primary mr-1"></i> Pilih file .geojson / .zip untuk melihat data baru di sini.';
             }
         }
@@ -878,20 +927,14 @@
         var combinedBounds = null;
         pendingNewGeojsons.forEach(function(item) {
             try {
+                var cat = detectMiniMapCategory(item.name);
+                var st = getMiniMapCategoryStyle(cat, false);
                 var layer = L.geoJSON(item.data, {
                     pane: 'newUploadPane',
-                    style: function() {
-                        return { color: '#ea580c', weight: 3.5, opacity: 1, fillColor: '#f97316', fillOpacity: 0.55 };
-                    },
+                    style: function() { return st; },
                     pointToLayer: function(feat, latlng) {
-                        return L.circleMarker(latlng, {
-                            pane: 'newUploadPane',
-                            radius: 7,
-                            color: '#ffffff',
-                            fillColor: '#f97316',
-                            fillOpacity: 1,
-                            weight: 2
-                        });
+                        var ptStyle = Object.assign({}, st, { pane: 'newUploadPane' });
+                        return L.circleMarker(latlng, ptStyle);
                     }
                 }).bindTooltip('BARU: ' + item.name).addTo(miniNewLayerGroup);
                 if (typeof layer.bringToFront === 'function') {
