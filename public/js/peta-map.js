@@ -531,17 +531,18 @@ var initialFilesToLoad = (window.geojsonFiles || []).filter(function(fileName) {
 if (initialFilesToLoad.length > 0) {
     var loadedCount = 0;
 
-    // Timeout pengaman dipersingkat dari 7000ms menjadi 2500ms
+    // Timeout pengaman agar indikator loading tidak macet jika ada file lambat
     setTimeout(function() {
         if (mapLoadingEl && mapLoadingEl.style.display !== 'none') {
             mapLoadingEl.style.display = 'none';
             if (mapBounds.isValid()) map.fitBounds(mapBounds, { padding: [40, 40] });
             renderTable();
         }
-    }, 2500);
+    }, 4500);
 
-    initialFilesToLoad.forEach(function(fileName) {
-        fetch('/geojson/' + encodeURIComponent(fileName))
+    function loadPublicGeojsonFile(fileName, retryCount) {
+        retryCount = retryCount || 0;
+        return fetch('/geojson/' + encodeURIComponent(fileName))
             .then(function(res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
             .then(function(rawData) {
                 var gj = convertEsriToGeoJson(rawData);
@@ -684,16 +685,46 @@ if (initialFilesToLoad.length > 0) {
                     });
                 }
             })
-            .catch(function(err) {})
-            .finally(function() {
-                loadedCount++;
-                if (loadedCount >= initialFilesToLoad.length) {
-                    if (mapLoadingEl) mapLoadingEl.style.display = 'none';
-                    if (mapBounds.isValid()) map.fitBounds(mapBounds, { padding: [40, 40] });
-                    renderTable();
+            .catch(function(err) {
+                if (retryCount < 1) {
+                    return new Promise(function(resolve) {
+                        setTimeout(function() {
+                            resolve(loadPublicGeojsonFile(fileName, retryCount + 1));
+                        }, 450);
+                    });
                 }
+                console.warn('Gagal memuat file spasial:', fileName, err);
             });
+    }
+
+    // Prioritaskan file BAKU terlebih dahulu dan batasi antrean fetch agar server InfinityFree tidak menolak request bersamaan
+    var orderedFiles = initialFilesToLoad.slice().sort(function(a, b) {
+        var aBaku = String(a).toUpperCase().indexOf('BAKU') !== -1 ? 0 : 1;
+        var bBaku = String(b).toUpperCase().indexOf('BAKU') !== -1 ? 0 : 1;
+        return aBaku - bBaku;
     });
+
+    var queueIdx = 0;
+    var concurrency = 2;
+    function runNextPublicFile() {
+        if (queueIdx >= orderedFiles.length) return Promise.resolve();
+        var nextFile = orderedFiles[queueIdx++];
+        return loadPublicGeojsonFile(nextFile, 0).then(function() {
+            loadedCount++;
+            if (loadedCount === 1 || loadedCount % 5 === 0 || loadedCount >= orderedFiles.length) {
+                renderTable();
+            }
+            if (loadedCount >= orderedFiles.length) {
+                if (mapLoadingEl) mapLoadingEl.style.display = 'none';
+                if (mapBounds.isValid()) map.fitBounds(mapBounds, { padding: [40, 40] });
+            }
+            return runNextPublicFile();
+        });
+    }
+
+    for (var w = 0; w < Math.min(concurrency, orderedFiles.length); w++) {
+        runNextPublicFile();
+    }
 } else {
     if (mapLoadingEl) mapLoadingEl.style.display = 'none';
     renderTable();

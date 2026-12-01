@@ -1545,12 +1545,13 @@
         return gj;
     }
 
-    // Memuat File GeoJSON ke Peta secara Asinkron
-    function loadGeojsonFile(fileObj) {
+    // Memuat File GeoJSON ke Peta secara Asinkron (Mengembalikan Promise untuk antrean bertahap)
+    function loadGeojsonFile(fileObj, retryCount) {
         var fileName = fileObj.name;
         var category = fileObj.category;
+        retryCount = retryCount || 0;
 
-        fetch('/geojson/' + encodeURIComponent(fileName))
+        return fetch('/geojson/' + encodeURIComponent(fileName))
             .then(function(res) {
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 return res.json();
@@ -1625,6 +1626,13 @@
                 }
             })
             .catch(function(err) {
+                if (retryCount < 1) {
+                    return new Promise(function(resolve) {
+                        setTimeout(function() {
+                            resolve(loadGeojsonFile(fileObj, retryCount + 1));
+                        }, 450);
+                    });
+                }
                 console.warn('Gagal memuat GeoJSON ' + fileName, err);
             });
     }
@@ -1953,10 +1961,23 @@
         setTimeout(function() {
             if (adminMap) adminMap.invalidateSize();
         }, 600);
-        if (Array.isArray(fileDataList)) {
-            fileDataList.forEach(function(f) {
-                loadGeojsonFile(f);
+        if (Array.isArray(fileDataList) && fileDataList.length > 0) {
+            // Prioritaskan kategori 'baku' terlebih dahulu, lalu muat bertahap 2 file per giliran agar aman di hosting InfinityFree
+            var sortedQueue = fileDataList.slice().sort(function(a, b) {
+                if (a.category === 'baku' && b.category !== 'baku') return -1;
+                if (a.category !== 'baku' && b.category === 'baku') return 1;
+                return 0;
             });
+            var qIdx = 0;
+            var concurrency = 2;
+            function runNextInQueue() {
+                if (qIdx >= sortedQueue.length) return;
+                var item = sortedQueue[qIdx++];
+                Promise.resolve(loadGeojsonFile(item, 0)).finally(runNextInQueue);
+            }
+            for (var c = 0; c < Math.min(concurrency, sortedQueue.length); c++) {
+                runNextInQueue();
+            }
         }
     }
 
