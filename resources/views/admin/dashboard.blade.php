@@ -243,11 +243,6 @@
             </p>
         </div>
 
-        <div class="d-flex align-items-center" style="gap: 10px;">
-            <span class="badge badge-light border text-secondary px-3 py-2 font-weight-bold shadow-sm" style="border-radius: 20px; font-size: 0.8rem; background: #ffffff; border-color: #e2e8f0; height: 38px; display: inline-flex; align-items: center;">
-                <i class="far fa-calendar-alt text-primary mr-2"></i> {{ \Carbon\Carbon::now()->locale('id')->isoFormat('dddd, D MMMM Y') }}
-            </span>
-        </div>
     </div>
 
     <!-- Flash Alerts -->
