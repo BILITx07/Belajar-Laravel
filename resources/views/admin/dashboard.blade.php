@@ -279,7 +279,7 @@
     <div class="row mb-4" style="row-gap: 16px;">
         <!-- Card 1: Total Layer Spasial -->
         <div class="col-xl-2 col-lg-4 col-md-6 col-sm-6">
-            <a href="{{ route('admin.kelola-gis') }}" class="text-decoration-none text-reset d-block" title="Klik untuk Kelola &amp; Upload File Spasial">
+            <a href="{{ Auth::user()->isSuperAdmin() ? route('admin.kelola-gis') : route('admin.submissions.index') }}" class="text-decoration-none text-reset d-block" title="{{ Auth::user()->isSuperAdmin() ? 'Klik untuk Kelola & Upload File Spasial' : 'Klik untuk Ajukan File Spasial Baru' }}">
                 <div class="siperisda-card">
                     <div class="siperisda-body">
                         <div class="siperisda-card-top">

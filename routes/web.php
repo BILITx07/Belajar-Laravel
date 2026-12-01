@@ -108,21 +108,21 @@ Route::middleware('auth')->group(function () {
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [AdminController::class, 'dashboard'])->name('index');
         Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
-        Route::get('/kelola-gis', [AdminController::class, 'kelolaGis'])->name('kelola-gis');
-        Route::get('/data-gis', [AdminController::class, 'kelolaGis'])->name('data-gis');
         Route::get('/preview-peta', [AdminController::class, 'previewPeta'])->name('preview-peta');
 
-        // Aksi CRUD Data Spasial (Staf & Super Admin)
-        Route::post('/upload', [AdminController::class, 'upload'])->name('upload');
-        Route::post('/rename', [AdminController::class, 'rename'])->name('rename');
-        Route::delete('/delete', [AdminController::class, 'delete'])->name('delete');
-        Route::post('/gis/restore', [AdminController::class, 'restoreGis'])->name('gis.restore');
-
-        // Ekspor Rekapitulasi Data (Staf & Super Admin)
+        // Ekspor Rekapitulasi Data (Admin & Super Admin)
         Route::get('/export-rekap', [AdminController::class, 'exportRekap'])->name('export-rekap');
 
-        // Fitur Khusus & Berisiko Tinggi (KHUSUS SUPER ADMIN)
+        // Manajemen Master Data GIS Langsung & Fitur Berisiko Tinggi (KHUSUS SUPER ADMIN)
+        // Role 'admin' mengajukan file baru melalui menu Verifikasi File (/admin/submissions)
         Route::middleware('role:superadmin')->group(function () {
+            Route::get('/kelola-gis', [AdminController::class, 'kelolaGis'])->name('kelola-gis');
+            Route::get('/data-gis', [AdminController::class, 'kelolaGis'])->name('data-gis');
+            Route::post('/upload', [AdminController::class, 'upload'])->name('upload');
+            Route::post('/rename', [AdminController::class, 'rename'])->name('rename');
+            Route::delete('/delete', [AdminController::class, 'delete'])->name('delete');
+            Route::post('/gis/restore', [AdminController::class, 'restoreGis'])->name('gis.restore');
+
             // Halaman & Pembersihan Log Aktivitas (Audit Trail Operasional Data)
             Route::get('/activity-logs', [AdminController::class, 'activityLogs'])->name('activity-logs');
             Route::delete('/activity-logs/clear', [AdminController::class, 'clearActivityLogs'])->name('activity-logs.clear');

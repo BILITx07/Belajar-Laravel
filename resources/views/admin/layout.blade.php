@@ -882,11 +882,13 @@
                 <!-- 2. MANAJEMEN DATA -->
                 <div class="bws-sidebar-section-title">Manajemen Data</div>
 
-                <!-- Master Data GIS -->
+                <!-- Master Data GIS (Khusus Super Admin) -->
+                @if(Auth::check() && (Auth::user()->isSuperAdmin() || Auth::user()->role === 'superadmin'))
                 <a href="{{ route('admin.kelola-gis') }}" class="bws-sidebar-nav-item {{ request()->routeIs('admin.kelola-gis', 'admin.data-gis') ? 'active' : '' }}" data-tooltip="Master Data GIS">
                     <div class="bws-sidebar-icon"><i class="fas fa-layer-group"></i></div>
                     <span class="bws-sidebar-label">Master Data GIS</span>
                 </a>
+                @endif
 
                 <!-- Verifikasi File -->
                 @php
