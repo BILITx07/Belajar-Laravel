@@ -777,48 +777,41 @@
 @endphp
 <div class="anim-fade-in">
 
-    <!-- Header & Judul Halaman (Clean, Compact, Profesional Tanpa Tombol Berlebih) -->
-    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between mb-2.5 pb-1" style="gap: 10px;">
-        <div>
-            <div class="d-flex align-items-center" style="gap: 8px;">
-                <h5 class="font-weight-bold text-dark mb-0" style="letter-spacing: -0.2px; font-size: 1.15rem;">
-                    Uji Coba &amp; Pratinjau Peta Spasial
-                </h5>
-                <span class="badge badge-light border text-primary font-weight-bold px-2 py-0.5" style="font-size: 0.7rem; border-radius: 4px;">
-                    <i class="fas fa-layer-group mr-1"></i> GIS Studio
-                </span>
-            </div>
-            <p class="text-muted small mb-0" style="font-size: 0.78rem; margin-top: 2px;">
-                Verifikasi dan inspeksi visual berkas spasial GeoJSON Daerah Irigasi (DIR), saluran, dan bangunan air di Kalimantan Barat.
-            </p>
-        </div>
+    <!-- Header & Judul Halaman dalam Card Bersih & Terpusat dengan Jarak Lega -->
+    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px 24px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03); text-align: center;">
+        <h5 class="font-weight-bold text-dark mb-1" style="letter-spacing: -0.2px; font-size: 1.25rem;">
+            Peta Spasial Daerah Irigasi
+        </h5>
+        <p class="text-muted mb-0" style="font-size: 0.84rem; max-width: 680px; margin: 0 auto;">
+            Pemantauan dan pemeriksaan data spasial jaringan irigasi kewenangan BWS Kalimantan I Pontianak.
+        </p>
 
-        <!-- Tombol Aksi Cepat di Kanan Header (Tanpa Upload GeoJSON) -->
-        <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
+        <!-- Tombol Aksi Cepat Tersusun Rapi di Tengah -->
+        <div class="d-flex align-items-center justify-content-center flex-wrap" style="gap: 10px; margin-top: 14px;">
             <button type="button" id="btnFocusMode" onclick="toggleFocusMode()"
                     class="btn btn-sm btn-light border font-weight-bold d-inline-flex align-items-center"
-                    style="color: #1e293b; border-radius: 8px; padding: 6px 13px; font-size: 0.78rem; gap: 6px;">
+                    style="color: #1e293b; border-radius: 8px; padding: 7px 15px; font-size: 0.8rem; gap: 6px;">
                 <i class="fas fa-expand-alt text-primary" id="focusModeIcon"></i>
                 <span id="focusModeText">Mode Fokus</span>
             </button>
             <button type="button" id="btnDownloadMap" onclick="downloadMapPng()"
                     class="btn btn-sm btn-light border font-weight-bold d-inline-flex align-items-center"
-                    style="color: #1e293b; border-radius: 8px; padding: 6px 13px; font-size: 0.78rem; gap: 6px;">
+                    style="color: #1e293b; border-radius: 8px; padding: 7px 15px; font-size: 0.8rem; gap: 6px;">
                 <i class="fas fa-download text-success"></i>
                 <span>Unduh Peta</span>
             </button>
             <a href="{{ route('peta') }}" target="_blank" class="btn btn-sm font-weight-bold shadow-xs d-inline-flex align-items-center"
-               style="background: #10143a; color: #ffffff; border-radius: 8px; padding: 6px 13px; font-size: 0.78rem; gap: 6px;">
+               style="background: #10143a; color: #ffffff; border-radius: 8px; padding: 7px 15px; font-size: 0.8rem; gap: 6px;">
                 <i class="fas fa-external-link-alt text-warning"></i>
                 <span>Lihat Peta Publik</span>
             </a>
         </div>
     </div>
 
-    <!-- KPI Ringkasan Status Spasial (3 Metrik Fungsional, Rapi & Ringkas) -->
-    <div class="row mb-2.5" id="kpiSummaryRow" style="margin-left: -5px; margin-right: -5px;">
-        <div class="col-4 px-1">
-            <div class="kpi-mini-card">
+    <!-- KPI Ringkasan Status Spasial (3 Metrik Fungsional dengan Jarak Lega) -->
+    <div class="row" id="kpiSummaryRow" style="margin-left: -8px; margin-right: -8px; margin-bottom: 18px;">
+        <div class="col-md-4 mb-2 mb-md-0" style="padding-left: 8px; padding-right: 8px;">
+            <div class="kpi-mini-card" style="padding: 14px 16px;">
                 <div class="kpi-mini-icon text-primary bg-primary-light">
                     <i class="fas fa-map"></i>
                 </div>
@@ -829,8 +822,8 @@
             </div>
         </div>
 
-        <div class="col-4 px-1">
-            <div class="kpi-mini-card">
+        <div class="col-md-4 mb-2 mb-md-0" style="padding-left: 8px; padding-right: 8px;">
+            <div class="kpi-mini-card" style="padding: 14px 16px;">
                 <div class="kpi-mini-icon text-success bg-success-light">
                     <i class="fas fa-check-circle"></i>
                 </div>
@@ -841,8 +834,8 @@
             </div>
         </div>
 
-        <div class="col-4 px-1">
-            <div class="kpi-mini-card">
+        <div class="col-md-4" style="padding-left: 8px; padding-right: 8px;">
+            <div class="kpi-mini-card" style="padding: 14px 16px;">
                 <div class="kpi-mini-icon text-warning bg-warning-light">
                     <i class="fas fa-database"></i>
                 </div>
@@ -1122,10 +1115,6 @@
             if (adminMap.hasLayer(l)) adminMap.removeLayer(l);
         });
         currentBasemap = type;
-        var mapEl = document.getElementById('adminPreviewMap');
-        if (mapEl) {
-            mapEl.classList.toggle('basemap-sat', type === 'sat');
-        }
         if (type === 'sat') {
             adminMap.addLayer(satLayer);
         } else if (type === 'streets') {

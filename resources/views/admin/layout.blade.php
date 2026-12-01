@@ -830,138 +830,9 @@
 
         /* ── KONTEN AREA ── */
         .admin-main-container {
-            padding: 20px 24px 40px;
+            padding: 22px 26px 44px;
             width: 100%;
             max-width: 100%;
-        }
-
-        /* ── MODE GELAP (DARK STUDIO GIS) ── */
-        body.bws-dark-mode,
-        body.bws-dark-mode .admin-main-body {
-            background-color: #0f172a !important;
-            color: #e2e8f0 !important;
-        }
-        body.bws-dark-mode .bws-sidebar {
-            background: #090d16 !important;
-            border-right: 1px solid #1e293b;
-        }
-        body.bws-dark-mode .bws-topbar,
-        body.bws-dark-mode .bws-topbar-primary {
-            background: #1e293b !important;
-            border-bottom: 1px solid #334155 !important;
-            color: #f1f5f9 !important;
-        }
-        body.bws-dark-mode .bws-desktop-toggle,
-        body.bws-dark-mode .bws-mobile-toggle {
-            background: #0f172a !important;
-            border-color: #334155 !important;
-            color: #e2e8f0 !important;
-        }
-        body.bws-dark-mode .bws-topbar-title,
-        body.bws-dark-mode .bws-profile-name,
-        body.bws-dark-mode h1, body.bws-dark-mode h2, body.bws-dark-mode h3,
-        body.bws-dark-mode h4, body.bws-dark-mode h5, body.bws-dark-mode h6 {
-            color: #f8fafc !important;
-        }
-        body.bws-dark-mode .text-dark {
-            color: #f1f5f9 !important;
-        }
-        body.bws-dark-mode .text-muted {
-            color: #94a3b8 !important;
-        }
-        body.bws-dark-mode .bg-light,
-        body.bws-dark-mode .badge-light {
-            background-color: #1e293b !important;
-            color: #e2e8f0 !important;
-            border-color: #334155 !important;
-        }
-        body.bws-dark-mode .bws-action-icon,
-        body.bws-dark-mode .bws-sidebar-toggle,
-        body.bws-dark-mode .bws-profile-pill,
-        body.bws-dark-mode #adminLiveClockBadge,
-        body.bws-dark-mode #adminThemeToggleBtn {
-            background: #0f172a !important;
-            border-color: #334155 !important;
-            color: #e2e8f0 !important;
-        }
-        body.bws-dark-mode .panel-card,
-        body.bws-dark-mode .kpi-card,
-        body.bws-dark-mode .kpi-mini-card,
-        body.bws-dark-mode .studio-card,
-        body.bws-dark-mode .card,
-        body.bws-dark-mode .modal-content,
-        body.bws-dark-mode .dropdown-menu {
-            background-color: #1e293b !important;
-            border-color: #334155 !important;
-            color: #e2e8f0 !important;
-        }
-        body.bws-dark-mode .studio-sidebar,
-        body.bws-dark-mode .studio-sidebar-header,
-        body.bws-dark-mode .studio-map-topbar,
-        body.bws-dark-mode #studioPaginationContainer {
-            background-color: #1e293b !important;
-            border-color: #334155 !important;
-            color: #e2e8f0 !important;
-        }
-        body.bws-dark-mode .studio-file-card {
-            background-color: #0f172a !important;
-            border-color: #334155 !important;
-            color: #e2e8f0 !important;
-        }
-        body.bws-dark-mode .file-card-title {
-            color: #f1f5f9 !important;
-        }
-        body.bws-dark-mode .studio-file-card:hover,
-        body.bws-dark-mode .studio-file-card.selected-card {
-            background-color: #263449 !important;
-            border-color: #38bdf8 !important;
-        }
-        body.bws-dark-mode .studio-file-card:hover .file-card-title,
-        body.bws-dark-mode .studio-file-card.selected-card .file-card-title {
-            color: #38bdf8 !important;
-        }
-        body.bws-dark-mode .form-control,
-        body.bws-dark-mode .custom-select,
-        body.bws-dark-mode input,
-        body.bws-dark-mode select,
-        body.bws-dark-mode textarea {
-            background-color: #0f172a !important;
-            border-color: #334155 !important;
-            color: #f1f5f9 !important;
-        }
-        body.bws-dark-mode .btn-light {
-            background-color: #1e293b !important;
-            border-color: #334155 !important;
-            color: #f1f5f9 !important;
-        }
-        body.bws-dark-mode .table {
-            color: #e2e8f0 !important;
-        }
-        body.bws-dark-mode .table thead,
-        body.bws-dark-mode .table tfoot {
-            background-color: #0f172a !important;
-            color: #cbd5e1 !important;
-        }
-        body.bws-dark-mode .table td,
-        body.bws-dark-mode .table th {
-            border-color: #334155 !important;
-        }
-        body.bws-dark-mode .leaflet-layer-panel,
-        body.bws-dark-mode .leaflet-layer-panel-header,
-        body.bws-dark-mode .leaflet-layer-toggle-btn,
-        body.bws-dark-mode .leaflet-legend-box,
-        body.bws-dark-mode .leaflet-legend-header,
-        body.bws-dark-mode .bws-map-toolbar a,
-        body.bws-dark-mode .leaflet-control-zoom a,
-        body.bws-dark-mode .leaflet-popup-content-wrapper,
-        body.bws-dark-mode .leaflet-popup-tip {
-            background-color: #1e293b !important;
-            color: #f1f5f9 !important;
-            border-color: #334155 !important;
-        }
-        /* Peta Gelap Otomatis dari OpenStreetMap (tanpa API Key) */
-        body.bws-dark-mode #adminPreviewMap:not(.basemap-sat) .leaflet-tile-pane {
-            filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
         }
     </style>
     @stack('styles')
@@ -1095,15 +966,6 @@
                         <span id="adminLiveClockText">Memuat waktu...</span>
                         <span class="badge px-1.5 py-0.5" style="background: #eff6ff; color: #1d4ed8; font-size: 0.65rem; font-weight: 700; border-radius: 4px;">WIB</span>
                     </div>
-
-                    <!-- Sakelar 2 Mode: Terang / Gelap -->
-                    <button type="button" id="adminThemeToggleBtn" onclick="toggleAdminTheme()"
-                            class="btn btn-sm d-inline-flex align-items-center px-2.5 py-1.5 mr-1"
-                            style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9999px; font-size: 0.74rem; color: #334155; font-weight: 700; gap: 6px; cursor: pointer;"
-                            title="Ganti Mode Terang / Mode Gelap">
-                        <i class="fas fa-moon text-primary" id="adminThemeIcon"></i>
-                        <span class="d-none d-sm-inline" id="adminThemeLabel">Mode Gelap</span>
-                    </button>
 
                     <!-- Fullscreen Toggle -->
                     <a href="#" class="bws-action-icon d-none d-sm-flex" onclick="toggleFullScreen(event)" title="Layar Penuh">
@@ -1459,31 +1321,7 @@
             }
             updateAdminLiveClock();
             setInterval(updateAdminLiveClock, 1000);
-
-            // Terapkan Mode Terang / Gelap tersimpan saat halaman dimuat
-            applyAdminTheme(localStorage.getItem('bws_admin_theme') === 'dark', false);
         });
-
-        function applyAdminTheme(isDark, emitEvent) {
-            if (isDark) {
-                document.body.classList.add('bws-dark-mode');
-                $('#adminThemeIcon').removeClass('fa-moon text-primary').addClass('fa-sun text-warning');
-                $('#adminThemeLabel').text('Mode Terang');
-            } else {
-                document.body.classList.remove('bws-dark-mode');
-                $('#adminThemeIcon').removeClass('fa-sun text-warning').addClass('fa-moon text-primary');
-                $('#adminThemeLabel').text('Mode Gelap');
-            }
-            if (emitEvent !== false) {
-                window.dispatchEvent(new CustomEvent('bwsThemeChanged', { detail: { dark: isDark } }));
-            }
-        }
-
-        function toggleAdminTheme() {
-            var nextDark = !document.body.classList.contains('bws-dark-mode');
-            localStorage.setItem('bws_admin_theme', nextDark ? 'dark' : 'light');
-            applyAdminTheme(nextDark, true);
-        }
 
         // ─── Manajemen Notifikasi (Hilang saat dibaca) ───────────
         function updateNotifUI(remainingCount) {
