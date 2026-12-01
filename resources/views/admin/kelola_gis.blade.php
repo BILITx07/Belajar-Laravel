@@ -780,6 +780,9 @@
             zoom: 7,
             zoomControl: true
         });
+        uploadMiniMap.createPane('newUploadPane');
+        uploadMiniMap.getPane('newUploadPane').style.zIndex = 650;
+
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
             attribution: '&copy; OSM'
@@ -793,19 +796,17 @@
     function loadExistingOldLayersForMiniMap() {
         if (miniOldLoaded || !miniOldLayerGroup) return;
         miniOldLoaded = true;
-        // Muat maksimal 15 layer eksisting agar mini peta tetap ringan & cepat
-        var sampleFiles = existingServerFiles.slice(0, 15);
-        sampleFiles.forEach(function(f) {
+        existingServerFiles.forEach(function(f) {
             fetch('/geojson/' + encodeURIComponent(f.name))
                 .then(function(r) { return r.ok ? r.json() : null; })
                 .then(function(data) {
                     if (!data || !data.features) return;
                     L.geoJSON(data, {
                         style: function() {
-                            return { color: '#059669', weight: 1.5, opacity: 0.7, fillColor: '#10b981', fillOpacity: 0.25 };
+                            return { color: '#059669', weight: 1.5, opacity: 0.65, fillColor: '#10b981', fillOpacity: 0.22 };
                         },
                         pointToLayer: function(feat, latlng) {
-                            return L.circleMarker(latlng, { radius: 4, color: '#059669', fillColor: '#10b981', fillOpacity: 0.7, weight: 1 });
+                            return L.circleMarker(latlng, { radius: 4, color: '#059669', fillColor: '#10b981', fillOpacity: 0.65, weight: 1 });
                         }
                     }).bindTooltip(f.name + ' (Data Lama)').addTo(miniOldLayerGroup);
                 })
@@ -872,26 +873,46 @@
 
     function renderPendingNewGeojsons() {
         if (!miniNewLayerGroup || !uploadMiniMap) return;
+        uploadMiniMap.invalidateSize();
         miniNewLayerGroup.clearLayers();
         var combinedBounds = null;
         pendingNewGeojsons.forEach(function(item) {
             try {
                 var layer = L.geoJSON(item.data, {
+                    pane: 'newUploadPane',
                     style: function() {
-                        return { color: '#ea580c', weight: 3, opacity: 1, fillColor: '#f97316', fillOpacity: 0.45 };
+                        return { color: '#ea580c', weight: 3.5, opacity: 1, fillColor: '#f97316', fillOpacity: 0.55 };
                     },
                     pointToLayer: function(feat, latlng) {
-                        return L.circleMarker(latlng, { radius: 6, color: '#ea580c', fillColor: '#f97316', fillOpacity: 0.9, weight: 2 });
+                        return L.circleMarker(latlng, {
+                            pane: 'newUploadPane',
+                            radius: 7,
+                            color: '#ffffff',
+                            fillColor: '#f97316',
+                            fillOpacity: 1,
+                            weight: 2
+                        });
                     }
                 }).bindTooltip('BARU: ' + item.name).addTo(miniNewLayerGroup);
+                if (typeof layer.bringToFront === 'function') {
+                    layer.bringToFront();
+                }
                 var b = layer.getBounds();
                 if (b && b.isValid()) {
                     combinedBounds = combinedBounds ? combinedBounds.extend(b) : b;
                 }
-            } catch (e) {}
+            } catch (e) {
+                console.warn('Preview GeoJSON error:', e);
+            }
         });
         if (combinedBounds && combinedBounds.isValid()) {
-            uploadMiniMap.fitBounds(combinedBounds, { padding: [20, 20], maxZoom: 13 });
+            uploadMiniMap.fitBounds(combinedBounds, { padding: [24, 24], maxZoom: 13 });
+            setTimeout(function() {
+                if (uploadMiniMap && combinedBounds.isValid()) {
+                    uploadMiniMap.invalidateSize();
+                    uploadMiniMap.fitBounds(combinedBounds, { padding: [24, 24], maxZoom: 13 });
+                }
+            }, 180);
         }
     }
 
@@ -906,18 +927,35 @@
                     var parsed = JSON.parse(txt);
                     pendingNewGeojsons.push({ name: f.name, data: parsed });
                 } catch (e) {}
-            } else if (lower.endsWith('.zip') && typeof shp !== 'undefined') {
-                try {
-                    var buf = await f.arrayBuffer();
-                    var geo = await shp(buf);
-                    if (Array.isArray(geo)) {
-                        geo.forEach(function(g, idx) {
-                            pendingNewGeojsons.push({ name: g.fileName || (f.name + '_' + (idx + 1)), data: g });
+            } else if (lower.endsWith('.zip')) {
+                var loadedFromZip = false;
+                if (typeof JSZip !== 'undefined') {
+                    try {
+                        var zip = await JSZip.loadAsync(f);
+                        var geoNames = Object.keys(zip.files).filter(function(n) {
+                            return !zip.files[n].dir && (n.toLowerCase().endsWith('.geojson') || n.toLowerCase().endsWith('.json'));
                         });
-                    } else if (geo) {
-                        pendingNewGeojsons.push({ name: f.name, data: geo });
-                    }
-                } catch (e) {}
+                        for (var gIdx = 0; gIdx < Math.min(geoNames.length, 15); gIdx++) {
+                            var entryName = geoNames[gIdx];
+                            var content = await zip.files[entryName].async('string');
+                            pendingNewGeojsons.push({ name: entryName.split('/').pop(), data: JSON.parse(content) });
+                            loadedFromZip = true;
+                        }
+                    } catch (e) {}
+                }
+                if (!loadedFromZip && typeof shp !== 'undefined') {
+                    try {
+                        var buf = await f.arrayBuffer();
+                        var geo = await shp(buf);
+                        if (Array.isArray(geo)) {
+                            geo.forEach(function(g, idx) {
+                                pendingNewGeojsons.push({ name: g.fileName || (f.name + '_' + (idx + 1)), data: g });
+                            });
+                        } else if (geo) {
+                            pendingNewGeojsons.push({ name: f.name, data: geo });
+                        }
+                    } catch (e) {}
+                }
             }
         }
         if (pendingNewGeojsons.length > 0) {
