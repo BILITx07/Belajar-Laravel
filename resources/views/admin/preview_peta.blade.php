@@ -785,27 +785,6 @@
         <p class="text-muted mb-0" style="font-size: 0.84rem; max-width: 680px; margin: 0 auto;">
             Pemantauan dan pemeriksaan data spasial jaringan irigasi kewenangan BWS Kalimantan I Pontianak.
         </p>
-
-        <!-- Tombol Aksi Cepat Tersusun Rapi di Tengah -->
-        <div class="d-flex align-items-center justify-content-center flex-wrap" style="gap: 10px; margin-top: 14px;">
-            <button type="button" id="btnFocusMode" onclick="toggleFocusMode()"
-                    class="btn btn-sm btn-light border font-weight-bold d-inline-flex align-items-center"
-                    style="color: #1e293b; border-radius: 8px; padding: 7px 15px; font-size: 0.8rem; gap: 6px;">
-                <i class="fas fa-expand-alt text-primary" id="focusModeIcon"></i>
-                <span id="focusModeText">Mode Fokus</span>
-            </button>
-            <button type="button" id="btnDownloadMap" onclick="downloadMapPng()"
-                    class="btn btn-sm btn-light border font-weight-bold d-inline-flex align-items-center"
-                    style="color: #1e293b; border-radius: 8px; padding: 7px 15px; font-size: 0.8rem; gap: 6px;">
-                <i class="fas fa-download text-success"></i>
-                <span>Unduh Peta</span>
-            </button>
-            <a href="{{ route('peta') }}" target="_blank" class="btn btn-sm font-weight-bold shadow-xs d-inline-flex align-items-center"
-               style="background: #10143a; color: #ffffff; border-radius: 8px; padding: 7px 15px; font-size: 0.8rem; gap: 6px;">
-                <i class="fas fa-external-link-alt text-warning"></i>
-                <span>Lihat Peta Publik</span>
-            </a>
-        </div>
     </div>
 
     <!-- KPI Ringkasan Status Spasial (3 Metrik Fungsional dengan Jarak Lega) -->
@@ -1067,10 +1046,9 @@
 @endsection
 
 @push('scripts')
-<!-- Leaflet, Proj4js & html2canvas JS -->
+<!-- Leaflet & Proj4js JS -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.0/proj4.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
 <script>
     // Inisialisasi Peta Leaflet Studio Admin
@@ -1130,70 +1108,6 @@
         if (radioStreets) radioStreets.checked  = (type === 'streets');
         if (radioSat)     radioSat.checked      = (type === 'sat');
         showStudioToast('Basemap diubah ke: ' + (type === 'sat' ? 'Google Satellite' : type === 'streets' ? 'Google Streets' : 'OpenStreetMap'));
-    }
-
-    // Toggle Mode Fokus (Sembunyikan KPI & Panel Kiri agar Peta Luas)
-    var isFocusMode = false;
-    function toggleFocusMode() {
-        isFocusMode = !isFocusMode;
-        var kpiRow = document.getElementById('kpiSummaryRow');
-        var sidebarCol = document.getElementById('studioSidebarCol');
-        var mapCol = document.getElementById('studioMapCol');
-        var mapEl = document.getElementById('adminPreviewMap');
-        var btn = document.getElementById('btnFocusMode');
-        var txt = document.getElementById('focusModeText');
-        var icon = document.getElementById('focusModeIcon');
-
-        if (isFocusMode) {
-            if (kpiRow) kpiRow.style.display = 'none';
-            if (sidebarCol) sidebarCol.style.display = 'none';
-            if (mapCol) {
-                mapCol.classList.remove('col-lg-8', 'col-xl-9');
-                mapCol.classList.add('col-12');
-            }
-            if (mapEl) mapEl.style.height = 'calc(100vh - 205px)';
-            if (txt) txt.textContent = 'Keluar Fokus';
-            if (icon) icon.className = 'fas fa-compress-alt text-warning';
-            if (btn) btn.style.borderColor = '#3b82f6';
-        } else {
-            if (kpiRow) kpiRow.style.display = '';
-            if (sidebarCol) sidebarCol.style.display = '';
-            if (mapCol) {
-                mapCol.classList.remove('col-12');
-                mapCol.classList.add('col-lg-8', 'col-xl-9');
-            }
-            if (mapEl) mapEl.style.height = '595px';
-            if (txt) txt.textContent = 'Mode Fokus';
-            if (icon) icon.className = 'fas fa-expand-alt text-primary';
-            if (btn) btn.style.borderColor = '';
-        }
-        setTimeout(function() {
-            if (adminMap) adminMap.invalidateSize();
-        }, 220);
-    }
-
-    // Unduh Tangkapan Peta sebagai PNG
-    function downloadMapPng() {
-        var mapEl = document.getElementById('adminPreviewMap');
-        if (!mapEl || typeof html2canvas !== 'function') {
-            window.print();
-            return;
-        }
-        showStudioToast('Sedang menyiapkan gambar peta...');
-        html2canvas(mapEl, {
-            useCORS: true,
-            allowTaint: false,
-            scale: 2,
-            backgroundColor: document.body.classList.contains('bws-dark-mode') ? '#0f172a' : '#f8fafc'
-        }).then(function(canvas) {
-            var link = document.createElement('a');
-            link.download = 'Peta_SIPDIRA_BWS_Kalbar_' + new Date().toISOString().slice(0, 10) + '.png';
-            link.href = canvas.toDataURL('image/png');
-            link.click();
-            showStudioToast('Gambar peta berhasil diunduh!');
-        }).catch(function() {
-            window.print();
-        });
     }
 
     var activePreviewFileName = null;
