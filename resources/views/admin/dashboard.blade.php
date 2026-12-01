@@ -559,7 +559,7 @@
                     <span>Rekapitulasi Eksekutif Daerah Irigasi (DIR) BWS Kalimantan I</span>
                 </h5>
                 <small class="text-muted" style="font-size: 0.78rem;">
-                    Inventarisasi luasan baku, fungsional, rasio pengairan sawah, dan status operasional di Kalimantan Barat dari data spasial GeoJSON terverifikasi
+                    Inventarisasi luasan baku, fungsional, dan status operasional di Kalimantan Barat dari data spasial GeoJSON terverifikasi
                 </small>
             </div>
         </div>
@@ -567,14 +567,13 @@
             <table class="table table-hover align-middle mb-0" id="rekapDirTable" style="font-size: 0.84rem;">
                 <thead style="background: #f8fafc; color: #475569; font-weight: 700; border-bottom: 2px solid #e2e8f0;">
                     <tr>
-                        <th width="4%" class="text-center">No.</th>
-                        <th width="7%" class="text-center">Kode</th>
-                        <th width="26%">Nama Daerah Irigasi (DIR)</th>
-                        <th width="15%">Wilayah Kabupaten</th>
-                        <th width="12%" class="text-right">Luas Baku</th>
-                        <th width="12%" class="text-right">Luas Fungsional</th>
-                        <th width="14%">Rasio Pengairan</th>
-                        <th width="10%" class="text-center">Status</th>
+                        <th width="5%" class="text-center">No.</th>
+                        <th width="8%" class="text-center">Kode</th>
+                        <th width="31%">Nama Daerah Irigasi (DIR)</th>
+                        <th width="16%">Wilayah Kabupaten</th>
+                        <th width="14%" class="text-right">Luas Baku</th>
+                        <th width="14%" class="text-right">Luas Fungsional</th>
+                        <th width="12%" class="text-center">Status</th>
                     </tr>
                 </thead>
                 <tbody id="rekapDirTableBody">
@@ -588,19 +587,12 @@
                             $fung = (float) ($item['luas_fung'] ?? 0);
                             $sumBaku += $baku;
                             $sumFung += $fung;
-                            $ratio = ($baku > 0) ? round(($fung / $baku) * 100, 1) : 0;
 
                             $kabBadgeStyle = match($item['kabupaten'] ?? '') {
                                 'Sambas'    => ['bg' => '#eff6ff', 'color' => '#1d4ed8', 'border' => '#bfdbfe'],
                                 'Kubu Raya' => ['bg' => '#fef2f2', 'color' => '#dc2626', 'border' => '#fecaca'],
                                 'Ketapang'  => ['bg' => '#f0fdf4', 'color' => '#15803d', 'border' => '#bbf7d0'],
                                 default     => ['bg' => '#f8fafc', 'color' => '#475569', 'border' => '#e2e8f0']
-                            };
-
-                            $progressColor = match(true) {
-                                $ratio >= 80 => 'bg-success',
-                                $ratio >= 60 => 'bg-primary',
-                                default      => 'bg-warning'
                             };
                         @endphp
                         <tr class="rekap-dir-row">
@@ -629,16 +621,6 @@
                             <td class="text-right font-weight-bold" style="color: #059669;">
                                 {{ number_format($fung, 0, ',', '.') }} <span class="text-muted font-weight-normal small">Ha</span>
                             </td>
-                            <td>
-                                <div class="d-flex align-items-center" style="gap: 8px;">
-                                    <div class="progress flex-grow-1" style="height: 6px; border-radius: 6px; background-color: #f1f5f9;">
-                                        <div class="progress-bar {{ $progressColor }}" role="progressbar" style="width: {{ min($ratio, 100) }}%; border-radius: 6px;" aria-valuenow="{{ $ratio }}" aria-valuemin="0" aria-valuemax="100"></div>
-                                    </div>
-                                    <span class="font-weight-bold text-dark" style="font-size: 0.74rem; min-width: 36px; text-align: right;">
-                                        {{ $ratio }}%
-                                    </span>
-                                </div>
-                            </td>
                             <td class="text-center">
                                 <span class="badge badge-success px-2 py-1 font-weight-bold shadow-xs" style="font-size: 0.7rem; border-radius: 6px;">
                                     <i class="fas fa-check-circle mr-1"></i> Aktif Terairi
@@ -647,15 +629,12 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="text-center py-4 text-muted">Belum ada data daerah irigasi terdaftar.</td>
+                            <td colspan="7" class="text-center py-4 text-muted">Belum ada data daerah irigasi terdaftar.</td>
                         </tr>
                     @endforelse
                 </tbody>
                 @if(count($lokasi) > 0)
                 <tfoot style="background: #f8fafc; font-weight: 800; border-top: 2px solid #cbd5e1; color: #0f172a;">
-                    @php
-                        $totalRatio = ($sumBaku > 0) ? round(($sumFung / $sumBaku) * 100, 1) : 0;
-                    @endphp
                     <tr>
                         <td colspan="4" class="text-uppercase" style="letter-spacing: 0.5px; font-size: 0.8rem;">
                             <i class="fas fa-calculator text-primary mr-1"></i> Total Keseluruhan ({{ count($lokasi) }} Daerah Irigasi Kewenangan BWS Kalimantan I)
@@ -665,11 +644,6 @@
                         </td>
                         <td class="text-right text-success" style="font-size: 0.9rem;">
                             {{ number_format($sumFung, 0, ',', '.') }} Ha
-                        </td>
-                        <td>
-                            <span class="badge badge-primary px-2 py-1" style="font-size: 0.74rem;">
-                                Rata-rata Efisiensi: {{ $totalRatio }}%
-                            </span>
                         </td>
                         <td class="text-center text-muted small">
                             Tercatat di SISDA
