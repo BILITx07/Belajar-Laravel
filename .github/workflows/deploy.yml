@@ -1,0 +1,61 @@
+name: Auto Deploy SIPDIRA ke InfinityFree
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    name: Deploy via FTP
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout kode terbaru
+        uses: actions/checkout@v4
+
+      - name: Deploy Laravel Core ke /htdocs/laravel_core/
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ftpupload.net
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          security: loose
+          local-dir: ./
+          server-dir: /htdocs/laravel_core/
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            **/node_modules/**
+            **/vendor/**
+            **/storage/**
+            **/public/**
+            **/docker/**
+            **/tests/**
+            .env*
+            index.php
+            *.zip
+            *.log
+            bootstrap/cache/**
+            composer.lock
+            package*.json
+
+      - name: Deploy Aset Publik (CSS/JS/Img/GeoJSON) ke /htdocs/
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ftpupload.net
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          security: loose
+          local-dir: ./public/
+          server-dir: /htdocs/
+          dangerous-clean-slate: false
+          exclude: |
+            index.php
+            index_production.php
+            .htaccess
+            robots.txt
