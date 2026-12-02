@@ -132,7 +132,12 @@ class FileSubmissionController extends Controller
         }
 
         if ($request->wantsJson() || $request->ajax()) {
-            return response()->json(['success' => true, 'message' => $msg]);
+            return response()->json([
+                'success'   => true,
+                'message'   => $msg,
+                'submitted' => $submitted,
+                'pending'   => true,
+            ]);
         }
 
         // Jika dari halaman kelola-gis, kembali ke sana dengan pesan info

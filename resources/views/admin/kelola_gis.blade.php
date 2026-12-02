@@ -804,6 +804,7 @@
 @endpush
 
 @push('scripts')
+<script src="{{ asset('js/gis-upload.js') }}"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.0/proj4.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -1497,11 +1498,10 @@
         submitBtn.disabled = true;
         statusText.style.display = 'block';
 
-        var formData = new FormData();
-        formData.append('_token', form.querySelector('input[name="_token"]').value);
+        var uploadFiles = [];
+        var csrfToken = form.querySelector('input[name="_token"]').value;
         var kategoriSelect = document.getElementById('selectKategoriUpload');
         var kategori = kategoriSelect ? kategoriSelect.value : 'auto';
-        formData.append('kategori', kategori);
 
         // KASUS 1: File ZIP dengan Pemilah Checkbox Aktif
         if (activeZipInstance && activeZipEntries.length > 0) {
@@ -1531,7 +1531,7 @@
                         cleanName = kategori + '_' + cleanName;
                     }
                     var blob = new Blob([content], { type: 'application/geo+json;charset=utf-8' });
-                    formData.append('file_geojson[]', blob, cleanName);
+                    uploadFiles.push({ file: blob, name: cleanName });
                 }
             }
         } else {
@@ -1555,7 +1555,7 @@
                                         cleanName = kategori + '_' + cleanName;
                                     }
                                     var blob = new Blob([JSON.stringify(gj)], { type: 'application/geo+json' });
-                                    formData.append('file_geojson[]', blob, cleanName);
+                                    uploadFiles.push({ file: blob, name: cleanName });
                                 });
                             } else if (geojson && geojson.type) {
                                 var rawName = geojson.fileName || file.name.replace(/\.zip$/i, '');
@@ -1564,41 +1564,54 @@
                                     cleanName = kategori + '_' + cleanName;
                                 }
                                 var blob = new Blob([JSON.stringify(geojson)], { type: 'application/geo+json' });
-                                formData.append('file_geojson[]', blob, cleanName);
+                                uploadFiles.push({ file: blob, name: cleanName });
                             } else {
-                                formData.append('file_geojson[]', file, file.name);
+                                uploadFiles.push({ file: file, name: file.name });
                             }
                         } else {
-                            formData.append('file_geojson[]', file, file.name);
+                            uploadFiles.push({ file: file, name: file.name });
                         }
                     } catch (err) {
                         console.warn('shpjs conversion fallback:', err);
-                        formData.append('file_geojson[]', file, file.name);
+                        uploadFiles.push({ file: file, name: file.name });
                     }
                 } else {
-                    formData.append('file_geojson[]', file, file.name);
+                    uploadFiles.push({ file: file, name: file.name });
                 }
             }
         }
 
-        statusText.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Menyimpan ke server BWS Kalimantan I...';
+        if (uploadFiles.length === 0) {
+            alert('Tidak ada berkas GeoJSON yang berhasil disiapkan untuk diunggah.');
+            submitBtn.disabled = false;
+            statusText.style.display = 'none';
+            return false;
+        }
 
         try {
-            var response = await fetch(form.action, {
-                method: 'POST',
-                body: formData,
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
+            var resData = await window.uploadGeojsonInBatches(
+                form.action,
+                csrfToken,
+                kategori,
+                uploadFiles,
+                function(batch, totalBatches) {
+                    statusText.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Mengunggah kelompok ' + batch + ' dari ' + totalBatches + ' (' + uploadFiles.length + ' berkas)...';
                 }
-            });
+            );
 
-            if (response.redirected) {
-                window.location.href = response.url;
+            if (resData.pending) {
+                submitBtn.disabled = false;
+                statusText.className = 'alert alert-warning py-2 px-3 small font-weight-bold mt-3 mb-0';
+                statusText.textContent = resData.message || (resData.submitted.length + ' berkas menunggu verifikasi Superadmin.');
+                var submissionsLink = document.createElement('a');
+                submissionsLink.href = '{{ route("admin.submissions.index") }}';
+                submissionsLink.className = 'alert-link ml-1';
+                submissionsLink.textContent = 'Lihat status pengiriman';
+                statusText.appendChild(submissionsLink);
                 return;
             }
 
-            var resData = await response.json().catch(function() { return null; });
-            if (response.ok && resData && resData.success) {
+            if (resData.uploaded.length > 0) {
                 var uploadedList = resData.uploaded || [];
                 var firstUploaded = uploadedList.length > 0 ? uploadedList[0] : '';
                 var previewUrl = '{{ route("admin.preview-peta") }}' + (firstUploaded ? ('?highlight=' + encodeURIComponent(firstUploaded)) : '');
@@ -1614,17 +1627,16 @@
                 statusText.style.background = '#f0fdf4';
                 statusText.style.borderColor = '#bbf7d0';
                 statusText.style.gap = '8px';
-                statusText.innerHTML = '<span><i class="fas fa-check-circle mr-1"></i> ' + (resData.message || 'Berhasil diunggah!') + ' Cek perbandingan Sebelum/Sesudah di Mini Peta di atas.</span>' +
-                    '<a href="' + previewUrl + '" class="btn btn-sm btn-primary font-weight-bold" style="border-radius:6px; font-size:0.75rem;"><i class="fas fa-map-marked-alt mr-1"></i> Buka Peta Spasial</a>';
-            } else if (resData && !resData.success) {
-                alert('❌ Gagal Mengunggah:\n\n' + (resData.message || 'File tidak dapat diproses oleh server.'));
-                submitBtn.disabled = false;
-                statusText.style.display = 'none';
+                statusText.textContent = resData.message || (resData.uploaded.length + ' berkas berhasil aktif.');
+                var previewLink = document.createElement('a');
+                previewLink.href = previewUrl;
+                previewLink.className = 'btn btn-sm btn-primary font-weight-bold ml-2';
+                previewLink.style.borderRadius = '6px';
+                previewLink.style.fontSize = '0.75rem';
+                previewLink.textContent = 'Buka Peta Spasial';
+                statusText.appendChild(previewLink);
             } else {
-                var errDetail = response.status === 413 ? 'Ukuran file terlalu besar (melebihi batas server).' : 'Format file di dalam ZIP tidak sesuai atau struktur tidak valid.';
-                alert('❌ Gagal Mengunggah (HTTP ' + response.status + '):\n\n' + errDetail + '\n\nCatatan: Arsip ZIP harus berisi file berekstensi .geojson atau .json.');
-                submitBtn.disabled = false;
-                statusText.style.display = 'none';
+                throw new Error(resData.message || 'Server tidak mengaktifkan satu pun berkas yang dikirim.');
             }
         } catch (e) {
             alert('❌ Terjadi kesalahan saat proses upload:\n\n' + (e.message || 'Koneksi terputus atau proses konversi memori melebihi batas.'));

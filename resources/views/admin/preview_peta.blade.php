@@ -986,7 +986,7 @@
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <form action="{{ route('admin.upload') }}" method="POST" enctype="multipart/form-data">
+            <form id="formUploadStudio" action="{{ route('admin.upload') }}" method="POST" enctype="multipart/form-data" onsubmit="handleStudioGeojsonUpload(this, event)">
                 @csrf
                 <div class="modal-body p-4">
                     <div class="alert alert-info py-2 px-3 small border-0 mb-3" style="background: #eff6ff; color: #1e40af; border-radius: 8px;">
@@ -1008,13 +1008,14 @@
 
                     <div class="form-group mb-2">
                         <label class="font-weight-bold text-dark small mb-1">Pilih Berkas (.zip Shapefile atau .geojson):</label>
-                        <input type="file" name="file_geojson[]" class="form-control-file border p-2 rounded" multiple required accept=".zip,.geojson,.json" style="font-size: 0.82rem;">
-                        <small class="text-muted">Mendukung Shapefile (.zip) atau GeoJSON (.geojson/.json). Maksimal 100MB per file.</small>
+                        <input type="file" id="inputUploadStudio" name="file_geojson[]" class="form-control-file border p-2 rounded" multiple required accept=".zip,.geojson,.json" style="font-size: 0.82rem;">
+                        <small class="text-muted">Mendukung Shapefile (.zip) atau GeoJSON (.geojson/.json). Unggahan banyak berkas akan dibagi otomatis sesuai batas server.</small>
                     </div>
+                    <div id="studioUploadStatus" class="alert alert-info py-2 px-3 small mb-0" style="display:none;border-radius:8px;"></div>
                 </div>
                 <div class="modal-footer py-2.5 px-4 bg-light border-top">
                     <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal" style="border-radius: 8px;">Batal</button>
-                    <button type="submit" class="btn btn-primary btn-sm font-weight-bold px-4" style="border-radius: 8px; background: #1d4ed8; border: none;">
+                    <button type="submit" id="btnUploadStudio" class="btn btn-primary btn-sm font-weight-bold px-4" style="border-radius: 8px; background: #1d4ed8; border: none;">
                         <i class="fas fa-cloud-upload-alt mr-1"></i> Unggah Sekarang
                     </button>
                 </div>
@@ -1025,6 +1026,7 @@
 @endsection
 
 @push('scripts')
+<script src="{{ asset('js/gis-upload.js') }}"></script>
 <!-- Leaflet & Proj4js JS -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.0/proj4.js"></script>
@@ -1258,8 +1260,8 @@
                     '</div>' +
                     '<div class="layer-panel-section-body" id="bodyDataSpasial">' +
                         '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatBaku" checked onchange="toggleCategoryLayer(\'baku\',this.checked)"> <span class="layer-swatch swatch-baku"></span> Lahan Baku</label>' +
-                        '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatFungsional" onchange="toggleCategoryLayer(\'fungsional\',this.checked)"> <span class="layer-swatch swatch-fungsional"></span> Lahan Fungsional</label>' +
-                        '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatPotensial" onchange="toggleCategoryLayer(\'potensial\',this.checked)"> <span class="layer-swatch swatch-potensial"></span> Lahan Potensial</label>' +
+                        '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatFungsional" checked onchange="toggleCategoryLayer(\'fungsional\',this.checked)"> <span class="layer-swatch swatch-fungsional"></span> Lahan Fungsional</label>' +
+                        '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatPotensial" checked onchange="toggleCategoryLayer(\'potensial\',this.checked)"> <span class="layer-swatch swatch-potensial"></span> Lahan Potensial</label>' +
                         '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatSaluran" onchange="toggleCategoryLayer(\'saluran\',this.checked)"> <span class="layer-swatch swatch-saluran"></span> Jaringan Saluran</label>' +
                         '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatBangunan" onchange="toggleCategoryLayer(\'bangunan\',this.checked)"> <span class="layer-swatch swatch-bangunan"></span> Bangunan Air</label>' +
                     '</div>' +
@@ -1602,8 +1604,8 @@
                     }
                 });
 
-                // Default saat buka peta: hanya aktifkan kategori Lahan Baku di peta
-                var isDefaultActive = (category === 'baku');
+                // Tampilkan seluruh kategori poligon saat peta pertama dibuka.
+                var isDefaultActive = ['baku', 'fungsional', 'potensial'].indexOf(category) !== -1;
                 if (isDefaultActive) {
                     adminMap.addLayer(geoLayer);
                     nimbulCount++;
@@ -1969,11 +1971,32 @@
                 return 0;
             });
             var qIdx = 0;
+            var completedCount = 0;
             var concurrency = 2;
+            function fitInitialPolygonLayers() {
+                if (window._pendingHighlightFile || activePreviewFileName) return;
+
+                var bounds = L.latLngBounds();
+                Object.keys(layerCollection).forEach(function(fileName) {
+                    var entry = layerCollection[fileName];
+                    if (entry && ['baku', 'fungsional', 'potensial'].indexOf(entry.category) !== -1 &&
+                        adminMap.hasLayer(entry.layer) && entry.bounds && entry.bounds.isValid()) {
+                        bounds.extend(entry.bounds);
+                    }
+                });
+
+                if (bounds.isValid()) {
+                    adminMap.fitBounds(bounds, { padding: [50, 50], maxZoom: 10 });
+                }
+            }
             function runNextInQueue() {
                 if (qIdx >= sortedQueue.length) return;
                 var item = sortedQueue[qIdx++];
-                Promise.resolve(loadGeojsonFile(item, 0)).finally(runNextInQueue);
+                Promise.resolve(loadGeojsonFile(item, 0)).finally(function() {
+                    completedCount++;
+                    if (completedCount === sortedQueue.length) fitInitialPolygonLayers();
+                    runNextInQueue();
+                });
             }
             for (var c = 0; c < Math.min(concurrency, sortedQueue.length); c++) {
                 runNextInQueue();
@@ -1993,6 +2016,68 @@
     window.addEventListener('resize', function() {
         if (adminMap) adminMap.invalidateSize();
     });
+
+    async function handleStudioGeojsonUpload(form, event) {
+        event.preventDefault();
+        var input = document.getElementById('inputUploadStudio');
+        var button = document.getElementById('btnUploadStudio');
+        var status = document.getElementById('studioUploadStatus');
+        var files = Array.prototype.slice.call(input.files || []);
+
+        if (files.length === 0) {
+            status.className = 'alert alert-danger py-2 px-3 small mb-0';
+            status.textContent = 'Pilih setidaknya satu berkas untuk diunggah.';
+            status.style.display = 'block';
+            return;
+        }
+
+        button.disabled = true;
+        status.className = 'alert alert-info py-2 px-3 small mb-0';
+        status.style.display = 'block';
+
+        try {
+            var result = await window.uploadGeojsonInBatches(
+                form.action,
+                form.querySelector('input[name="_token"]').value,
+                form.querySelector('select[name="kategori"]').value,
+                files.map(function(file) { return { file: file, name: file.name }; }),
+                function(batch, totalBatches) {
+                    status.textContent = 'Mengunggah kelompok ' + batch + ' dari ' + totalBatches + '...';
+                }
+            );
+
+            if (result.pending) {
+                status.className = 'alert alert-warning py-2 px-3 small mb-0';
+                status.textContent = result.message || (result.submitted.length + ' berkas menunggu verifikasi Superadmin.');
+                var submissionsLink = document.createElement('a');
+                submissionsLink.href = '{{ route("admin.submissions.index") }}';
+                submissionsLink.className = 'alert-link ml-1';
+                submissionsLink.textContent = 'Lihat status pengiriman';
+                status.appendChild(submissionsLink);
+                button.disabled = false;
+                return;
+            }
+
+            if (result.uploaded.length === 0) {
+                throw new Error(result.message || 'Server tidak mengaktifkan satu pun berkas yang dikirim.');
+            }
+
+            var previewUrl = '{{ route("admin.preview-peta") }}' +
+                '?highlight=' + encodeURIComponent(result.uploaded[0]);
+            status.className = 'alert alert-success py-2 px-3 small mb-0';
+            status.textContent = result.message || (result.uploaded.length + ' berkas berhasil aktif.');
+            var previewLink = document.createElement('a');
+            previewLink.href = previewUrl;
+            previewLink.className = 'alert-link ml-1';
+            previewLink.textContent = 'Buka peta';
+            status.appendChild(previewLink);
+            button.disabled = false;
+        } catch (error) {
+            status.className = 'alert alert-danger py-2 px-3 small mb-0';
+            status.textContent = error.message || 'Unggahan gagal diproses oleh server.';
+            button.disabled = false;
+        }
+    }
 </script>
 @endpush
 
