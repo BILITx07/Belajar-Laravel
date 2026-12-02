@@ -282,7 +282,7 @@
 
         /* 1. Sidebar Kiri Tetap (Fixed Navy) */
         .bws-sidebar {
-            width: 256px;
+            width: 274px;
             background: linear-gradient(180deg, #090c24 0%, #0e1238 45%, #090c22 100%);
             position: fixed;
             top: 0;
@@ -298,8 +298,8 @@
 
         /* Header Brand di Sidebar */
         .bws-sidebar-brand {
-            height: 72px;
-            padding: 0 20px;
+            height: 76px;
+            padding: 0 22px;
             display: flex;
             align-items: center;
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -312,13 +312,13 @@
         }
 
         .bws-sidebar-brand .logo-frame {
-            width: 40px;
-            height: 40px;
+            width: 44px;
+            height: 44px;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            margin-right: 12px;
+            margin-right: 13px;
             transition: transform 0.2s ease;
         }
 
@@ -333,7 +333,7 @@
         }
 
         .bws-sidebar-brand-title {
-            font-size: 1.05rem;
+            font-size: 1.15rem;
             font-weight: 900;
             letter-spacing: 2.2px;
             color: #ffffff;
@@ -341,19 +341,19 @@
         }
 
         .bws-sidebar-brand-sub {
-            font-size: 0.68rem;
+            font-size: 0.72rem;
             font-weight: 800;
-            letter-spacing: 2px;
+            letter-spacing: 2.1px;
             color: #fad605;
         }
 
         .bws-sidebar-instansi-badge {
-            font-size: 0.62rem;
+            font-size: 0.68rem;
             font-weight: 700;
             letter-spacing: 0.8px;
-            color: rgba(255, 255, 255, 0.55);
+            color: rgba(255, 255, 255, 0.58);
             text-transform: uppercase;
-            padding: 8px 20px 4px;
+            padding: 10px 22px 6px;
             display: flex;
             align-items: center;
             gap: 6px;
@@ -379,24 +379,24 @@
 
         /* Judul Kelompok Menu (Section Header) */
         .bws-sidebar-section-title {
-            font-size: 0.63rem;
+            font-size: 0.69rem;
             font-weight: 800;
             letter-spacing: 1.4px;
             color: #64748b;
             text-transform: uppercase;
-            padding: 14px 10px 6px;
+            padding: 16px 12px 7px;
         }
 
         /* Item Navigasi Sidebar */
         .bws-sidebar-nav-item {
             display: flex;
             align-items: center;
-            gap: 12px;
-            padding: 10px 14px;
-            margin-bottom: 4px;
+            gap: 13px;
+            padding: 12px 15px;
+            margin-bottom: 5px;
             border-radius: 10px;
             color: #94a3b8;
-            font-size: 0.84rem;
+            font-size: 0.91rem;
             font-weight: 600;
             text-decoration: none !important;
             transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -427,8 +427,8 @@
         }
 
         .bws-sidebar-icon {
-            width: 20px;
-            font-size: 0.95rem;
+            width: 22px;
+            font-size: 1.05rem;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -446,10 +446,10 @@
 
         /* Badge GIS / Angka Notifikasi */
         .bws-sidebar-tag-gis {
-            font-size: 0.58rem;
+            font-size: 0.64rem;
             font-weight: 800;
             letter-spacing: 0.5px;
-            padding: 2px 6px;
+            padding: 3px 7px;
             border-radius: 6px;
             background: rgba(59, 130, 246, 0.2);
             color: #60a5fa;
@@ -458,9 +458,9 @@
         }
 
         .bws-sidebar-badge-count {
-            font-size: 0.62rem;
+            font-size: 0.68rem;
             font-weight: 800;
-            padding: 2px 7px;
+            padding: 2px 8px;
             border-radius: 12px;
             background: #ef4444;
             color: #ffffff;
@@ -522,7 +522,7 @@
 
         /* 2. Area Konten Utama Sebelah Kanan (Main Body) */
         .admin-main-body {
-            margin-left: 256px;
+            margin-left: 274px;
             flex: 1;
             min-width: 0;
             display: flex;

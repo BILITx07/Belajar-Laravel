@@ -273,9 +273,9 @@
     <!-- ═══ 1. ENAM KARTU METRIK EKSEKUTIF BERSIH & MEWAH (PU CLEAN PALETTE) ═══ -->
     <div class="row mb-4" style="row-gap: 16px;">
         <!-- Card 1: Total Layer Spasial -->
-        <div class="col-xl-2 col-lg-4 col-md-6 col-sm-6">
-            <a href="{{ Auth::user()->isSuperAdmin() ? route('admin.kelola-gis') : route('admin.submissions.index') }}" class="text-decoration-none text-reset d-block" title="{{ Auth::user()->isSuperAdmin() ? 'Klik untuk Kelola & Upload File Spasial' : 'Klik untuk Ajukan File Spasial Baru' }}">
-                <div class="siperisda-card">
+        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6">
+            <a href="{{ Auth::user()->isSuperAdmin() ? route('admin.kelola-gis') : route('admin.submissions.index') }}" class="text-decoration-none text-reset d-block h-100" title="{{ Auth::user()->isSuperAdmin() ? 'Klik untuk Kelola & Upload File Spasial' : 'Klik untuk Ajukan File Spasial Baru' }}">
+                <div class="siperisda-card h-100">
                     <div class="siperisda-body">
                         <div class="siperisda-card-top">
                             <span class="siperisda-label">Total Spasial</span>
@@ -294,8 +294,8 @@
         </div>
 
         <!-- Card 2: Lahan Baku -->
-        <div class="col-xl-2 col-lg-4 col-md-6 col-sm-6">
-            <div class="siperisda-card">
+        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6">
+            <div class="siperisda-card h-100">
                 <div class="siperisda-body">
                     <div class="siperisda-card-top">
                         <span class="siperisda-label">Lahan Baku</span>
@@ -313,8 +313,8 @@
         </div>
 
         <!-- Card 3: Lahan Fungsional -->
-        <div class="col-xl-2 col-lg-4 col-md-6 col-sm-6">
-            <div class="siperisda-card">
+        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6">
+            <div class="siperisda-card h-100">
                 <div class="siperisda-body">
                     <div class="siperisda-card-top">
                         <span class="siperisda-label">Lahan Fungsional</span>
@@ -332,8 +332,8 @@
         </div>
 
         <!-- Card 4: Total Daerah Irigasi -->
-        <div class="col-xl-2 col-lg-4 col-md-6 col-sm-6">
-            <div class="siperisda-card">
+        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6">
+            <div class="siperisda-card h-100">
                 <div class="siperisda-body">
                     <div class="siperisda-card-top">
                         <span class="siperisda-label">Daerah Irigasi</span>
@@ -351,8 +351,8 @@
         </div>
 
         <!-- Card 5: Jaringan & Bangunan Air -->
-        <div class="col-xl-2 col-lg-4 col-md-6 col-sm-6">
-            <div class="siperisda-card">
+        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6">
+            <div class="siperisda-card h-100">
                 <div class="siperisda-body">
                     <div class="siperisda-card-top">
                         <span class="siperisda-label">Infrastruktur</span>
@@ -370,10 +370,10 @@
         </div>
 
         <!-- Card 6: Petugas Sistem -->
-        <div class="col-xl-2 col-lg-4 col-md-6 col-sm-6">
+        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6">
             @if(Auth::check() && Auth::user()->isSuperAdmin())
-            <a href="{{ route('users.index') }}" class="text-decoration-none text-reset d-block" title="Kelola Akun Petugas Sistem (Khusus Super Admin)">
-                <div class="siperisda-card" style="transition: transform 0.2s, box-shadow 0.2s;">
+            <a href="{{ route('users.index') }}" class="text-decoration-none text-reset d-block h-100" title="Kelola Akun Petugas Sistem (Khusus Super Admin)">
+                <div class="siperisda-card h-100" style="transition: transform 0.2s, box-shadow 0.2s;">
                     <div class="siperisda-body">
                         <div class="siperisda-card-top">
                             <span class="siperisda-label">Petugas Sistem</span>
@@ -390,7 +390,7 @@
                 </div>
             </a>
             @else
-            <div class="siperisda-card">
+            <div class="siperisda-card h-100">
                 <div class="siperisda-body">
                     <div class="siperisda-card-top">
                         <span class="siperisda-label">Petugas Sistem</span>
@@ -410,10 +410,10 @@
     </div>
 
     <!-- ═══ 2. GRAFIK ANALITIK SPASIAL (PERSIS REFERENSI 1: SIPERISDA DENGAN CHART.JS) ═══ -->
-    <div class="row">
+    <div class="row mb-4" style="row-gap: 16px;">
         <!-- Grafik 1: Perbandingan Luas Lahan Baku vs Fungsional per Kabupaten -->
         <div class="col-xl-8 col-lg-7">
-            <div class="dashboard-panel-card">
+            <div class="dashboard-panel-card h-100 mb-0">
                 <div class="panel-card-header">
                     <h5 class="panel-card-title">
                         <i class="fas fa-chart-bar text-primary"></i>
@@ -435,7 +435,7 @@
 
         <!-- Grafik 2: Komposisi Layer Spasial GIS (Doughnut Chart) -->
         <div class="col-xl-4 col-lg-5">
-            <div class="dashboard-panel-card">
+            <div class="dashboard-panel-card h-100 mb-0">
                 <div class="panel-card-header">
                     <h5 class="panel-card-title">
                         <i class="fas fa-chart-pie text-warning"></i>
@@ -567,19 +567,20 @@
                 <span class="text-muted" style="font-size: 0.74rem;">entri</span>
             </div>
         </div>
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" id="rekapDirTable" style="font-size: 0.84rem;">
-                <thead style="background: #f8fafc; color: #475569; font-weight: 700; border-bottom: 2px solid #e2e8f0;">
-                    <tr>
-                        <th width="5%" class="text-center">No.</th>
-                        <th width="8%" class="text-center">Kode</th>
-                        <th width="31%">Nama Daerah Irigasi (DIR)</th>
-                        <th width="16%">Wilayah Kabupaten</th>
-                        <th width="14%" class="text-right">Luas Baku</th>
-                        <th width="14%" class="text-right">Luas Fungsional</th>
-                        <th width="12%" class="text-center">Status</th>
-                    </tr>
-                </thead>
+        <div class="p-3 p-md-4">
+            <div class="table-responsive" style="border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff; overflow-x: auto;">
+                <table class="table table-hover align-middle mb-0" id="rekapDirTable" style="font-size: 0.85rem;">
+                    <thead style="background: #f8fafc; color: #475569; font-weight: 700; border-bottom: 2px solid #e2e8f0;">
+                        <tr>
+                            <th width="5%" class="text-center border-top-0">No.</th>
+                            <th width="8%" class="text-center border-top-0">Kode</th>
+                            <th width="31%" class="border-top-0">Nama Daerah Irigasi (DIR)</th>
+                            <th width="16%" class="border-top-0">Wilayah Kabupaten</th>
+                            <th width="14%" class="text-right border-top-0">Luas Baku</th>
+                            <th width="14%" class="text-right border-top-0">Luas Fungsional</th>
+                            <th width="12%" class="text-center border-top-0">Status</th>
+                        </tr>
+                    </thead>
                 <tbody id="rekapDirTableBody">
                     @php
                         $sumBaku = 0;
@@ -656,6 +657,7 @@
                 </tfoot>
                 @endif
             </table>
+            </div>
         </div>
 
         <!-- Footer Paginasi Tabel Rekapitulasi (5 atau 10 Data per Halaman) -->
