@@ -66,13 +66,13 @@
                     </div>
                     <select name="type" class="filter-select" onchange="this.form.submit()">
                         <option value="semua" {{ ($filterType ?? 'semua') === 'semua' ? 'selected' : '' }}>Semua Kategori</option>
-                        <optgroup label="🌾 Irigasi">
+                        <optgroup label="Irigasi">
                             <option value="irigasi" {{ ($filterType ?? '') === 'irigasi' ? 'selected' : '' }}>Semua Irigasi</option>
                             <option value="baku" {{ ($filterType ?? '') === 'baku' ? 'selected' : '' }}>DIR Baku</option>
                             <option value="fungsional" {{ ($filterType ?? '') === 'fungsional' ? 'selected' : '' }}>DIR Fungsional</option>
                             <option value="potensial" {{ ($filterType ?? '') === 'potensial' ? 'selected' : '' }}>DIR Potensial</option>
                         </optgroup>
-                        <optgroup label="🏗️ Infrastruktur">
+                        <optgroup label="Infrastruktur">
                             <option value="infrastruktur" {{ ($filterType ?? '') === 'infrastruktur' ? 'selected' : '' }}>Semua Infrastruktur</option>
                             <option value="saluran" {{ ($filterType ?? '') === 'saluran' ? 'selected' : '' }}>Jaringan Saluran</option>
                             <option value="bangunan" {{ ($filterType ?? '') === 'bangunan' ? 'selected' : '' }}>Bangunan Air</option>
@@ -228,7 +228,7 @@
                             </label>
                         </div>
                         <small class="form-text text-muted mt-2">
-                            <i class="fas fa-info-circle text-primary mr-1"></i>Anda dapat memilih banyak file sekaligus. Max 256 MB per file.
+                            <i class="fas fa-info-circle text-primary mr-1"></i>Pilih beberapa file sekaligus; batas maksimal 50 MB per file.
                         </small>
                     </div>
 

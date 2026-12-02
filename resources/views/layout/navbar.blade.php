@@ -171,6 +171,10 @@
             background: #f8fafc !important;
             border-color: #cbd5e1 !important;
         }
+
+        .qrop-avatar-frame.avatar-failed::after {
+            content: attr(data-initials);
+        }
     </style>
 
     <div class="bws-navbar-inner-container">
@@ -319,9 +323,9 @@
         <!-- Profil Admin -->
         <li class="nav-item dropdown no-arrow">
             <a class="nav-link dropdown-toggle d-flex align-items-center user-pill-qrop" href="#" id="userMenuBtn" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Menu Akun: {{ Auth::user()->name }}">
-                <div class="rounded-circle text-white d-flex align-items-center justify-content-center mr-2 shadow-xs overflow-hidden flex-shrink-0" style="width: 32px; height: 32px; background: linear-gradient(135deg, #1d4ed8, #1e40af); border: 2px solid #facc15; font-size: 0.78rem; font-weight: 800;">
+                <div class="qrop-avatar-frame rounded-circle text-white d-flex align-items-center justify-content-center mr-2 shadow-xs overflow-hidden flex-shrink-0" data-initials="{{ Auth::user()->initials ?? 'AB' }}" style="width: 32px; height: 32px; background: #10143a; border: 2px solid #facc15; font-size: 0.78rem; font-weight: 800;">
                     @if(Auth::check() && Auth::user()->avatar_url)
-                        <img src="{{ Auth::user()->avatar_url }}" alt="Foto" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode(Auth::user()->name ?? 'User') }}&background=10143a&color=fad605';">
+                        <img src="{{ Auth::user()->avatar_url }}" alt="Foto" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.parentElement.classList.add('avatar-failed'); this.remove();">
                     @else
                         <span>{{ Auth::user()->initials ?? 'AB' }}</span>
                     @endif
@@ -335,9 +339,9 @@
             <div class="dropdown-menu dropdown-menu-right shadow-lg border-0 animated--grow-in mt-2 p-0" aria-labelledby="userMenuBtn" style="border-radius: 14px; min-width: 235px; overflow: hidden; box-shadow: 0 10px 30px rgba(15,23,42,0.18) !important;">
                 <div class="px-3 py-3 border-bottom" style="background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);">
                     <div class="d-flex align-items-center" style="gap: 12px;">
-                        <div class="rounded-circle text-white d-flex align-items-center justify-content-center shadow-xs overflow-hidden flex-shrink-0" style="width: 42px; height: 42px; background: linear-gradient(135deg, #1d4ed8, #1e40af); border: 2.5px solid #facc15; font-size: 0.95rem; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+                        <div class="qrop-avatar-frame rounded-circle text-white d-flex align-items-center justify-content-center shadow-xs overflow-hidden flex-shrink-0" data-initials="{{ Auth::user()->initials ?? 'AB' }}" style="width: 42px; height: 42px; background: #10143a; border: 2.5px solid #facc15; font-size: 0.95rem; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
                             @if(Auth::check() && Auth::user()->avatar_url)
-                                <img src="{{ Auth::user()->avatar_url }}" alt="Foto" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode(Auth::user()->name ?? 'User') }}&background=10143a&color=fad605';">
+                                <img src="{{ Auth::user()->avatar_url }}" alt="Foto" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.parentElement.classList.add('avatar-failed'); this.remove();">
                             @else
                                 <span>{{ Auth::user()->initials ?? 'AB' }}</span>
                             @endif

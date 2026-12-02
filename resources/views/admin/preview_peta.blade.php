@@ -1051,7 +1051,7 @@
                     <div class="form-group mb-2">
                         <label class="font-weight-bold text-dark small mb-1">Pilih Berkas (.zip Shapefile atau .geojson):</label>
                         <input type="file" id="inputUploadStudio" name="file_geojson[]" class="form-control-file border p-2 rounded" multiple required accept=".zip,.geojson,.json" style="font-size: 0.82rem;">
-                        <small class="text-muted">Mendukung Shapefile (.zip) atau GeoJSON (.geojson/.json). Unggahan banyak berkas akan dibagi otomatis sesuai batas server.</small>
+                        <small class="text-muted">Mendukung Shapefile (.zip) atau GeoJSON (.geojson/.json). Maksimal 50 MB per berkas dan 500 MB isi ZIP.</small>
                     </div>
                     <div id="studioUploadStatus" class="alert alert-info py-2 px-3 small mb-0" style="display:none;border-radius:8px;"></div>
                 </div>

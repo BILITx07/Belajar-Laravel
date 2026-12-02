@@ -6,8 +6,10 @@ use App\Models\FileSubmission;
 use App\Models\Notification;
 use App\Models\User;
 use App\Helpers\ActivityLogger;
+use App\Support\GisUploadGuard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 class FileSubmissionController extends Controller
 {
@@ -48,6 +50,9 @@ class FileSubmissionController extends Controller
     {
         @ini_set('memory_limit', '1024M');
         @set_time_limit(300);
+        $request->validate([
+            'kategori' => 'nullable|string|in:auto,baku,fungsional,potensial,saluran,bangunan,ws_kapuas,custom',
+        ]);
 
         // Ambil file dari salah satu field (kompatibel dengan form lama & baru)
         $rawFiles = $request->file('file_geojson') ?? $request->file('geojson_files');
@@ -78,7 +83,7 @@ class FileSubmissionController extends Controller
                 continue;
             }
 
-            $originalName = $file->getClientOriginalName();
+            $originalName = GisUploadGuard::safeFileName($file->getClientOriginalName());
             $ext          = strtolower($file->getClientOriginalExtension());
 
             if (!in_array($ext, ['json', 'geojson', 'zip'])) {
@@ -86,8 +91,14 @@ class FileSubmissionController extends Controller
                 continue;
             }
 
+            $uploadError = GisUploadGuard::errorFor($file);
+            if ($uploadError) {
+                $failed[] = $originalName . ' (' . $uploadError . ')';
+                continue;
+            }
+
             // Nama unik agar tidak bentrok
-            $storedName = time() . '_' . auth()->id() . '_' . $originalName;
+            $storedName = Str::uuid() . '.' . $ext;
             $file->move($pendingDir, $storedName);
 
             $submission = FileSubmission::create([
@@ -145,7 +156,7 @@ class FileSubmissionController extends Controller
         $backRoute = request()->headers->get('referer');
         if ($backRoute && str_contains($backRoute, 'kelola-gis')) {
             return redirect()->route('admin.kelola-gis')
-                ->with('info', '⏳ ' . $msg);
+                ->with('info', $msg);
         }
 
         return redirect()->route('admin.submissions.index')
@@ -206,7 +217,7 @@ class FileSubmissionController extends Controller
         }
 
         // Hindari overwrite — tambahkan suffix jika nama sudah ada
-        $targetName = $submission->original_name;
+        $targetName = GisUploadGuard::safeFileName($submission->original_name);
         $targetPath = $targetDir . '/' . $targetName;
         if (File::exists($targetPath)) {
             $info = pathinfo($targetName);

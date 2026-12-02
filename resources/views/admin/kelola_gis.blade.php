@@ -26,7 +26,7 @@
     </div>
     @endif
 
-    {{-- ⏳ Info khusus staff: file masuk pending --}}
+    {{-- Info khusus staff: file masuk pending --}}
     @if(session('info'))
     <div class="alert alert-dismissible fade show shadow-sm mb-4" role="alert"
          style="border-radius:10px;border-left:4px solid #f59e0b;background:#fffbeb;border:1px solid #fde68a;">
@@ -479,13 +479,13 @@
                                     <i class="fas fa-layer-group text-primary mr-1"></i> Kategori Lapisan Peta:
                                 </label>
                                 <select name="kategori" id="selectKategoriUpload" onchange="if (typeof renderPendingNewGeojsons === 'function' && miniMapMode === 'after') renderPendingNewGeojsons();" class="form-control" style="border-radius:8px;font-size:0.82rem;font-weight:600;border:1.5px solid #cbd5e1;height:40px;">
-                                    <option value="auto" selected>🔄 Otomatis (Sesuai nama file)</option>
-                                    <option value="baku">🌱 Lahan Baku (DIR Baku)</option>
-                                    <option value="fungsional">💧 Lahan Fungsional (Aktif Teraliri)</option>
-                                    <option value="potensial">📐 Lahan Potensial (Pengembangan)</option>
-                                    <option value="saluran">🛤️ Jaringan Saluran Air</option>
-                                    <option value="bangunan">🏛️ Bangunan Air &amp; Bendung</option>
-                                    <option value="ws_kapuas">🌊 Wilayah Sungai Kapuas</option>
+                                    <option value="auto" selected>Otomatis (Sesuai nama file)</option>
+                                    <option value="baku">Lahan Baku (DIR Baku)</option>
+                                    <option value="fungsional">Lahan Fungsional (Aktif Teraliri)</option>
+                                    <option value="potensial">Lahan Potensial (Pengembangan)</option>
+                                    <option value="saluran">Jaringan Saluran Air</option>
+                                    <option value="bangunan">Bangunan Air &amp; Bendung</option>
+                                    <option value="ws_kapuas">Wilayah Sungai Kapuas</option>
                                 </select>
                                 <small class="text-muted d-block mt-1" style="font-size:0.72rem;line-height:1.35;">
                                     Pilih kategori agar data otomatis masuk ke layer peta yang tepat.
@@ -510,6 +510,9 @@
                                         <span class="badge badge-light border text-primary font-weight-bold px-2 py-1" style="font-size:0.68rem;border-radius:6px;">.GEOJSON</span>
                                         <span class="badge badge-light border text-info font-weight-bold px-2 py-1" style="font-size:0.68rem;border-radius:6px;">.JSON</span>
                                         <span class="badge badge-light border text-secondary font-weight-bold px-2 py-1" style="font-size:0.68rem;border-radius:6px;">.ZIP</span>
+                                    </div>
+                                    <div class="text-muted small mt-2" style="font-size:0.72rem;">
+                                        Maksimal 50 MB per berkas; isi ZIP maksimal 500 MB.
                                     </div>
                                 </div>
 
@@ -1719,7 +1722,7 @@
                 throw new Error(resData.message || 'Server tidak mengaktifkan satu pun berkas yang dikirim.');
             }
         } catch (e) {
-            alert('❌ Terjadi kesalahan saat proses upload:\n\n' + (e.message || 'Koneksi terputus atau proses konversi memori melebihi batas.'));
+            alert('Terjadi kesalahan saat proses upload:\n\n' + (e.message || 'Koneksi terputus atau proses konversi memori melebihi batas.'));
             submitBtn.disabled = false;
             statusText.style.display = 'none';
         }

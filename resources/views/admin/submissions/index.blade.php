@@ -324,6 +324,7 @@
                         </div>
                         <input type="file" name="file_geojson[]" id="subFileInput" class="d-none" accept=".geojson,.json,.zip" multiple required>
                         <div id="subFilePreview" class="mt-2" style="display:none;"></div>
+                        <small class="form-text text-muted">Maksimal 50 MB per berkas dan 500 MB isi ZIP setelah ekstraksi.</small>
                     </div>
 
                     <div class="form-group mb-3">

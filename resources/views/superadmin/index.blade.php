@@ -1,27 +1,149 @@
-@extends('layout.master')
+@extends('admin.layout')
 
 @section('title', 'Manajemen Pengguna - Super Admin')
 
-@section('konten')
+@push('styles')
+<style>
+    .superadmin-page .superadmin-stat-card,
+    .superadmin-page .users-table-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
 
-<!-- Header -->
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h1 class="h3 font-weight-bold text-gray-800">
-            <i class="fas fa-users-cog text-danger mr-2"></i>
-            Manajemen User
-        </h1>
-        <p class="text-muted small mb-0">
-            Kelola nama, role, dan akun pengguna.
-        </p>
-    </div>
+    .superadmin-page .superadmin-stat-card {
+        border-left: 3px solid #10143a;
+        min-height: 100px;
+    }
 
-    <span class="badge badge-danger px-3 py-2">
-        <i class="fas fa-crown mr-1"></i>
-        Super Admin
-    </span>
-</div>
+    .superadmin-page .superadmin-stat-label {
+        color: #64748b;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.45px;
+        text-transform: uppercase;
+    }
 
+    .superadmin-page .superadmin-stat-value {
+        color: #0f172a;
+        font-size: 1.15rem;
+        font-weight: 800;
+        margin-top: 5px;
+    }
+
+    .superadmin-page .superadmin-stat-icon {
+        color: #64748b;
+        font-size: 1.2rem;
+    }
+
+    .superadmin-page .users-table-card {
+        overflow: hidden;
+    }
+
+    .superadmin-page .users-table-card > .card-header {
+        background: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+        gap: 12px;
+        padding: 14px 18px;
+    }
+
+    .superadmin-page .users-table-card > .card-header h6 {
+        color: #0f172a !important;
+        font-size: 0.88rem;
+    }
+
+    .superadmin-page .users-table-card .card-body {
+        padding: 16px 18px;
+    }
+
+    .superadmin-page .users-table-card .table {
+        color: #334155;
+        font-size: 0.82rem;
+        margin-bottom: 0;
+    }
+
+    .superadmin-page .users-table-card .table thead th {
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        color: #475569;
+        font-size: 0.68rem;
+        letter-spacing: 0.35px;
+        text-transform: uppercase;
+        vertical-align: middle;
+    }
+
+    .superadmin-page .users-table-card .table td {
+        vertical-align: middle;
+    }
+
+    .superadmin-page .user-role-badge {
+        border: 1px solid #e2e8f0;
+        border-radius: 999px;
+        display: inline-flex;
+        font-size: 0.68rem;
+        font-weight: 700;
+        padding: 4px 9px;
+    }
+
+    .superadmin-page .user-role-superadmin {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+        color: #10143a;
+    }
+
+    .superadmin-page .user-role-admin {
+        background: #fffbeb;
+        border-color: #fde68a;
+        color: #92400e;
+    }
+
+    .superadmin-page .user-role-regular {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .superadmin-page .users-search-form {
+        max-width: 380px;
+        width: 100%;
+    }
+
+    .superadmin-page .users-search-form .form-control {
+        border-color: #cbd5e1;
+        border-radius: 8px 0 0 8px;
+        font-size: 0.78rem;
+        min-width: 0;
+    }
+
+    .superadmin-page .btn-primary {
+        background: #10143a;
+        border-color: #10143a;
+    }
+
+    .superadmin-page .btn-primary:hover {
+        background: #1c2262;
+        border-color: #1c2262;
+    }
+
+    @media (max-width: 767.98px) {
+        .superadmin-page .users-table-card > .card-header {
+            align-items: stretch !important;
+            flex-direction: column;
+        }
+
+        .superadmin-page .users-search-form {
+            max-width: none;
+        }
+
+        .superadmin-page .users-table-card .card-body {
+            padding: 12px;
+        }
+    }
+</style>
+@endpush
+
+@section('content')
+<div class="anim-fade-in superadmin-page">
 
 <!-- Notifikasi -->
 @if(session('success'))
@@ -69,23 +191,35 @@
 @endif
 
 
+<section class="dashboard-banner" aria-label="Ringkasan manajemen pengguna">
+    <div class="dashboard-banner-copy">
+        <span class="dashboard-banner-badge">PANEL SUPERADMIN</span>
+        <h2>Manajemen pengguna</h2>
+        <p>Kelola akun dan hak akses pengguna SIPDIRA SPASIAL.</p>
+    </div>
+    <div class="dashboard-banner-meta">
+        <span>Total akun terdaftar</span>
+        <strong>{{ $totalUsers }} Pengguna</strong>
+    </div>
+</section>
+
 <!-- Statistik -->
 @php
     $stats = [
-        ['Total Pengguna', $totalUsers, 'primary', 'fa-users'],
-        ['Super Admin', $totalSuperadmin, 'danger', 'fa-crown'],
-        ['Admin', $totalAdmin, 'warning', 'fa-user-shield'],
-        ['User Biasa', $totalRegularUser, 'info', 'fa-user'],
+        ['Total Pengguna', $totalUsers, 'fa-users'],
+        ['Super Admin', $totalSuperadmin, 'fa-user-shield'],
+        ['Admin', $totalAdmin, 'fa-user-cog'],
+        ['User Biasa', $totalRegularUser, 'fa-user'],
     ];
 @endphp
 
-<div class="row">
+<div class="row mb-2">
 
     @foreach($stats as $stat)
 
-        <div class="col-xl-3 col-md-6 mb-4">
+        <div class="col-xl-3 col-md-6 col-6 mb-3">
 
-            <div class="card border-left-{{ $stat[2] }} shadow h-100 py-2">
+            <div class="card superadmin-stat-card h-100">
 
                 <div class="card-body">
 
@@ -93,26 +227,14 @@
 
                         <div class="col mr-2">
 
-                            <div class="text-xs font-weight-bold
-                                        text-{{ $stat[2] }}
-                                        text-uppercase mb-1">
-
-                                {{ $stat[0] }}
-
-                            </div>
-
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
-
-                                {{ $stat[1] }} Akun
-
-                            </div>
+                            <div class="superadmin-stat-label">{{ $stat[0] }}</div>
+                            <div class="superadmin-stat-value">{{ $stat[1] }} Akun</div>
 
                         </div>
 
                         <div class="col-auto">
 
-                            <i class="fas {{ $stat[3] }}
-                                      fa-2x text-gray-300"></i>
+                            <i class="fas {{ $stat[2] }} superadmin-stat-icon" aria-hidden="true"></i>
 
                         </div>
 
@@ -130,7 +252,7 @@
 
 
 <!-- Tabel Pengguna -->
-<div class="card shadow mb-4">
+<div class="card users-table-card mb-4">
 
     <!-- Header Tabel -->
     <div class="card-header py-3
@@ -139,14 +261,14 @@
 
         <h6 class="m-0 font-weight-bold text-primary">
 
-            <i class="fas fa-list mr-1"></i>
+            <i class="fas fa-list mr-1 text-muted" aria-hidden="true"></i>
             Data Seluruh Pengguna
 
         </h6>
 
 
         <!-- Search -->
-        <form action="{{ route('users.index') }}" method="GET">
+        <form action="{{ route('users.index') }}" method="GET" class="users-search-form">
 
             <div class="input-group">
 
@@ -246,22 +368,19 @@
 
                             @if($u->role == 'superadmin')
 
-                                <span class="badge badge-danger">
-                                    <i class="fas fa-crown"></i>
+                                <span class="user-role-badge user-role-superadmin">
                                     Super Admin
                                 </span>
 
                             @elseif($u->role == 'admin')
 
-                                <span class="badge badge-warning">
-                                    <i class="fas fa-user-shield"></i>
+                                <span class="user-role-badge user-role-admin">
                                     Admin
                                 </span>
 
                             @else
 
-                                <span class="badge badge-secondary">
-                                    <i class="fas fa-user"></i>
+                                <span class="user-role-badge user-role-regular">
                                     User
                                 </span>
 
@@ -357,4 +476,5 @@
 <!-- MODAL -->
 @include('superadmin.modals')
 
+</div>
 @endsection

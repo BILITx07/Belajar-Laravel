@@ -46,6 +46,8 @@
         width: 36px;
         height: 36px;
         border-radius: 10px;
+        background: #f1f5f9;
+        color: #334155;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -232,82 +234,14 @@
 
     .dashboard-page .bws-topbar-primary {
         border-bottom: 1px solid #e8edf4;
-        height: 64px;
-        min-height: 64px;
+        height: 84px;
+        min-height: 84px;
         padding: 0 24px;
     }
 
-    .dashboard-page .bws-topbar-primary > .d-flex:first-child > .d-none.d-md-flex,
     .dashboard-page #adminLiveClockBadge,
     .dashboard-page .bws-topbar-primary .bws-action-icon[title="Layar Penuh"] {
         display: none !important;
-    }
-
-    .dashboard-page .bws-topbar-primary > .d-flex:first-child::after {
-        color: #64748b;
-        content: "SIPDIRA  /  Ringkasan Spasial";
-        font-size: 0.72rem;
-        font-weight: 600;
-        white-space: nowrap;
-    }
-
-    .dashboard-page .bws-sidebar-brand {
-        height: 64px;
-        padding: 0 14px;
-    }
-
-    .dashboard-page .bws-sidebar-brand .logo-frame {
-        height: 30px;
-        margin-right: 8px;
-        width: 30px;
-    }
-
-    .dashboard-page .bws-sidebar-brand .logo-frame img {
-        height: 28px !important;
-        width: 28px !important;
-    }
-
-    .dashboard-page .bws-sidebar-brand-title {
-        font-size: 0.88rem;
-        letter-spacing: 1px;
-    }
-
-    .dashboard-page .bws-sidebar-brand-sub {
-        font-size: 0.55rem;
-        letter-spacing: 1px;
-    }
-
-    .dashboard-page .bws-sidebar-instansi-badge {
-        font-size: 0.52rem;
-        letter-spacing: 0.2px;
-        padding: 10px 12px 4px;
-    }
-
-    .dashboard-page .bws-sidebar-nav-scroll {
-        padding: 8px 9px 20px;
-    }
-
-    .dashboard-page .bws-sidebar-section-title {
-        font-size: 0.58rem;
-        letter-spacing: 1px;
-        padding: 14px 9px 6px;
-    }
-
-    .dashboard-page .bws-sidebar-nav-item {
-        border-radius: 8px;
-        font-size: 0.69rem;
-        gap: 8px;
-        margin-bottom: 4px;
-        padding: 10px 9px;
-    }
-
-    .dashboard-page .bws-sidebar-icon {
-        font-size: 0.82rem;
-        width: 18px;
-    }
-
-    .dashboard-page .bws-sidebar-footer {
-        padding: 10px;
     }
 
     .dashboard-page .anim-fade-in {
@@ -324,11 +258,11 @@
 
     @media (min-width: 992px) {
         .dashboard-page .bws-sidebar {
-            width: 180px;
+            width: 285px;
         }
 
         .dashboard-page .admin-main-body {
-            margin-left: 180px;
+            margin-left: 285px;
         }
 
         .dashboard-page .bws-sidebar-collapsed .bws-sidebar {
@@ -354,95 +288,6 @@
         font-weight: 800;
         letter-spacing: -0.5px;
         margin: 0;
-    }
-
-    .dashboard-banner {
-        align-items: center;
-        background: linear-gradient(120deg, #10143a 0%, #202c69 100%);
-        border: 1px solid rgba(250, 214, 5, 0.28);
-        border-radius: 15px;
-        box-shadow: 0 8px 24px rgba(16, 20, 58, 0.12);
-        color: #fff;
-        display: flex;
-        justify-content: space-between;
-        margin-bottom: 18px;
-        min-height: 104px;
-        overflow: hidden;
-        padding: 20px 24px;
-        position: relative;
-    }
-
-    .dashboard-banner::after {
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 50%;
-        content: "";
-        height: 190px;
-        position: absolute;
-        right: 7%;
-        top: -110px;
-        width: 190px;
-    }
-
-    .dashboard-banner-copy,
-    .dashboard-banner-meta {
-        position: relative;
-        z-index: 1;
-    }
-
-    .dashboard-banner-badge {
-        align-items: center;
-        background: rgba(255, 255, 255, 0.12);
-        border-radius: 999px;
-        color: #d1fae5;
-        display: inline-flex;
-        font-size: 0.63rem;
-        font-weight: 800;
-        gap: 7px;
-        letter-spacing: 0.6px;
-        margin-bottom: 9px;
-        padding: 5px 10px;
-    }
-
-    .dashboard-banner-badge::before {
-        background: #34d399;
-        border-radius: 50%;
-        content: "";
-        height: 7px;
-        width: 7px;
-    }
-
-    .dashboard-banner h2 {
-        color: #fff;
-        font-size: 1.05rem;
-        font-weight: 800;
-        margin: 0 0 4px;
-    }
-
-    .dashboard-banner p {
-        color: #cbd5e1;
-        font-size: 0.74rem;
-        margin: 0;
-    }
-
-    .dashboard-banner-meta {
-        border-left: 1px solid rgba(255, 255, 255, 0.2);
-        min-width: 190px;
-        padding-left: 22px;
-    }
-
-    .dashboard-banner-meta span {
-        color: #cbd5e1;
-        display: block;
-        font-size: 0.64rem;
-        letter-spacing: 0.7px;
-        margin-bottom: 5px;
-        text-transform: uppercase;
-    }
-
-    .dashboard-banner-meta strong {
-        color: #fff;
-        display: block;
-        font-size: 0.88rem;
     }
 
     .dashboard-primary-metrics .col-xl-3 {
@@ -562,23 +407,8 @@
             padding: 0 14px;
         }
 
-        .dashboard-page .bws-topbar-primary > .d-flex:first-child::after {
+        .dashboard-page .bws-topbar-breadcrumb {
             font-size: 0.65rem;
-        }
-
-        .dashboard-banner {
-            align-items: flex-start;
-            flex-direction: column;
-            gap: 14px;
-            padding: 18px;
-        }
-
-        .dashboard-banner-meta {
-            border-left: 0;
-            border-top: 1px solid rgba(255, 255, 255, 0.2);
-            min-width: 0;
-            padding: 12px 0 0;
-            width: 100%;
         }
 
         .dashboard-map-panel #map-preview {
@@ -601,7 +431,7 @@
 <div class="anim-fade-in">
     <div class="dashboard-intro">
         <div class="dashboard-eyebrow">{{ now()->locale('id')->translatedFormat('l, d F Y') }}</div>
-        <h1>Selamat datang, {{ Auth::user()->name }} 👋</h1>
+        <h1>Selamat datang, {{ Auth::user()->name }}</h1>
         <p class="text-muted small mb-0 mt-1">Ringkasan kondisi daerah irigasi dan data spasial Kalimantan Barat.</p>
     </div>
 
@@ -650,7 +480,7 @@
                     <div class="siperisda-body">
                         <div class="siperisda-card-top">
                             <span class="siperisda-label">Total Spasial</span>
-                            <div class="siperisda-icon-box" style="background: rgba(16, 20, 58, 0.08); color: #10143a;">
+                            <div class="siperisda-icon-box">
                                 <i class="fas fa-layer-group"></i>
                             </div>
                         </div>
@@ -668,7 +498,7 @@
                 <div class="siperisda-body">
                     <div class="siperisda-card-top">
                         <span class="siperisda-label">Lahan Baku</span>
-                        <div class="siperisda-icon-box" style="background: rgba(5, 150, 105, 0.09); color: #059669;">
+                        <div class="siperisda-icon-box">
                             <i class="fas fa-vector-square"></i>
                         </div>
                     </div>
@@ -685,7 +515,7 @@
                 <div class="siperisda-body">
                     <div class="siperisda-card-top">
                         <span class="siperisda-label">Lahan Fungsional</span>
-                        <div class="siperisda-icon-box" style="background: rgba(37, 99, 235, 0.09); color: #2563eb;">
+                        <div class="siperisda-icon-box">
                             <i class="fas fa-water"></i>
                         </div>
                     </div>
@@ -702,7 +532,7 @@
                 <div class="siperisda-body">
                     <div class="siperisda-card-top">
                         <span class="siperisda-label">Daerah Irigasi</span>
-                        <div class="siperisda-icon-box" style="background: rgba(245, 158, 11, 0.12); color: #d97706;">
+                        <div class="siperisda-icon-box">
                             <i class="fas fa-map-marked-alt"></i>
                         </div>
                     </div>

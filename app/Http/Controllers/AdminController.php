@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Log;
 use App\Helpers\ActivityLogger;
 use App\Helpers\PotentialAreaAggregator;
 use App\Models\User;
+use App\Support\GisUploadGuard;
 use JsonException;
 
 class AdminController extends Controller
@@ -230,6 +231,9 @@ class AdminController extends Controller
     {
         @ini_set('memory_limit', '1024M');
         @set_time_limit(300);
+        $request->validate([
+            'kategori' => 'nullable|string|in:auto,baku,fungsional,potensial,saluran,bangunan,ws_kapuas,custom',
+        ]);
 
         // ══════════════════════════════════════════════════════════════
         // STAFF/ADMIN → File masuk antrian PENDING (butuh persetujuan)
@@ -265,6 +269,7 @@ class AdminController extends Controller
 
         $applyKategoriPrefix = function ($fileName, $cat) {
             if (!$cat || $cat === 'auto') return $fileName;
+            $cat = GisUploadGuard::safeFileName((string) $cat);
             $prefix = strtolower($cat) . '_';
             $knownPrefixes = ['baku_', 'fungsional_', 'potensial_', 'saluran_', 'bangunan_', 'ws_kapuas_', 'ws_'];
             foreach ($knownPrefixes as $kp) {
@@ -274,16 +279,22 @@ class AdminController extends Controller
         };
 
         foreach ($files as $file) {
-            if (!$file->isValid()) {
-                $failed[] = $file->getClientOriginalName() . ' (file tidak valid)';
+            if (!$file || !$file->isValid()) {
+                $failed[] = ($file ? $file->getClientOriginalName() : '?') . ' (file tidak valid)';
                 continue;
             }
 
-            $namaFile = $file->getClientOriginalName();
+            $namaFile = GisUploadGuard::safeFileName($file->getClientOriginalName());
             $ext      = strtolower($file->getClientOriginalExtension());
 
             if (!in_array($ext, ['json', 'geojson', 'zip'])) {
                 $failed[] = $namaFile . ' (format harus .zip, .geojson, atau .json)';
+                continue;
+            }
+
+            $uploadError = GisUploadGuard::errorFor($file);
+            if ($uploadError) {
+                $failed[] = $namaFile . ' (' . $uploadError . ')';
                 continue;
             }
 
@@ -293,7 +304,7 @@ class AdminController extends Controller
                     $extractedInZip = 0;
                     for ($i = 0; $i < $zip->numFiles; $i++) {
                         $stat      = $zip->statIndex($i);
-                        $entryName = basename($stat['name']);
+                        $entryName = GisUploadGuard::safeFileName($stat['name']);
                         $entryExt  = strtolower(pathinfo($entryName, PATHINFO_EXTENSION));
                         if (str_starts_with($entryName, '.') || str_contains($stat['name'], '__MACOSX')) continue;
                         if (in_array($entryExt, ['json', 'geojson'])) {

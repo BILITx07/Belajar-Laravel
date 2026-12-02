@@ -124,8 +124,8 @@
                 <div class="d-flex align-items-center justify-content-between mb-1">
                     <span class="font-weight-bold text-dark" style="font-size:0.85rem;">
                         @if($notif->type==='new_upload') File Baru Dikirim untuk Verifikasi
-                        @elseif($notif->type==='approved') File Disetujui ✅
-                        @elseif($notif->type==='rejected') File Ditolak ❌
+                        @elseif($notif->type==='approved') File Disetujui
+                        @elseif($notif->type==='rejected') File Ditolak
                         @else Notifikasi Sistem
                         @endif
                     </span>

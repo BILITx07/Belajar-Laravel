@@ -94,9 +94,10 @@
                                 <!-- Lingkaran Foto / Monogram -->
                                 <div id="avatarContainer" 
                                      class="rounded-circle d-flex align-items-center justify-content-center text-white font-weight-bold shadow-sm overflow-hidden" 
-                                     style="width: 96px; height: 96px; background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%); font-size: 2.3rem; border: 3px solid rgba(250, 214, 5, 0.95); letter-spacing: 1px;">
+                                     style="width: 96px; height: 96px; background: #10143a; font-size: 2.3rem; border: 3px solid rgba(250, 214, 5, 0.95); letter-spacing: 1px;">
                                     @if($user->avatar_url)
-                                        <img src="{{ $user->avatar_url }}" alt="Foto {{ $user->name }}" id="avatarImg" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode($user->name ?? 'User') }}&background=10143a&color=fad605';">
+                                        <img src="{{ $user->avatar_url }}" alt="Foto {{ $user->name }}" id="avatarImg" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; document.getElementById('avatarInitials').style.display='inline';">
+                                        <span id="avatarInitials" style="display:none;">{{ $initials ?: 'U' }}</span>
                                     @else
                                         <span id="avatarInitials">{{ $initials ?: 'U' }}</span>
                                         <img src="" alt="Preview" id="avatarImg" style="width: 100%; height: 100%; object-fit: cover; display: none;">

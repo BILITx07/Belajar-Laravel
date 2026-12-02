@@ -141,7 +141,7 @@
         }
 
         .btn-lihat-peta-modern i.icon-peta {
-            font-size: 0.88rem;
+            font-size: 1.08rem;
             color: #d97706;
             transition: color 0.2s ease;
         }
@@ -154,8 +154,8 @@
         .bws-action-icon {
             color: #475569;
             font-size: 0.95rem;
-            width: 38px;
-            height: 38px;
+            width: 44px;
+            height: 44px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -239,6 +239,20 @@
             object-fit: cover;
         }
 
+        .bws-avatar-fallback {
+            display: none;
+        }
+
+        .bws-user-avatar-frame.avatar-failed img,
+        .bws-profile-avatar-frame.avatar-failed img {
+            display: none;
+        }
+
+        .bws-user-avatar-frame.avatar-failed .bws-avatar-fallback,
+        .bws-profile-avatar-frame.avatar-failed .bws-avatar-fallback {
+            display: inline;
+        }
+
         .bws-user-info {
             display: flex;
             flex-direction: column;
@@ -282,7 +296,7 @@
 
         /* 1. Sidebar Kiri Tetap (Fixed Navy) */
         .bws-sidebar {
-            width: 274px;
+            width: 285px;
             background: linear-gradient(180deg, #090c24 0%, #0e1238 45%, #090c22 100%);
             position: fixed;
             top: 0;
@@ -298,7 +312,7 @@
 
         /* Header Brand di Sidebar */
         .bws-sidebar-brand {
-            height: 76px;
+            height: 84px;
             padding: 0 22px;
             display: flex;
             align-items: center;
@@ -446,7 +460,7 @@
 
         /* Badge GIS / Angka Notifikasi */
         .bws-sidebar-tag-gis {
-            font-size: 0.64rem;
+            font-size: 0.76rem;
             font-weight: 800;
             letter-spacing: 0.5px;
             padding: 3px 7px;
@@ -522,7 +536,7 @@
 
         /* 2. Area Konten Utama Sebelah Kanan (Main Body) */
         .admin-main-body {
-            margin-left: 274px;
+            margin-left: 285px;
             flex: 1;
             min-width: 0;
             display: flex;
@@ -535,8 +549,8 @@
         /* Topbar Bersih Mewah Sejajar Sidebar */
         .bws-topbar-primary {
             background: #ffffff;
-            min-height: 72px;
-            height: 72px;
+            min-height: 84px;
+            height: 84px;
             padding: 0 32px;
             display: flex;
             align-items: center;
@@ -549,12 +563,122 @@
             border-bottom: 2px solid #fad605;
         }
 
+        .bws-topbar-breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            color: #64748b;
+            font-size: 0.82rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .bws-topbar-breadcrumb .separator {
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        .bws-topbar-breadcrumb .current {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .dashboard-banner {
+            align-items: center;
+            background: linear-gradient(120deg, #10143a 0%, #202c69 100%);
+            border: 1px solid rgba(250, 214, 5, 0.28);
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(16, 20, 58, 0.12);
+            color: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            min-height: 180px;
+            overflow: hidden;
+            padding: 28px 36px;
+            position: relative;
+        }
+
+        .dashboard-banner::after {
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+            content: "";
+            height: 190px;
+            position: absolute;
+            right: 7%;
+            top: -110px;
+            width: 190px;
+        }
+
+        .dashboard-banner-copy,
+        .dashboard-banner-meta {
+            position: relative;
+            z-index: 1;
+        }
+
+        .dashboard-banner-badge {
+            align-items: center;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+            color: #d1fae5;
+            display: inline-flex;
+            font-size: 0.75rem;
+            font-weight: 800;
+            gap: 7px;
+            letter-spacing: 0.6px;
+            margin-bottom: 11px;
+            padding: 7px 13px;
+        }
+
+        .dashboard-banner-badge::before {
+            background: #34d399;
+            border-radius: 50%;
+            content: "";
+            height: 8px;
+            width: 8px;
+        }
+
+        .dashboard-banner h2 {
+            color: #ffffff;
+            font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+            font-weight: 800;
+            margin: 0 0 4px;
+        }
+
+        .dashboard-banner p {
+            color: #cbd5e1;
+            font-size: 0.92rem;
+            margin: 0;
+        }
+
+        .dashboard-banner-meta {
+            border-left: 1px solid rgba(255, 255, 255, 0.2);
+            min-width: 260px;
+            padding-left: 30px;
+        }
+
+        .dashboard-banner-meta span {
+            color: #cbd5e1;
+            display: block;
+            font-size: 0.64rem;
+            letter-spacing: 0.7px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .dashboard-banner-meta strong {
+            color: #ffffff;
+            display: block;
+            font-size: 0.88rem;
+        }
+
         /* Tombol Hamburger Mobile (Presisi Sesuai Gambar 2) */
         .bws-mobile-toggle {
             display: none;
-            width: 36px;
-            height: 36px;
-            border-radius: 9px;
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
             border: 1.5px solid #e2e8f0;
             background: #ffffff;
             color: #0f172a;
@@ -614,11 +738,35 @@
             }
         }
 
+        @media (max-width: 575.98px) {
+            .bws-topbar-breadcrumb {
+                gap: 5px;
+                font-size: 0.68rem;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .dashboard-banner {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 14px;
+                padding: 18px;
+            }
+
+            .dashboard-banner-meta {
+                border-left: 0;
+                border-top: 1px solid rgba(255, 255, 255, 0.2);
+                min-width: 0;
+                padding: 12px 0 0;
+                width: 100%;
+            }
+        }
+
         /* ── FITUR CIUTKAN / HIDE SIDEBAR (TOMBOL HAMBURGER ICON-ONLY SESUAI GAMBAR 2) ── */
         .bws-desktop-toggle {
-            width: 36px;
-            height: 36px;
-            border-radius: 9px;
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
             border: 1.5px solid #e2e8f0;
             background: #ffffff;
             color: #0f172a;
@@ -838,6 +986,20 @@
     @stack('styles')
 </head>
 <body class="{{ request()->routeIs('admin.dashboard', 'dashboard', 'admin.index') ? 'dashboard-page' : '' }}">
+    @php
+        $topbarPageLabel = match (true) {
+            request()->routeIs('admin.dashboard', 'dashboard', 'admin.index') => 'Ringkasan Spasial',
+            request()->routeIs('admin.preview-peta') => 'Peta Spasial',
+            request()->routeIs('admin.kelola-gis', 'admin.data-gis') => 'Master Data GIS',
+            request()->routeIs('admin.review.*') => 'Verifikasi File',
+            request()->routeIs('admin.submissions.*') => 'Upload & Status File',
+            request()->routeIs('users.*') => 'Manajemen Pengguna',
+            request()->routeIs('admin.activity-logs*') => 'Log Aktivitas',
+            request()->routeIs('admin.notifications.*') => 'Notifikasi',
+            request()->routeIs('profile*') => 'Pengaturan Akun',
+            default => 'Panel Administrasi',
+        };
+    @endphp
 
     <div class="bws-admin-wrapper">
         <!-- Backdrop Gelap untuk Tampilan Mobile -->
@@ -941,14 +1103,10 @@
                         <i class="fas fa-bars"></i>
                     </button>
 
-                    <!-- Judul & Instansi (Bersih, Resmi, Tanpa Badge Berlebih) -->
-                    <div class="d-none d-md-flex flex-column justify-content-center mr-3" style="line-height: 1.3; min-width: 0;">
-                        <div class="font-weight-bold text-dark" style="font-size: 0.94rem; letter-spacing: -0.2px; font-family: 'Plus Jakarta Sans', sans-serif; white-space: nowrap;">
-                            Sistem Informasi Peta Daerah Irigasi
-                        </div>
-                        <div class="text-muted" style="font-size: 0.74rem; font-weight: 500; white-space: nowrap;">
-                            Balai Wilayah Sungai Kalimantan I Pontianak
-                        </div>
+                    <div class="bws-topbar-breadcrumb" aria-label="Lokasi halaman">
+                        <span class="font-weight-bold text-dark">SIPDIRA</span>
+                        <span class="separator">/</span>
+                        <span class="current">{{ $topbarPageLabel }}</span>
                     </div>
                 </div>
 
@@ -1064,8 +1222,8 @@
                                                     <div class="flex-grow-1" style="line-height:1.4;">
                                                         <div class="font-weight-bold text-dark" style="font-size:0.8rem;">
                                                             @if($notif->type==='new_upload') File Baru Menunggu Verifikasi
-                                                            @elseif($notif->type==='approved') File Disetujui ✅
-                                                            @else File Ditolak ❌
+                                                            @elseif($notif->type==='approved') File Disetujui
+                                                            @else File Ditolak
                                                             @endif
                                                         </div>
                                                         <div class="text-secondary" style="font-size:0.74rem;line-height:1.35;">{{ Str::limit($notif->message, 55) }}</div>
@@ -1168,7 +1326,8 @@
                             <div class="position-relative">
                                 <div class="bws-user-avatar-frame">
                                     @if(Auth::check() && Auth::user()->avatar_url)
-                                        <img src="{{ Auth::user()->avatar_url }}" alt="Foto {{ Auth::user()->name }}" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode(Auth::user()->name ?? 'User') }}&background=10143a&color=fad605';">
+                                        <img src="{{ Auth::user()->avatar_url }}" alt="Foto {{ Auth::user()->name }}" onerror="this.parentElement.classList.add('avatar-failed')">
+                                        <span class="bws-avatar-fallback">{{ Auth::user()->initials ?? 'AB' }}</span>
                                     @else
                                         <span>{{ Auth::user()->initials ?? 'AB' }}</span>
                                     @endif
@@ -1188,9 +1347,10 @@
                             <!-- Header Profil Card Mini -->
                             <div class="px-3 py-3 border-bottom" style="background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);">
                                 <div class="d-flex align-items-center" style="gap: 12px;">
-                                    <div class="rounded-circle d-flex align-items-center justify-content-center text-white font-weight-bold shadow-xs overflow-hidden flex-shrink-0" style="width: 42px; height: 42px; background: linear-gradient(135deg, #10143a, #1c2262); font-size: 0.95rem; border: 2.5px solid #fad605; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+                                    <div class="bws-profile-avatar-frame rounded-circle d-flex align-items-center justify-content-center text-white font-weight-bold shadow-xs overflow-hidden flex-shrink-0" style="width: 42px; height: 42px; background: #10143a; font-size: 0.95rem; border: 2.5px solid #fad605; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
                                         @if(Auth::check() && Auth::user()->avatar_url)
-                                            <img src="{{ Auth::user()->avatar_url }}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode(Auth::user()->name ?? 'User') }}&background=10143a&color=fad605';">
+                                            <img src="{{ Auth::user()->avatar_url }}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.parentElement.classList.add('avatar-failed')">
+                                            <span class="bws-avatar-fallback">{{ Auth::user()->initials ?? 'AB' }}</span>
                                         @else
                                             <span>{{ Auth::user()->initials ?? 'AB' }}</span>
                                         @endif
