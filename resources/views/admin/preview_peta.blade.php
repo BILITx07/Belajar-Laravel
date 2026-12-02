@@ -95,20 +95,6 @@
         line-height: 1.5;
     }
 
-    .studio-sidebar-section-title {
-        color: #0f172a;
-        font-size: 0.76rem;
-        font-weight: 800;
-        margin-bottom: 8px;
-    }
-
-    .studio-sidebar-filter-label {
-        color: #64748b;
-        font-size: 0.66rem;
-        font-weight: 700;
-        margin: 0 0 5px;
-    }
-
     /* ── KARTU DIREKTORI PENCARIAN (RAPI, PRESISI, TIDAK MENEMPEL) ── */
     .studio-file-card {
         background: #ffffff;
@@ -355,15 +341,24 @@
         border-color: #1d4ed8;
     }
 
-    /* ── TAB FILTER KATEGORI (Membungkus rapi tanpa scroll horizontal) ── */
+    /* ── TAB FILTER KATEGORI (Satu baris dan dapat digulir) ── */
     .layer-filter-scroll {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
         display: flex;
         align-items: center;
-        gap: 5px;
-        overflow: visible;
-        white-space: normal;
-        flex-wrap: wrap;
+        gap: 4px;
+        overflow-x: auto;
+        white-space: nowrap;
+        flex-wrap: nowrap;
         padding-bottom: 2px;
+        scroll-behavior: smooth;
+    }
+
+    .layer-filter-scroll::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
     }
 
     /* ── SWATCH WARNA & LEGENDA PETA GIS PROFESIONAL ── */
@@ -881,10 +876,6 @@
                 
                 <!-- Header Panel Pencarian -->
                 <div class="studio-sidebar-header">
-                    <div class="studio-sidebar-section-title">
-                        <i class="fas fa-search text-primary mr-1"></i> Pencarian Data Irigasi
-                    </div>
-
                     <!-- 1. Search Input File -->
                     <div class="position-relative mb-2">
                         <input type="text" 
@@ -914,8 +905,7 @@
                         </select>
                     </div>
 
-                    <!-- 3. Filter kategori yang membungkus sesuai lebar panel -->
-                    <div class="studio-sidebar-filter-label">Kategori data</div>
+                    <!-- 3. Filter kategori satu baris -->
                     <div class="layer-filter-scroll">
                         <button type="button" class="layer-filter-btn active" data-cat="all" onclick="filterByCategory('all', this)">Semua ({{ $catCounts['all'] }})</button>
                         <button type="button" class="layer-filter-btn" data-cat="baku" onclick="filterByCategory('baku', this)">Baku ({{ $catCounts['baku'] }})</button>
@@ -929,10 +919,6 @@
 
                 <!-- Body Panel: List Card File Interaktif (Urut Waktu Terbaru, Rapi, Berjarak Nyaman) -->
                 <div class="studio-sidebar-body" id="studioFileListContainer">
-                    <div class="d-flex align-items-center justify-content-between mb-2 px-1">
-                        <span class="font-weight-bold text-dark" style="font-size:0.69rem;">Daftar berkas spasial</span>
-                        <span class="text-muted" style="font-size:0.64rem;">Pilih berkas</span>
-                    </div>
                     @forelse($allFiles as $file)
                     @php
                         $cleanTitle = formatDirTitle($file['name'], $file['category']);
