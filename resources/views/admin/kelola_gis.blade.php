@@ -98,7 +98,7 @@
                         Daftar Berkas Geospasial
                     </h5>
                     <p class="text-muted small mb-0">
-                        {{ ($currentTab ?? 'active') === 'trash' ? 'File geospasial yang sedang berada di kotak sampah sementara (dapat dipulihkan kapan saja).' : 'Kelola berkas spasial aktif yang saat ini tampil di peta interaktif WebGIS BWS Kalimantan I.' }}
+                        {{ ($currentTab ?? 'active') === 'trash' ? 'Berkas geospasial yang sedang dinonaktifkan sementara dalam arsip (dapat dipulihkan kembali kapan saja).' : 'Kelola berkas spasial aktif yang saat ini tampil di peta interaktif WebGIS BWS Kalimantan I.' }}
                     </p>
                 </div>
 
@@ -112,11 +112,11 @@
 
                     @if(($currentTab ?? 'active') === 'trash')
                         @if(($totalTrash ?? 0) > 0 && Auth::check() && Auth::user()->isSuperAdmin())
-                        <form action="{{ route('admin.gis.empty-trash') }}" method="POST" onsubmit="return confirm('Peringatan: Kosongkan seluruh kotak sampah? Semua file di dalam kotak sampah akan dihapus permanen selamanya.');">
+                        <form action="{{ route('admin.gis.empty-trash') }}" method="POST" onsubmit="return confirm('Peringatan: Bersihkan seluruh arsip nonaktif? Semua berkas di dalam arsip nonaktif akan dihapus permanen dan tidak dapat dipulihkan.');">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-danger font-weight-bold px-3 py-2 shadow-sm d-inline-flex align-items-center" style="border-radius:8px;font-size:0.84rem;height:38px;">
-                                <i class="fas fa-trash mr-2"></i>Kosongkan Kotak Sampah
+                                <i class="fas fa-trash-alt mr-2"></i>Bersihkan Arsip Permanen
                             </button>
                         </form>
                         @elseif(($totalTrash ?? 0) > 0)
@@ -132,18 +132,24 @@
                 </div>
             </div>
 
-            <!-- Tab Navigasi: Data Aktif vs Kotak Sampah (Executive Clean Style) -->
-            <div class="d-flex align-items-center mb-3 pb-2 border-bottom" style="gap: 8px;">
-                <a href="{{ route('admin.kelola-gis', ['tab' => 'active']) }}" 
-                   class="btn btn-sm {{ ($currentTab ?? 'active') === 'active' ? 'text-white font-weight-bold shadow-xs' : 'btn-light text-secondary font-weight-medium' }}" 
-                   style="border-radius: 8px; font-size: 0.82rem; padding: 6px 16px; {{ ($currentTab ?? 'active') === 'active' ? 'background:#10143a;border:1px solid #10143a;' : 'background:#f8fafc;border:1px solid #e2e8f0;' }}">
-                    <i class="fas fa-database mr-1.5 {{ ($currentTab ?? 'active') === 'active' ? 'text-warning' : 'text-muted' }}"></i> Data Aktif ({{ $totalActive ?? 0 }})
-                </a>
-                <a href="{{ route('admin.kelola-gis', ['tab' => 'trash']) }}" 
-                   class="btn btn-sm {{ ($currentTab ?? '') === 'trash' ? 'btn-danger text-white font-weight-bold shadow-xs' : 'btn-light text-secondary font-weight-medium' }}" 
-                   style="border-radius: 8px; font-size: 0.82rem; padding: 6px 16px; {{ ($currentTab ?? '') === 'trash' ? 'background:#dc2626;border:1px solid #dc2626;' : 'background:#f8fafc;border:1px solid #e2e8f0;' }}">
-                    <i class="fas fa-trash-alt mr-1.5 {{ ($currentTab ?? '') === 'trash' ? 'text-white' : 'text-muted' }}"></i> Kotak Sampah ({{ $totalTrash ?? 0 }})
-                </a>
+            <!-- Tab Navigasi Kapsul: Data Aktif vs Arsip Nonaktif -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-3 pb-3 border-bottom" style="gap: 10px;">
+                <div class="gis-tab-capsule" role="tablist" aria-label="Status Berkas Geospasial">
+                    <a href="{{ route('admin.kelola-gis', ['tab' => 'active']) }}"
+                       class="gis-tab-pill {{ ($currentTab ?? 'active') === 'active' ? 'is-active' : '' }}"
+                       role="tab" aria-selected="{{ ($currentTab ?? 'active') === 'active' ? 'true' : 'false' }}">
+                        <i class="fas fa-database {{ ($currentTab ?? 'active') === 'active' ? 'text-warning' : 'text-muted' }}"></i>
+                        <span>Data Aktif</span>
+                        <span class="gis-tab-count">{{ $totalActive ?? 0 }}</span>
+                    </a>
+                    <a href="{{ route('admin.kelola-gis', ['tab' => 'trash']) }}"
+                       class="gis-tab-pill {{ ($currentTab ?? '') === 'trash' ? 'is-archive-active' : '' }}"
+                       role="tab" aria-selected="{{ ($currentTab ?? '') === 'trash' ? 'true' : 'false' }}">
+                        <i class="fas fa-archive {{ ($currentTab ?? '') === 'trash' ? 'text-white' : 'text-muted' }}"></i>
+                        <span>Arsip Nonaktif</span>
+                        <span class="gis-tab-count">{{ $totalTrash ?? 0 }}</span>
+                    </a>
+                </div>
             </div>
 
             <!-- Filter Bar: Entri & Pencarian -->
@@ -212,10 +218,10 @@
             </form>
 
             @if(($currentTab ?? 'active') === 'trash')
-            <!-- ═══ TABEL KOTAK SAMPAH (TRASH) ═══ -->
-            <div class="table-responsive">
+            <!-- ═══ TABEL ARSIP NONAKTIF (SOFT DELETE) ═══ -->
+            <div class="table-responsive gis-table-capsule">
                 <table class="table table-hover align-middle mb-0" style="font-size:0.87rem;">
-                    <thead style="background:#fef2f2;border-top:1px solid #fecaca;border-bottom:2px solid #fca5a5;">
+                    <thead style="background:#fef2f2;border-bottom:2px solid #fca5a5;">
                         <tr class="text-danger font-weight-bold text-uppercase" style="font-size:0.75rem;letter-spacing:0.4px;">
                             <th width="50" class="text-center align-middle">No.</th>
                             <th class="align-middle">Nama File Terhapus</th>
@@ -240,7 +246,7 @@
                                             <div class="font-weight-bold text-dark" style="word-break:break-word;overflow-wrap:anywhere;line-height:1.4;" title="{{ $file['name'] }}">
                                                 {{ $file['name'] }}
                                             </div>
-                                            <small class="text-danger"><i class="fas fa-exclamation-circle mr-1"></i>Status: Berada di Kotak Sampah</small>
+                                            <small class="text-danger"><i class="fas fa-archive mr-1"></i>Status: Diarsipkan (Nonaktif)</small>
                                         </div>
                                     </div>
                                 </td>
@@ -287,9 +293,9 @@
                             <tr>
                                 <td colspan="6" class="text-center py-5">
                                     <div class="py-4">
-                                        <i class="fas fa-trash-restore fa-3x text-muted mb-3 d-block" style="opacity:0.35;"></i>
-                                        <h6 class="font-weight-bold text-muted mb-1">Kotak Sampah Kosong</h6>
-                                        <p class="text-muted small mb-0">Tidak ada file geospasial yang sedang berada di kotak sampah.</p>
+                                        <i class="fas fa-archive fa-3x text-muted mb-3 d-block" style="opacity:0.35;"></i>
+                                        <h6 class="font-weight-bold text-muted mb-1">Arsip Nonaktif Kosong</h6>
+                                        <p class="text-muted small mb-0">Tidak ada berkas geospasial yang sedang diarsipkan.</p>
                                     </div>
                                 </td>
                             </tr>
@@ -300,9 +306,9 @@
 
             @else
             <!-- ═══ TABEL FILE SPASIAL AKTIF ═══ -->
-            <div class="table-responsive">
+            <div class="table-responsive gis-table-capsule">
                 <table class="table table-hover align-middle mb-0" style="font-size:0.87rem;" id="tableGisData">
-                    <thead style="background:#f8fafc;border-top:1px solid #e2e8f0;border-bottom:2px solid #e2e8f0;">
+                    <thead style="background:#f8fafc;border-bottom:2px solid #e2e8f0;">
                         <tr class="text-muted font-weight-bold text-uppercase" style="font-size:0.75rem;letter-spacing:0.5px;">
                             <th width="40" class="text-center align-middle">
                                 <input type="checkbox" id="checkAll" onchange="toggleAllChecks(this)" style="cursor:pointer; width:15px; height:15px; accent-color:#10143a;">
@@ -365,8 +371,8 @@
                                         <button type="button" class="btn btn-sm shadow-xs d-inline-flex align-items-center justify-content-center" style="width:32px; height:32px; border-radius:8px; background:#f8fafc; color:#475569; border:1px solid #e2e8f0; transition:all 0.18s ease;" title="Ubah Nama File" onmouseover="this.style.background='#10143a'; this.style.color='#ffffff'; this.style.borderColor='#10143a';" onmouseout="this.style.background='#f8fafc'; this.style.color='#475569'; this.style.borderColor='#e2e8f0';" onclick="openRenameModal('{{ $file['name'] }}')">
                                             <i class="fas fa-pen fa-xs"></i>
                                         </button>
-                                        <!-- Tombol Hapus Sementara ke Sampah (Clean Neutral State) -->
-                                        <button type="button" class="btn btn-sm shadow-xs d-inline-flex align-items-center justify-content-center" style="width:32px; height:32px; border-radius:8px; background:#f8fafc; color:#64748b; border:1px solid #e2e8f0; transition:all 0.18s ease;" title="Pindahkan ke Kotak Sampah" onmouseover="this.style.background='#dc2626'; this.style.color='#ffffff'; this.style.borderColor='#dc2626';" onmouseout="this.style.background='#f8fafc'; this.style.color='#64748b'; this.style.borderColor='#e2e8f0';" onclick="confirmDelete('{{ $file['name'] }}')">
+                                        <!-- Tombol Nonaktifkan ke Arsip (Clean Neutral State) -->
+                                        <button type="button" class="btn btn-sm shadow-xs d-inline-flex align-items-center justify-content-center" style="width:32px; height:32px; border-radius:8px; background:#f8fafc; color:#64748b; border:1px solid #e2e8f0; transition:all 0.18s ease;" title="Pindahkan ke Arsip Nonaktif" onmouseover="this.style.background='#dc2626'; this.style.color='#ffffff'; this.style.borderColor='#dc2626';" onmouseout="this.style.background='#f8fafc'; this.style.color='#64748b'; this.style.borderColor='#e2e8f0';" onclick="confirmDelete('{{ $file['name'] }}')">
                                             <i class="fas fa-trash fa-xs"></i>
                                         </button>
                                     </div>
@@ -688,19 +694,19 @@
 </div>
 
 <!-- ==========================================
-     MODAL KONFIRMASI SOFT DELETE (KE KOTAK SAMPAH)
+     MODAL KONFIRMASI SOFT DELETE (KE ARSIP NONAKTIF)
      ========================================== -->
 <div class="modal fade" id="modalDelete" tabindex="-1" role="dialog" aria-labelledby="modalDeleteLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-sm" role="document">
         <div class="modal-content border-0 shadow-lg" style="border-radius:14px;overflow:hidden;">
             <div class="modal-body p-4 text-center">
                 <div class="mx-auto rounded-circle d-flex align-items-center justify-content-center mb-3" style="width:54px;height:54px;background:#fff7ed;color:#ea580c;">
-                    <i class="fas fa-trash-alt fa-lg"></i>
+                    <i class="fas fa-archive fa-lg"></i>
                 </div>
-                <h6 class="font-weight-bold text-dark mb-1">Pindahkan ke Sampah?</h6>
+                <h6 class="font-weight-bold text-dark mb-1">Pindahkan ke Arsip Nonaktif?</h6>
                 <p class="text-muted small mb-0 font-weight-bold" id="deleteFileName" style="word-break:break-all;"></p>
                 <small class="text-muted d-block mt-2" style="font-size:0.75rem;">
-                    File akan disembunyikan dari peta publik, namun masih tersimpan aman di <strong>Kotak Sampah</strong> dan bisa dipulihkan kembali kapan saja.
+                    Berkas akan disembunyikan dari peta publik, namun tetap tersimpan aman di <strong>Arsip Nonaktif</strong> dan dapat dipulihkan kembali kapan saja.
                 </small>
             </div>
             <div class="modal-footer border-0 bg-light justify-content-center py-3" style="gap:8px;">
@@ -710,7 +716,7 @@
                     @method('DELETE')
                     <input type="hidden" name="file_name" id="deleteFileInput">
                     <button type="submit" class="btn btn-warning text-white font-weight-bold btn-sm px-3" style="background:#ea580c;border-color:#ea580c;border-radius:6px;">
-                        <i class="fas fa-trash-alt mr-1"></i>Pindahkan ke Sampah
+                        <i class="fas fa-archive mr-1"></i>Pindahkan ke Arsip
                     </button>
                 </form>
             </div>
@@ -799,6 +805,80 @@
     }
     .zip-entry-row input[type="checkbox"] {
         cursor: pointer;
+    }
+
+    /* ── KAPSUL NAVIGASI TAB & BINGKAI TABEL (SIPDIRA EXECUTIVE STYLE) ── */
+    .gis-tab-capsule {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+        padding: 4px;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        border-radius: 9999px;
+    }
+    .gis-tab-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 16px;
+        border-radius: 9999px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #475569;
+        text-decoration: none !important;
+        transition: all 0.18s ease;
+        line-height: 1.2;
+    }
+    .gis-tab-pill:hover {
+        background: rgba(255, 255, 255, 0.85);
+        color: #0f172a;
+    }
+    .gis-tab-pill .gis-tab-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 22px;
+        height: 20px;
+        padding: 0 7px;
+        border-radius: 9999px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        background: #e2e8f0;
+        color: #334155;
+        transition: all 0.18s ease;
+    }
+    .gis-tab-pill.is-active {
+        background: #10143a;
+        color: #ffffff;
+        box-shadow: 0 2px 6px rgba(16, 20, 58, 0.2);
+    }
+    .gis-tab-pill.is-active .gis-tab-count {
+        background: rgba(255, 255, 255, 0.18);
+        color: #ffffff;
+    }
+    .gis-tab-pill.is-archive-active {
+        background: #dc2626;
+        color: #ffffff;
+        box-shadow: 0 2px 6px rgba(220, 38, 38, 0.22);
+    }
+    .gis-tab-pill.is-archive-active .gis-tab-count {
+        background: rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+    }
+    .gis-table-capsule {
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background: #ffffff;
+        overflow-x: auto;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+    }
+    .gis-table-capsule .table thead th {
+        border-top: none;
+    }
+    .gis-table-capsule .table tbody tr:last-child {
+        border-bottom: none !important;
     }
 </style>
 @endpush
