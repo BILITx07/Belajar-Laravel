@@ -1262,8 +1262,8 @@
                         '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatBaku" checked onchange="toggleCategoryLayer(\'baku\',this.checked)"> <span class="layer-swatch swatch-baku"></span> Lahan Baku</label>' +
                         '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatFungsional" checked onchange="toggleCategoryLayer(\'fungsional\',this.checked)"> <span class="layer-swatch swatch-fungsional"></span> Lahan Fungsional</label>' +
                         '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatPotensial" checked onchange="toggleCategoryLayer(\'potensial\',this.checked)"> <span class="layer-swatch swatch-potensial"></span> Lahan Potensial</label>' +
-                        '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatSaluran" checked onchange="toggleCategoryLayer(\'saluran\',this.checked)"> <span class="layer-swatch swatch-saluran"></span> Jaringan Saluran</label>' +
-                        '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatBangunan" checked onchange="toggleCategoryLayer(\'bangunan\',this.checked)"> <span class="layer-swatch swatch-bangunan"></span> Bangunan Air</label>' +
+                        '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatSaluran" onchange="toggleCategoryLayer(\'saluran\',this.checked)"> <span class="layer-swatch swatch-saluran"></span> Jaringan Saluran</label>' +
+                        '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatBangunan" onchange="toggleCategoryLayer(\'bangunan\',this.checked)"> <span class="layer-swatch swatch-bangunan"></span> Bangunan Air</label>' +
                     '</div>' +
                 '</div>';
 
@@ -1613,8 +1613,8 @@
                     }
                 });
 
-                // Tampilkan seluruh kategori data spasial saat peta pertama dibuka.
-                var isDefaultActive = ['baku', 'fungsional', 'potensial', 'saluran', 'bangunan'].indexOf(category) !== -1;
+                // Saluran dan bangunan air aktifkan manual agar peta awal tidak terlalu padat.
+                var isDefaultActive = ['baku', 'fungsional', 'potensial'].indexOf(category) !== -1;
                 if (isDefaultActive) {
                     adminMap.addLayer(geoLayer);
                     nimbulCount++;

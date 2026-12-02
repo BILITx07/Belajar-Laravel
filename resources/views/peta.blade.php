@@ -731,7 +731,7 @@
                             <small class="text-muted">Primer, Sekunder &amp; Tersier</small>
                         </div>
                         <div class="bws-check-wrap">
-                            <input type="checkbox" id="chkLayerSaluran" checked onchange="toggleCategoryLayer('saluran', this.checked); event.stopPropagation();">
+                            <input type="checkbox" id="chkLayerSaluran" onchange="toggleCategoryLayer('saluran', this.checked); event.stopPropagation();">
                             <span class="bws-green-badge"><i class="fas fa-check"></i></span>
                         </div>
                     </div>
@@ -746,7 +746,7 @@
                             <small class="text-muted">Bendung &amp; Pintu Air</small>
                         </div>
                         <div class="bws-check-wrap">
-                            <input type="checkbox" id="chkLayerBangunan" checked onchange="toggleCategoryLayer('bangunan', this.checked); event.stopPropagation();">
+                            <input type="checkbox" id="chkLayerBangunan" onchange="toggleCategoryLayer('bangunan', this.checked); event.stopPropagation();">
                             <span class="bws-green-badge"><i class="fas fa-check"></i></span>
                         </div>
                     </div>
@@ -867,11 +867,11 @@
                                     <span class="bws-layer-item-label">Lahan Potensial</span>
                                 </label>
                                 <label class="bws-layer-item-row">
-                                    <input type="checkbox" id="chkFloatingSaluran" class="bws-custom-check" checked onchange="toggleCategoryLayer('saluran', this.checked)">
+                                    <input type="checkbox" id="chkFloatingSaluran" class="bws-custom-check" onchange="toggleCategoryLayer('saluran', this.checked)">
                                     <span class="bws-layer-item-label">Jaringan Saluran</span>
                                 </label>
                                 <label class="bws-layer-item-row">
-                                    <input type="checkbox" id="chkFloatingBangunan" class="bws-custom-check" checked onchange="toggleCategoryLayer('bangunan', this.checked)">
+                                    <input type="checkbox" id="chkFloatingBangunan" class="bws-custom-check" onchange="toggleCategoryLayer('bangunan', this.checked)">
                                     <span class="bws-layer-item-label">Bangunan Air</span>
                                 </label>
                             </div>

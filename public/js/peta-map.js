@@ -152,8 +152,8 @@ syncMapZoomState();
 var layerBaku       = L.layerGroup().addTo(map);
 var layerFungsional = L.layerGroup().addTo(map);
 var layerPotensial  = L.layerGroup().addTo(map);
-var layerSaluran    = L.layerGroup().addTo(map);
-var layerBangunan   = L.layerGroup().addTo(map);
+var layerSaluran    = L.layerGroup();
+var layerBangunan   = L.layerGroup();
 var layerWsKapuas   = L.layerGroup();
 
 /* Fungsi Ganti Peta Dasar (Google Satellite, Google Streets, OpenStreetMap) */
