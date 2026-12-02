@@ -16,8 +16,8 @@
 <style>
     .studio-workspace {
         display: grid;
-        grid-template-columns: 300px minmax(0, 1fr);
-        gap: 18px;
+        grid-template-columns: 285px minmax(0, 1fr);
+        gap: 16px;
         align-items: stretch;
     }
 
@@ -25,10 +25,15 @@
         .studio-workspace {
             grid-template-columns: 1fr;
         }
+
+        .studio-sidebar,
+        .studio-map-area {
+            height: 560px;
+        }
     }
 
     .studio-sidebar {
-        height: clamp(560px, 68vh, 720px);
+        height: clamp(540px, 62vh, 800px);
         display: flex;
         flex-direction: column;
         background: #ffffff;
@@ -39,16 +44,18 @@
     }
 
     .studio-sidebar-header {
-        padding: 12px 14px 10px;
-        border-bottom: 1px solid #f1f5f9;
+        padding: 14px 14px 10px;
+        border-bottom: 1px solid #e2e8f0;
         background: #ffffff;
+        flex-shrink: 0;
     }
 
     .studio-sidebar-body {
         flex: 1;
+        min-height: 0;
         overflow-y: auto;
         padding: 10px;
-        background: #f8fafc;
+        background: #ffffff;
     }
 
     .studio-sidebar-body::-webkit-scrollbar {
@@ -171,7 +178,7 @@
     .cat-custom     { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
 
     .studio-map-area {
-        height: clamp(560px, 68vh, 720px);
+        height: clamp(540px, 62vh, 800px);
         display: flex;
         flex-direction: column;
         position: relative;
@@ -185,7 +192,8 @@
     .studio-map-topbar {
         background: #ffffff;
         border-bottom: 1px solid #e2e8f0;
-        padding: 8px 14px;
+        min-height: 42px;
+        padding: 7px 14px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -239,8 +247,9 @@
     }
 
     #adminPreviewMap {
-        height: 595px !important;
-        min-height: 595px !important;
+        flex: 1 1 auto;
+        height: auto !important;
+        min-height: 0 !important;
         width: 100% !important;
         position: relative;
         background: #f8fafc;
@@ -284,41 +293,132 @@
     }
 
     .layer-filter-btn {
-        font-size: 0.7rem;
-        font-weight: 700;
-        padding: 2.5px 8px;
-        border-radius: 12px;
-        border: 1px solid #cbd5e1;
-        background: #ffffff;
-        color: #475569;
-        cursor: pointer;
-        transition: all 0.15s ease;
-        white-space: nowrap;
-        flex-shrink: 0;
-    }
-    .layer-filter-btn.active {
-        background: #1d4ed8;
-        color: #ffffff;
-        border-color: #1d4ed8;
-    }
-
-    /* ── TAB FILTER KATEGORI (Halus, 1 Baris Tanpa Scrollbar Kaku) ── */
-    .layer-filter-scroll {
-        scrollbar-width: none;
-        -ms-overflow-style: none;
+        width: 100%;
+        min-height: 31px;
         display: flex;
         align-items: center;
-        gap: 4px;
-        overflow-x: auto;
-        white-space: nowrap;
-        flex-wrap: nowrap;
-        padding-bottom: 2px;
-        scroll-behavior: smooth;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 4px 8px;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: #334155;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        text-align: left;
     }
-    .layer-filter-scroll::-webkit-scrollbar {
-        display: none;
-        width: 0;
-        height: 0;
+    .layer-filter-btn.active {
+        background: #ecfdf5;
+        color: #047857;
+        border-color: #a7f3d0;
+        box-shadow: 0 1px 3px rgba(16, 185, 129, 0.08);
+    }
+
+    .layer-filter-btn:hover:not(.active) {
+        border-color: #86efac;
+        background: #f8fdf9;
+    }
+
+    .layer-filter-scroll {
+        display: grid;
+        gap: 4px;
+    }
+
+    .layer-filter-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0 0 5px;
+        color: #0f172a;
+        font-size: 0.7rem;
+        font-weight: 700;
+    }
+
+    .layer-filter-name {
+        display: inline-flex;
+        align-items: center;
+        min-width: 0;
+        gap: 8px;
+    }
+
+    .layer-filter-icon {
+        width: 22px;
+        height: 22px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        background: #f1f5f9;
+        color: #64748b;
+        font-size: 0.65rem;
+        flex-shrink: 0;
+    }
+
+    .layer-filter-btn.active .layer-filter-icon {
+        background: #d1fae5;
+        color: #047857;
+    }
+
+    .layer-filter-count {
+        color: #64748b;
+        font-size: 0.65rem;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .studio-sidebar-title {
+        color: #0f172a;
+        font-size: 0.88rem;
+        font-weight: 800;
+        line-height: 1.3;
+    }
+
+    .studio-sidebar-subtitle {
+        color: #64748b;
+        font-size: 0.68rem;
+        line-height: 1.45;
+        margin-top: 2px;
+    }
+
+    .studio-map-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #334155;
+        font-size: 0.76rem;
+        font-weight: 700;
+    }
+
+    .studio-map-title .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #10b981;
+        box-shadow: 0 0 0 3px #d1fae5;
+        flex-shrink: 0;
+    }
+
+    .studio-map-subtitle {
+        color: #64748b;
+        font-size: 0.65rem;
+        font-weight: 500;
+    }
+
+    .studio-map-summary {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #64748b;
+        font-size: 0.68rem;
+        white-space: nowrap;
+    }
+
+    .studio-map-summary strong {
+        color: #334155;
+        font-weight: 700;
     }
 
     /* ── SWATCH WARNA & LEGENDA PETA GIS PROFESIONAL ── */
@@ -791,51 +891,23 @@
 @endphp
 <div class="anim-fade-in">
 
-    <!-- Header & Judul Halaman dalam Card Bersih & Terpusat dengan Jarak Lega -->
-    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px 24px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03); text-align: center;">
-        <h5 class="font-weight-bold text-dark mb-1" style="letter-spacing: -0.2px; font-size: 1.25rem;">
-            Peta Spasial Daerah Irigasi
-        </h5>
-        <p class="text-muted mb-0" style="font-size: 0.84rem; max-width: 680px; margin: 0 auto;">
-            Pemantauan dan pemeriksaan data spasial jaringan irigasi kewenangan BWS Kalimantan I Pontianak.
-        </p>
-    </div>
-
-    <!-- KPI Ringkasan Status Spasial (2 Metrik Fungsional dengan Jarak Lega) -->
-    <div class="row" id="kpiSummaryRow" style="margin-left: -8px; margin-right: -8px; margin-bottom: 18px;">
-        <div class="col-md-6 mb-2 mb-md-0" style="padding-left: 8px; padding-right: 8px;">
-            <div class="kpi-mini-card" style="padding: 14px 16px;">
-                <div class="kpi-mini-icon text-primary bg-primary-light">
-                    <i class="fas fa-map"></i>
-                </div>
-                <div class="min-w-0">
-                    <div class="kpi-mini-label">Total Berkas Spasial</div>
-                    <div class="kpi-mini-val text-dark">{{ count($allFiles) }} <span class="kpi-mini-unit">Berkas</span></div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-6" style="padding-left: 8px; padding-right: 8px;">
-            <div class="kpi-mini-card" style="padding: 14px 16px;">
-                <div class="kpi-mini-icon text-success bg-success-light">
-                    <i class="fas fa-check-circle"></i>
-                </div>
-                <div class="min-w-0">
-                    <div class="kpi-mini-label">Layer Aktif di Peta</div>
-                    <div class="kpi-mini-val text-success" id="counterLayerNimbul">0 <span class="kpi-mini-unit">Aktif</span></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Wadah Studio Uji Coba: 2 Kolom Terpisah Rapi (Sidebar Pencarian + Peta) -->
+    <!-- Workspace peta dengan sidebar pencarian seperti tampilan peta publik -->
     <div class="studio-workspace">
 
             <!-- ── PANEL KIRI: PENCARIAN & DAFTAR DATA SPASIAL ── -->
             <div class="studio-sidebar" id="studioSidebarCol">
                 
                 <!-- Header Panel Pencarian -->
-                <div class="studio-sidebar-header" style="padding: 14px 14px 10px; background: #ffffff; border-bottom: 1px solid #e2e8f0;">
+                <div class="studio-sidebar-header">
+                    <div class="d-flex align-items-start justify-content-between mb-2">
+                        <div>
+                            <div class="studio-sidebar-title"><i class="fas fa-search text-primary mr-1"></i> Pencarian Data Irigasi</div>
+                            <div class="studio-sidebar-subtitle">Cari dan tampilkan data spasial pada peta.</div>
+                        </div>
+                        <span id="searchCountBadge" class="badge badge-light border text-muted px-2 py-1" style="font-size:0.62rem; white-space:nowrap;">
+                            {{ count($allFiles) }} Berkas
+                        </span>
+                    </div>
 
                     <!-- 1. Search Input File -->
                     <div class="position-relative mb-2">
@@ -866,20 +938,49 @@
                         </select>
                     </div>
 
-                    <!-- 3. Filter Kategori Tabs (1 Baris Rapi, Halus & Ber-Counter) -->
+                    <!-- 3. Filter kategori berformat daftar -->
+                    <div class="layer-filter-label">
+                        <span>Tampilkan kategori</span>
+                        <span class="text-muted font-weight-normal">Filter data</span>
+                    </div>
                     <div class="layer-filter-scroll">
-                        <button type="button" class="layer-filter-btn active" data-cat="all" onclick="filterByCategory('all', this)">Semua ({{ $catCounts['all'] }})</button>
-                        <button type="button" class="layer-filter-btn" data-cat="baku" onclick="filterByCategory('baku', this)">Baku ({{ $catCounts['baku'] }})</button>
-                        <button type="button" class="layer-filter-btn" data-cat="fungsional" onclick="filterByCategory('fungsional', this)">Fungsional ({{ $catCounts['fungsional'] }})</button>
-                        <button type="button" class="layer-filter-btn" data-cat="potensial" onclick="filterByCategory('potensial', this)">Potensial ({{ $catCounts['potensial'] }})</button>
-                        <button type="button" class="layer-filter-btn" data-cat="saluran" onclick="filterByCategory('saluran', this)">Saluran ({{ $catCounts['saluran'] }})</button>
-                        <button type="button" class="layer-filter-btn" data-cat="bangunan" onclick="filterByCategory('bangunan', this)">Bangunan ({{ $catCounts['bangunan'] }})</button>
-                        <button type="button" class="layer-filter-btn" data-cat="custom" onclick="filterByCategory('custom', this)">Kustom ({{ $catCounts['custom'] }})</button>
+                        <button type="button" class="layer-filter-btn active" data-cat="all" onclick="filterByCategory('all', this)" aria-pressed="true">
+                            <span class="layer-filter-name"><span class="layer-filter-icon"><i class="fas fa-layer-group"></i></span>Semua data</span>
+                            <span class="layer-filter-count">{{ $catCounts['all'] }}</span>
+                        </button>
+                        <button type="button" class="layer-filter-btn" data-cat="baku" onclick="filterByCategory('baku', this)" aria-pressed="false">
+                            <span class="layer-filter-name"><span class="layer-filter-icon cat-icon-baku"><i class="fas fa-seedling"></i></span>Lahan Baku</span>
+                            <span class="layer-filter-count">{{ $catCounts['baku'] }}</span>
+                        </button>
+                        <button type="button" class="layer-filter-btn" data-cat="fungsional" onclick="filterByCategory('fungsional', this)" aria-pressed="false">
+                            <span class="layer-filter-name"><span class="layer-filter-icon cat-icon-fungsional"><i class="fas fa-water"></i></span>Lahan Fungsional</span>
+                            <span class="layer-filter-count">{{ $catCounts['fungsional'] }}</span>
+                        </button>
+                        <button type="button" class="layer-filter-btn" data-cat="potensial" onclick="filterByCategory('potensial', this)" aria-pressed="false">
+                            <span class="layer-filter-name"><span class="layer-filter-icon cat-icon-potensial"><i class="fas fa-drafting-compass"></i></span>Lahan Potensial</span>
+                            <span class="layer-filter-count">{{ $catCounts['potensial'] }}</span>
+                        </button>
+                        <button type="button" class="layer-filter-btn" data-cat="saluran" onclick="filterByCategory('saluran', this)" aria-pressed="false">
+                            <span class="layer-filter-name"><span class="layer-filter-icon cat-icon-saluran"><i class="fas fa-route"></i></span>Jaringan Saluran</span>
+                            <span class="layer-filter-count">{{ $catCounts['saluran'] }}</span>
+                        </button>
+                        <button type="button" class="layer-filter-btn" data-cat="bangunan" onclick="filterByCategory('bangunan', this)" aria-pressed="false">
+                            <span class="layer-filter-name"><span class="layer-filter-icon cat-icon-bangunan"><i class="fas fa-industry"></i></span>Bangunan Air</span>
+                            <span class="layer-filter-count">{{ $catCounts['bangunan'] }}</span>
+                        </button>
+                        <button type="button" class="layer-filter-btn" data-cat="custom" onclick="filterByCategory('custom', this)" aria-pressed="false">
+                            <span class="layer-filter-name"><span class="layer-filter-icon cat-icon-custom"><i class="fas fa-shapes"></i></span>Layer Kustom</span>
+                            <span class="layer-filter-count">{{ $catCounts['custom'] }}</span>
+                        </button>
                     </div>
                 </div>
 
                 <!-- Body Panel: List Card File Interaktif (Urut Waktu Terbaru, Rapi, Berjarak Nyaman) -->
-                <div class="studio-sidebar-body" id="studioFileListContainer" style="flex: 1; min-height: 0; overflow-y: auto; padding: 12px 10px;">
+                <div class="studio-sidebar-body" id="studioFileListContainer">
+                    <div class="d-flex align-items-center justify-content-between mb-2 px-1">
+                        <span class="font-weight-bold text-dark" style="font-size:0.69rem;">Daftar berkas spasial</span>
+                        <span class="text-muted" style="font-size:0.64rem;">Pilih berkas untuk pratinjau</span>
+                    </div>
                     @forelse($allFiles as $file)
                     @php
                         $cleanTitle = formatDirTitle($file['name'], $file['category']);
@@ -955,11 +1056,16 @@
 
                 <!-- Map Studio Topbar -->
                 <div class="studio-map-topbar">
-                    <div class="d-flex align-items-center" style="gap: 8px;">
-                        <span class="text-muted small d-none d-sm-inline" style="font-size: 0.74rem;">Koordinat Kursor:</span>
-                        <code class="px-1.5 py-0.5 rounded bg-light border text-primary small font-weight-bold" id="cursorCoordDisplay" style="font-size: 0.74rem;">
-                            -0.15000, 109.85000
-                        </code>
+                    <div>
+                        <div class="studio-map-title">
+                            <span class="status-dot"></span>
+                            <span>Peta Daerah Irigasi</span>
+                            <span class="studio-map-subtitle d-none d-sm-inline">/ Seluruh Kalimantan Barat</span>
+                        </div>
+                    </div>
+                    <div class="studio-map-summary">
+                        <span class="d-none d-md-inline">Kursor: <code class="text-primary font-weight-bold" id="cursorCoordDisplay">-0.15000, 109.85000</code></span>
+                        <span class="border-left pl-2"><strong id="counterLayerNimbul">0 <span class="text-muted" style="font-size:0.65rem;">Aktif</span></strong></span>
                     </div>
                 </div>
 
@@ -1932,8 +2038,12 @@
     // Filter Kategori Tab
     function filterByCategory(cat, btnEl) {
         var buttons = document.querySelectorAll('.layer-filter-btn');
-        buttons.forEach(function(b) { b.classList.remove('active'); });
+        buttons.forEach(function(b) {
+            b.classList.remove('active');
+            b.setAttribute('aria-pressed', 'false');
+        });
         btnEl.classList.add('active');
+        btnEl.setAttribute('aria-pressed', 'true');
         btnEl.setAttribute('data-cat', cat);
 
         studioCurrentPage = 1;
