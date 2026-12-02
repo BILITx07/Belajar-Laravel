@@ -189,7 +189,7 @@ Route::get('/geojson-data/{fileName}', function (string $fileName) {
     }
 
     return response()->file($filePath, [
-        'Content-Type' => 'application/geo+json',
+        'Content-Type' => 'application/json',
         'X-Content-Type-Options' => 'nosniff',
     ]);
 })->where('fileName', '[^/]+')->name('geojson.data');

@@ -1509,7 +1509,16 @@
         if (data.crs && data.crs.properties && data.crs.properties.name) wkid = String(data.crs.properties.name);
         else if (data.spatialReference) wkid = data.spatialReference.wkid || data.spatialReference.latestWkid;
 
-        if (data.type === 'FeatureCollection' && Array.isArray(data.features)) {
+        var isGeoJsonFeatureCollection = data.type === 'FeatureCollection' &&
+            Array.isArray(data.features) &&
+            data.features.every(function(feature) {
+                return feature && feature.type === 'Feature' &&
+                    (feature.geometry === null ||
+                        (feature.geometry && typeof feature.geometry.type === 'string' &&
+                            Array.isArray(feature.geometry.coordinates)));
+            });
+
+        if (isGeoJsonFeatureCollection) {
             data.features.forEach(function(f) {
                 if (f.geometry && f.geometry.coordinates) {
                     f.geometry.coordinates = previewTransformCoords(f.geometry.coordinates, f.geometry.type, wkid);

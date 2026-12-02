@@ -12,7 +12,7 @@ class GeojsonDeliveryTest extends TestCase
         $response = $this->get('/geojson-data/Baku_DIR_SEBANGKAU.json');
 
         $response->assertOk()
-            ->assertHeader('Content-Type', 'application/geo+json');
+            ->assertHeader('Content-Type', 'application/json');
 
         $this->assertInstanceOf(BinaryFileResponse::class, $response->baseResponse);
         $this->assertSame(
