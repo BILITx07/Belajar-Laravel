@@ -218,31 +218,351 @@
         transform: translateX(3px);
         color: #ffffff;
     }
+
+    .dashboard-intro {
+        margin-bottom: 18px;
+    }
+
+    .dashboard-page .admin-main-container {
+        margin: 0 auto;
+        max-width: 1600px;
+        padding: 24px clamp(20px, 3vw, 48px) 40px;
+        width: 100%;
+    }
+
+    .dashboard-page .bws-topbar-primary {
+        border-bottom: 1px solid #e8edf4;
+        height: 64px;
+        min-height: 64px;
+        padding: 0 24px;
+    }
+
+    .dashboard-page .bws-topbar-primary > .d-flex:first-child > .d-none.d-md-flex,
+    .dashboard-page #adminLiveClockBadge,
+    .dashboard-page .bws-topbar-primary .bws-action-icon[title="Layar Penuh"] {
+        display: none !important;
+    }
+
+    .dashboard-page .bws-topbar-primary > .d-flex:first-child::after {
+        color: #64748b;
+        content: "SIPDIRA  /  Ringkasan Spasial";
+        font-size: 0.72rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .dashboard-page .bws-sidebar-brand {
+        height: 64px;
+        padding: 0 14px;
+    }
+
+    .dashboard-page .bws-sidebar-brand .logo-frame {
+        height: 30px;
+        margin-right: 8px;
+        width: 30px;
+    }
+
+    .dashboard-page .bws-sidebar-brand .logo-frame img {
+        height: 28px !important;
+        width: 28px !important;
+    }
+
+    .dashboard-page .bws-sidebar-brand-title {
+        font-size: 0.88rem;
+        letter-spacing: 1px;
+    }
+
+    .dashboard-page .bws-sidebar-brand-sub {
+        font-size: 0.55rem;
+        letter-spacing: 1px;
+    }
+
+    .dashboard-page .bws-sidebar-instansi-badge {
+        font-size: 0.52rem;
+        letter-spacing: 0.2px;
+        padding: 10px 12px 4px;
+    }
+
+    .dashboard-page .bws-sidebar-nav-scroll {
+        padding: 8px 9px 20px;
+    }
+
+    .dashboard-page .bws-sidebar-section-title {
+        font-size: 0.58rem;
+        letter-spacing: 1px;
+        padding: 14px 9px 6px;
+    }
+
+    .dashboard-page .bws-sidebar-nav-item {
+        border-radius: 8px;
+        font-size: 0.69rem;
+        gap: 8px;
+        margin-bottom: 4px;
+        padding: 10px 9px;
+    }
+
+    .dashboard-page .bws-sidebar-icon {
+        font-size: 0.82rem;
+        width: 18px;
+    }
+
+    .dashboard-page .bws-sidebar-footer {
+        padding: 10px;
+    }
+
+    .dashboard-page .anim-fade-in {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .dashboard-page .dashboard-intro { order: 1; }
+    .dashboard-page .dashboard-banner { order: 2; }
+    .dashboard-page .dashboard-primary-metrics { order: 3; }
+    .dashboard-page .dashboard-map-row { order: 4; }
+    .dashboard-page .dashboard-table-panel { order: 5; }
+    .dashboard-page .dashboard-analytics-row { order: 6; }
+
+    @media (min-width: 992px) {
+        .dashboard-page .bws-sidebar {
+            width: 180px;
+        }
+
+        .dashboard-page .admin-main-body {
+            margin-left: 180px;
+        }
+
+        .dashboard-page .bws-sidebar-collapsed .bws-sidebar {
+            width: 72px;
+        }
+
+        .dashboard-page .bws-sidebar-collapsed .admin-main-body {
+            margin-left: 72px;
+        }
+    }
+
+    .dashboard-eyebrow {
+        color: #64748b;
+        font-size: 0.68rem;
+        font-weight: 800;
+        letter-spacing: 1.15px;
+        margin-bottom: 6px;
+    }
+
+    .dashboard-intro h1 {
+        color: #0f172a;
+        font-size: clamp(1.35rem, 2vw, 1.65rem);
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        margin: 0;
+    }
+
+    .dashboard-banner {
+        align-items: center;
+        background: linear-gradient(120deg, #10143a 0%, #202c69 100%);
+        border: 1px solid rgba(250, 214, 5, 0.28);
+        border-radius: 15px;
+        box-shadow: 0 8px 24px rgba(16, 20, 58, 0.12);
+        color: #fff;
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 18px;
+        min-height: 104px;
+        overflow: hidden;
+        padding: 20px 24px;
+        position: relative;
+    }
+
+    .dashboard-banner::after {
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 50%;
+        content: "";
+        height: 190px;
+        position: absolute;
+        right: 7%;
+        top: -110px;
+        width: 190px;
+    }
+
+    .dashboard-banner-copy,
+    .dashboard-banner-meta {
+        position: relative;
+        z-index: 1;
+    }
+
+    .dashboard-banner-badge {
+        align-items: center;
+        background: rgba(255, 255, 255, 0.12);
+        border-radius: 999px;
+        color: #d1fae5;
+        display: inline-flex;
+        font-size: 0.63rem;
+        font-weight: 800;
+        gap: 7px;
+        letter-spacing: 0.6px;
+        margin-bottom: 9px;
+        padding: 5px 10px;
+    }
+
+    .dashboard-banner-badge::before {
+        background: #34d399;
+        border-radius: 50%;
+        content: "";
+        height: 7px;
+        width: 7px;
+    }
+
+    .dashboard-banner h2 {
+        color: #fff;
+        font-size: 1.05rem;
+        font-weight: 800;
+        margin: 0 0 4px;
+    }
+
+    .dashboard-banner p {
+        color: #cbd5e1;
+        font-size: 0.74rem;
+        margin: 0;
+    }
+
+    .dashboard-banner-meta {
+        border-left: 1px solid rgba(255, 255, 255, 0.2);
+        min-width: 190px;
+        padding-left: 22px;
+    }
+
+    .dashboard-banner-meta span {
+        color: #cbd5e1;
+        display: block;
+        font-size: 0.64rem;
+        letter-spacing: 0.7px;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+    }
+
+    .dashboard-banner-meta strong {
+        color: #fff;
+        display: block;
+        font-size: 0.88rem;
+    }
+
+    .dashboard-primary-metrics .col-xl-3 {
+        margin-bottom: 14px;
+    }
+
+    .dashboard-primary-metrics .siperisda-card {
+        min-height: 112px;
+    }
+
+    .dashboard-section-row {
+        margin-bottom: 16px;
+    }
+
+    .dashboard-panel-card {
+        border-radius: 14px;
+        box-shadow: 0 3px 14px rgba(15, 23, 42, 0.045);
+    }
+
+    .dashboard-panel-card .panel-card-header {
+        min-height: 62px;
+        padding: 14px 18px;
+    }
+
+    .dashboard-panel-card .panel-card-title {
+        color: #0f172a;
+        font-size: 0.88rem;
+    }
+
+    .dashboard-map-panel #map-preview {
+        height: 355px;
+        border-radius: 10px;
+    }
+
+    .dashboard-donut-panel .panel-card-body {
+        padding: 14px 17px;
+    }
+
+    .dashboard-donut-panel .dashboard-donut-chart {
+        height: 205px;
+        position: relative;
+        width: 100%;
+    }
+
+    .dashboard-secondary-metrics {
+        align-items: center;
+        background: #f8fafc;
+        border: 1px solid #edf1f5;
+        border-radius: 9px;
+        display: flex;
+        justify-content: space-between;
+        margin-top: 12px;
+        padding: 10px 12px;
+    }
+
+    .dashboard-secondary-metrics span {
+        color: #64748b;
+        display: block;
+        font-size: 0.65rem;
+    }
+
+    .dashboard-secondary-metrics strong {
+        color: #0f172a;
+        display: block;
+        font-size: 0.86rem;
+        margin-top: 2px;
+    }
+
+    .dashboard-secondary-metrics a {
+        color: #1d4ed8;
+        font-size: 0.68rem;
+        font-weight: 700;
+    }
+
+    .dashboard-activity-list {
+        max-height: 350px;
+        overflow-y: auto;
+    }
+
+    @media (max-width: 767.98px) {
+        .dashboard-page .admin-main-container {
+            padding: 20px 16px 32px;
+        }
+
+        .dashboard-page .bws-topbar-primary {
+            padding: 0 14px;
+        }
+
+        .dashboard-page .bws-topbar-primary > .d-flex:first-child::after {
+            font-size: 0.65rem;
+        }
+
+        .dashboard-banner {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 14px;
+            padding: 18px;
+        }
+
+        .dashboard-banner-meta {
+            border-left: 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            min-width: 0;
+            padding: 12px 0 0;
+            width: 100%;
+        }
+
+        .dashboard-map-panel #map-preview {
+            height: 300px;
+        }
+    }
 </style>
 @endpush
 
 @section('content')
 <div class="anim-fade-in">
-
-    <!-- ═══ HEADER BREADCRUMB & AKSI CEPAT (PERSIS REFERENSI FEWS BWS) ═══ -->
-    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between mb-4 pb-1" style="gap: 14px;">
-        <div>
-            <div class="d-flex align-items-center" style="gap: 10px;">
-                <h4 class="font-weight-bold mb-0" style="letter-spacing: 0.4px; font-size: 1.15rem; color: #1e293b;">
-                    DASHBOARD UTAMA
-                </h4>
-                <span class="d-inline-flex align-items-center" style="gap: 7px; padding: 3px 12px; border-radius: 20px; background: #f8fafc; border: 1.5px solid #cbd5e1; box-shadow: 0 1px 3px rgba(15,23,42,0.04);">
-                    <span style="width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 6px rgba(16,185,129,0.8); display: inline-block;"></span>
-                    <span style="font-size: 0.74rem; font-weight: 800; color: #10143a; letter-spacing: 0.4px;">SIPDIRA</span>
-                    <span style="color: #cbd5e1; font-size: 0.7rem;">&bull;</span>
-                    <span style="font-size: 0.74rem; font-weight: 700; color: #d97706; letter-spacing: 0.3px;">BWSK I</span>
-                </span>
-            </div>
-            <p class="text-muted small mb-0 mt-1" style="font-size: 0.82rem;">
-                Monitoring Spasial Sistem Informasi Peta Daerah Irigasi BWS Kalimantan I Pontianak
-            </p>
-        </div>
-
+    <div class="dashboard-intro">
+        <div class="dashboard-eyebrow">{{ now()->locale('id')->translatedFormat('l, d F Y') }}</div>
+        <h1>Selamat datang, {{ Auth::user()->name }} 👋</h1>
+        <p class="text-muted small mb-0 mt-1">Ringkasan kondisi daerah irigasi dan data spasial Kalimantan Barat.</p>
     </div>
 
     <!-- Flash Alerts -->
@@ -270,10 +590,21 @@
     </div>
     @endif
 
-    <!-- ═══ 1. ENAM KARTU METRIK EKSEKUTIF BERSIH & MEWAH (PU CLEAN PALETTE) ═══ -->
-    <div class="row mb-4" style="row-gap: 16px;">
-        <!-- Card 1: Total Layer Spasial -->
-        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6">
+    <section class="dashboard-banner" aria-label="Ringkasan kondisi data">
+        <div class="dashboard-banner-copy">
+            <span class="dashboard-banner-badge">DATA SPASIAL TERHUBUNG</span>
+            <h2>Kondisi irigasi Kalimantan Barat</h2>
+            <p>Pantau cakupan data dan sebaran daerah irigasi dari satu tampilan.</p>
+        </div>
+        <div class="dashboard-banner-meta">
+            <span>Cakupan wilayah</span>
+            <strong>{{ count($lokasi) }} Daerah Irigasi</strong>
+        </div>
+    </section>
+
+    <!-- Metrik utama -->
+    <div class="row dashboard-primary-metrics">
+        <div class="col-xl-3 col-md-6 col-6">
             <a href="{{ Auth::user()->isSuperAdmin() ? route('admin.kelola-gis') : route('admin.submissions.index') }}" class="text-decoration-none text-reset d-block h-100" title="{{ Auth::user()->isSuperAdmin() ? 'Klik untuk Kelola & Upload File Spasial' : 'Klik untuk Ajukan File Spasial Baru' }}">
                 <div class="siperisda-card h-100">
                     <div class="siperisda-body">
@@ -292,9 +623,7 @@
                 </div>
             </a>
         </div>
-
-        <!-- Card 2: Lahan Baku -->
-        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6">
+        <div class="col-xl-3 col-md-6 col-6">
             <div class="siperisda-card h-100">
                 <div class="siperisda-body">
                     <div class="siperisda-card-top">
@@ -311,9 +640,7 @@
                 </div>
             </div>
         </div>
-
-        <!-- Card 3: Lahan Fungsional -->
-        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6">
+        <div class="col-xl-3 col-md-6 col-6">
             <div class="siperisda-card h-100">
                 <div class="siperisda-body">
                     <div class="siperisda-card-top">
@@ -330,9 +657,7 @@
                 </div>
             </div>
         </div>
-
-        <!-- Card 4: Total Daerah Irigasi -->
-        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6">
+        <div class="col-xl-3 col-md-6 col-6">
             <div class="siperisda-card h-100">
                 <div class="siperisda-body">
                     <div class="siperisda-card-top">
@@ -349,137 +674,21 @@
                 </div>
             </div>
         </div>
-
-        <!-- Card 5: Jaringan & Bangunan Air -->
-        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6">
-            <div class="siperisda-card h-100">
-                <div class="siperisda-body">
-                    <div class="siperisda-card-top">
-                        <span class="siperisda-label">Infrastruktur</span>
-                        <div class="siperisda-icon-box" style="background: rgba(13, 148, 136, 0.09); color: #0d9488;">
-                            <i class="fas fa-archway"></i>
-                        </div>
-                    </div>
-                    <div class="siperisda-value">{{ ($stats['categories']['saluran'] ?? 0) + ($stats['categories']['bangunan'] ?? 0) }}<span class="siperisda-unit">Objek</span></div>
-                </div>
-                <div class="siperisda-footer">
-                    <span>Saluran &amp; Bangunan Air</span>
-                    <i class="fas fa-stream" style="color: #0d9488;"></i>
-                </div>
-            </div>
-        </div>
-
-        <!-- Card 6: Petugas Sistem -->
-        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6">
-            @if(Auth::check() && Auth::user()->isSuperAdmin())
-            <a href="{{ route('users.index') }}" class="text-decoration-none text-reset d-block h-100" title="Kelola Akun Petugas Sistem (Khusus Super Admin)">
-                <div class="siperisda-card h-100" style="transition: transform 0.2s, box-shadow 0.2s;">
-                    <div class="siperisda-body">
-                        <div class="siperisda-card-top">
-                            <span class="siperisda-label">Petugas Sistem</span>
-                            <div class="siperisda-icon-box" style="background: rgba(16, 20, 58, 0.08); color: #10143a;">
-                                <i class="fas fa-user-shield"></i>
-                            </div>
-                        </div>
-                        <div class="siperisda-value">{{ $totalUsers ?? 2 }}<span class="siperisda-unit">Akun</span></div>
-                    </div>
-                    <div class="siperisda-footer" style="color: #1d4ed8; font-weight: 600;">
-                        <span>Kelola Pengguna &rarr;</span>
-                        <i class="fas fa-users-cog"></i>
-                    </div>
-                </div>
-            </a>
-            @else
-            <div class="siperisda-card h-100">
-                <div class="siperisda-body">
-                    <div class="siperisda-card-top">
-                        <span class="siperisda-label">Petugas Sistem</span>
-                        <div class="siperisda-icon-box" style="background: rgba(100, 116, 139, 0.1); color: #475569;">
-                            <i class="fas fa-user-shield"></i>
-                        </div>
-                    </div>
-                    <div class="siperisda-value">{{ $totalUsers ?? 2 }}<span class="siperisda-unit">Akun</span></div>
-                </div>
-                <div class="siperisda-footer">
-                    <span>Super Admin &amp; Staff</span>
-                    <i class="fas fa-shield-alt text-secondary"></i>
-                </div>
-            </div>
-            @endif
-        </div>
     </div>
 
-    <!-- ═══ 2. GRAFIK ANALITIK SPASIAL (PERSIS REFERENSI 1: SIPERISDA DENGAN CHART.JS) ═══ -->
-    <div class="row mb-4" style="row-gap: 16px;">
-        <!-- Grafik 1: Perbandingan Luas Lahan Baku vs Fungsional per Kabupaten -->
-        <div class="col-xl-8 col-lg-7">
-            <div class="dashboard-panel-card h-100 mb-0">
-                <div class="panel-card-header">
-                    <h5 class="panel-card-title">
-                        <i class="fas fa-chart-bar text-primary"></i>
-                        <span>Sebaran Luas Lahan Baku vs Fungsional per Kabupaten</span>
-                    </h5>
-                    <span class="badge badge-light border text-muted px-2 py-1 small">Satuan: Hektare (Ha)</span>
-                </div>
-                <div class="panel-card-body">
-                    <div style="position: relative; height: 320px; width: 100%;">
-                        <canvas id="chartLuasPerKabupaten"></canvas>
-                    </div>
-                    <div class="d-flex align-items-center justify-content-center mt-3 pt-2 border-top" style="gap: 20px; font-size: 0.8rem;">
-                        <span class="d-flex align-items-center"><span style="width:12px; height:12px; background:#10b981; border-radius:3px; display:inline-block; margin-right:6px;"></span> Lahan Baku Siap Tanam</span>
-                        <span class="d-flex align-items-center"><span style="width:12px; height:12px; background:#2563eb; border-radius:3px; display:inline-block; margin-right:6px;"></span> Lahan Fungsional Teraliri</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Grafik 2: Komposisi Layer Spasial GIS (Doughnut Chart) -->
-        <div class="col-xl-4 col-lg-5">
-            <div class="dashboard-panel-card h-100 mb-0">
-                <div class="panel-card-header">
-                    <h5 class="panel-card-title">
-                        <i class="fas fa-chart-pie text-warning"></i>
-                        <span>Komposisi Layer Spasial</span>
-                    </h5>
-                    <span class="badge badge-light border text-muted px-2 py-1 small">{{ $stats['total_files'] ?? 57 }} File</span>
-                </div>
-                <div class="panel-card-body">
-                    <div style="position: relative; height: 260px; width: 100%;">
-                        <canvas id="chartKategoriGIS"></canvas>
-                    </div>
-                    <!-- Badges Legend -->
-                    <div class="mt-3 pt-2 border-top" style="font-size: 0.78rem;">
-                        <div class="row no-gutters text-muted">
-                            <div class="col-6 mb-1"><span class="badge badge-dot mr-1" style="background:#059669;width:8px;height:8px;display:inline-block;border-radius:50%;"></span> Baku: <strong>{{ $stats['categories']['baku'] ?? 0 }}</strong></div>
-                            <div class="col-6 mb-1"><span class="badge badge-dot mr-1" style="background:#1d4ed8;width:8px;height:8px;display:inline-block;border-radius:50%;"></span> Fungsional: <strong>{{ $stats['categories']['fungsional'] ?? 0 }}</strong></div>
-                            <div class="col-6 mb-1"><span class="badge badge-dot mr-1" style="background:#f59e0b;width:8px;height:8px;display:inline-block;border-radius:50%;"></span> Potensial: <strong>{{ $stats['categories']['potensial'] ?? 0 }}</strong></div>
-                            <div class="col-6 mb-1"><span class="badge badge-dot mr-1" style="background:#0284c7;width:8px;height:8px;display:inline-block;border-radius:50%;"></span> Saluran: <strong>{{ $stats['categories']['saluran'] ?? 0 }}</strong></div>
-                            <div class="col-6 mb-1"><span class="badge badge-dot mr-1" style="background:#0d9488;width:8px;height:8px;display:inline-block;border-radius:50%;"></span> Bangunan: <strong>{{ $stats['categories']['bangunan'] ?? 0 }}</strong></div>
-                            <div class="col-6 mb-1"><span class="badge badge-dot mr-1" style="background:#64748b;width:8px;height:8px;display:inline-block;border-radius:50%;"></span> WS Kapuas: <strong>{{ $stats['categories']['ws_kapuas'] ?? 0 }}</strong></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ═══ 3. PREVIEW PETA GIS & LOG AKTIVITAS AUDIT (DOKUMENTASI LAPORAN MAGANG) ═══ -->
-    <div class="row">
-        <!-- Kolom Kiri: Peta Interaktif Ringkas & Quick Focus -->
-        <div class="{{ Auth::check() && (Auth::user()->isSuperAdmin() || Auth::user()->role === 'superadmin') ? 'col-xl-7 col-lg-6' : 'col-12' }}">
-            <div class="dashboard-panel-card">
+    <div class="row dashboard-section-row dashboard-map-row">
+        <div class="col-xl-8 col-lg-7 mb-3 mb-lg-0">
+            <div class="dashboard-panel-card dashboard-map-panel h-100 mb-0">
                 <div class="panel-card-header flex-wrap" style="gap: 10px;">
-                    <div class="d-flex align-items-center" style="gap: 8px;">
-                        <h5 class="panel-card-title">
-                            <i class="fas fa-map text-success"></i>
-                            <span>Preview Sebaran Spasial DIR Kalbar</span>
-                        </h5>
+                    <div>
+                        <h5 class="panel-card-title"><i class="fas fa-map text-success"></i> Sebaran Spasial Daerah Irigasi</h5>
+                        <small class="text-muted" style="font-size: 0.7rem;">Pilih wilayah untuk melihat lokasi pada peta.</small>
                     </div>
                     <div class="d-flex align-items-center flex-wrap" style="gap: 6px;">
                         <button type="button" class="btn-focus-pill" onclick="panToRegion(-1.8, 110.0, 8, this)">Ketapang</button>
                         <button type="button" class="btn-focus-pill" onclick="panToRegion(-0.4, 109.5, 9, this)">Kubu Raya</button>
                         <button type="button" class="btn-focus-pill" onclick="panToRegion(1.3, 109.3, 9, this)">Sambas</button>
-                        <button type="button" class="btn-focus-pill active" onclick="panToRegion(0.0, 109.8, 7, this)">Semua Kalbar</button>
+                        <button type="button" class="btn-focus-pill active" onclick="panToRegion(0.0, 109.8, 7, this)">Semua</button>
                     </div>
                 </div>
                 <div class="panel-card-body p-2">
@@ -487,22 +696,73 @@
                 </div>
             </div>
         </div>
+        <div class="col-xl-4 col-lg-5">
+            <div class="dashboard-panel-card dashboard-donut-panel h-100 mb-0">
+                <div class="panel-card-header">
+                    <div>
+                        <h5 class="panel-card-title"><i class="fas fa-chart-pie text-warning"></i> Komposisi Layer</h5>
+                        <small class="text-muted" style="font-size: 0.7rem;">Distribusi data spasial terdaftar</small>
+                    </div>
+                    <span class="badge badge-light border text-muted px-2 py-1 small">{{ $stats['total_files'] ?? count($geojsonFiles) }} File</span>
+                </div>
+                <div class="panel-card-body">
+                    <div class="dashboard-donut-chart"><canvas id="chartKategoriGIS"></canvas></div>
+                    <div class="row no-gutters text-muted border-top pt-2" style="font-size: 0.7rem;">
+                        <div class="col-6 mb-1"><span class="badge badge-dot mr-1" style="background:#059669;width:8px;height:8px;display:inline-block;border-radius:50%;"></span> Baku: <strong>{{ $stats['categories']['baku'] ?? 0 }}</strong></div>
+                        <div class="col-6 mb-1"><span class="badge badge-dot mr-1" style="background:#1d4ed8;width:8px;height:8px;display:inline-block;border-radius:50%;"></span> Fungsional: <strong>{{ $stats['categories']['fungsional'] ?? 0 }}</strong></div>
+                        <div class="col-6 mb-1"><span class="badge badge-dot mr-1" style="background:#f59e0b;width:8px;height:8px;display:inline-block;border-radius:50%;"></span> Potensial: <strong>{{ $stats['categories']['potensial'] ?? 0 }}</strong></div>
+                        <div class="col-6 mb-1"><span class="badge badge-dot mr-1" style="background:#0284c7;width:8px;height:8px;display:inline-block;border-radius:50%;"></span> Saluran: <strong>{{ $stats['categories']['saluran'] ?? 0 }}</strong></div>
+                        <div class="col-6 mb-1"><span class="badge badge-dot mr-1" style="background:#0d9488;width:8px;height:8px;display:inline-block;border-radius:50%;"></span> Bangunan: <strong>{{ $stats['categories']['bangunan'] ?? 0 }}</strong></div>
+                        <div class="col-6 mb-1"><span class="badge badge-dot mr-1" style="background:#64748b;width:8px;height:8px;display:inline-block;border-radius:50%;"></span> WS Kapuas: <strong>{{ $stats['categories']['ws_kapuas'] ?? 0 }}</strong></div>
+                    </div>
+                    <div class="dashboard-secondary-metrics">
+                        <div><span>Infrastruktur</span><strong>{{ ($stats['categories']['saluran'] ?? 0) + ($stats['categories']['bangunan'] ?? 0) }} objek</strong></div>
+                        <div class="text-right">
+                            <span>Petugas</span>
+                            @if(Auth::check() && Auth::user()->isSuperAdmin())
+                                <a href="{{ route('users.index') }}">{{ $totalUsers ?? 0 }} akun · Kelola</a>
+                            @else
+                                <strong>{{ $totalUsers ?? 0 }} akun</strong>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row dashboard-section-row dashboard-analytics-row">
+        <div class="{{ Auth::check() && (Auth::user()->isSuperAdmin() || Auth::user()->role === 'superadmin') ? 'col-xl-7 col-lg-6' : 'col-12' }} mb-3 mb-lg-0">
+            <div class="dashboard-panel-card h-100 mb-0">
+                <div class="panel-card-header">
+                    <div>
+                        <h5 class="panel-card-title"><i class="fas fa-chart-bar text-primary"></i> Luas Baku &amp; Fungsional per Kabupaten</h5>
+                        <small class="text-muted" style="font-size: 0.7rem;">Perbandingan luas lahan dalam hektare.</small>
+                    </div>
+                    <span class="badge badge-light border text-muted px-2 py-1 small">Hektare</span>
+                </div>
+                <div class="panel-card-body">
+                    <div style="position: relative; height: 250px; width: 100%;"><canvas id="chartLuasPerKabupaten"></canvas></div>
+                    <div class="d-flex align-items-center justify-content-center mt-2 pt-2 border-top flex-wrap" style="gap: 16px; font-size: 0.7rem;">
+                        <span class="d-flex align-items-center"><span style="width:10px;height:10px;background:#10b981;border-radius:3px;display:inline-block;margin-right:6px;"></span> Lahan Baku</span>
+                        <span class="d-flex align-items-center"><span style="width:10px;height:10px;background:#2563eb;border-radius:3px;display:inline-block;margin-right:6px;"></span> Lahan Fungsional</span>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         @if(Auth::check() && (Auth::user()->isSuperAdmin() || Auth::user()->role === 'superadmin'))
-        <!-- Kolom Kanan: Log Aktivitas Sistem (Khusus Super Admin) -->
         <div class="col-xl-5 col-lg-6">
-            <div class="dashboard-panel-card">
+            <div class="dashboard-panel-card h-100 mb-0">
                 <div class="panel-card-header">
-                    <h5 class="panel-card-title">
-                        <i class="fas fa-history text-info"></i>
-                        <span>Riwayat Aktivitas Petugas</span>
-                    </h5>
-                    <a href="{{ route('admin.activity-logs') }}" class="small font-weight-bold text-primary">
-                        Semua Log Aktivitas &raquo;
-                    </a>
+                    <div>
+                        <h5 class="panel-card-title"><i class="fas fa-history text-info"></i> Aktivitas Terbaru</h5>
+                        <small class="text-muted" style="font-size: 0.7rem;">Catatan aktivitas petugas sistem</small>
+                    </div>
+                    <a href="{{ route('admin.activity-logs') }}" class="small font-weight-bold text-primary">Semua log &raquo;</a>
                 </div>
-                <div class="panel-card-body p-0">
-                    <div class="list-group list-group-flush" style="font-size: 0.84rem;">
+                <div class="panel-card-body p-0 dashboard-activity-list">
+                    <div class="list-group list-group-flush" style="font-size: 0.8rem;">
                         @forelse($recentActivities as $act)
                             @php
                                 $badgeStyle = match($act['action'] ?? 'update') {
@@ -513,29 +773,20 @@
                                 };
                             @endphp
                             <div class="list-group-item d-flex align-items-start px-3 py-3 border-bottom">
-                                <div class="rounded-circle d-flex align-items-center justify-content-center mr-3 flex-shrink-0 mt-1" 
-                                     style="width: 32px; height: 32px; background: {{ $badgeStyle['bg'] }}; color: {{ $badgeStyle['color'] }}; font-size: 13px;">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center mr-3 flex-shrink-0 mt-1" style="width:32px;height:32px;background:{{ $badgeStyle['bg'] }};color:{{ $badgeStyle['color'] }};font-size:13px;">
                                     <i class="fas {{ $badgeStyle['icon'] }}"></i>
                                 </div>
                                 <div class="flex-grow-1">
                                     <div class="d-flex align-items-center justify-content-between mb-1">
-                                        <span class="font-weight-bold text-dark" style="font-size: 0.85rem;">{{ $act['user'] ?? 'Petugas' }}</span>
-                                        <span class="badge font-weight-bold px-2 py-1" style="background: {{ $badgeStyle['bg'] }}; color: {{ $badgeStyle['color'] }}; font-size: 0.68rem; border-radius: 6px;">
-                                            {{ $badgeStyle['label'] }}
-                                        </span>
+                                        <span class="font-weight-bold text-dark" style="font-size:0.8rem;">{{ $act['user'] ?? 'Petugas' }}</span>
+                                        <span class="badge font-weight-bold px-2 py-1" style="background:{{ $badgeStyle['bg'] }};color:{{ $badgeStyle['color'] }};font-size:0.65rem;border-radius:6px;">{{ $badgeStyle['label'] }}</span>
                                     </div>
-                                    <div class="text-secondary small mb-1" style="line-height: 1.35; font-size: 0.8rem;">
-                                        {{ $act['description'] ?? '-' }}
-                                    </div>
-                                    <div class="text-muted" style="font-size: 0.72rem;">
-                                        <i class="far fa-clock mr-1"></i>{{ \Carbon\Carbon::parse($act['time'])->locale('id')->diffForHumans() }}
-                                    </div>
+                                    <div class="text-secondary small mb-1" style="line-height:1.35;font-size:0.75rem;">{{ $act['description'] ?? '-' }}</div>
+                                    <div class="text-muted" style="font-size:0.68rem;"><i class="far fa-clock mr-1"></i>{{ \Carbon\Carbon::parse($act['time'])->locale('id')->diffForHumans() }}</div>
                                 </div>
                             </div>
                         @empty
-                            <div class="p-4 text-center text-muted small">
-                                <i class="fas fa-check-circle text-success mr-1"></i> Belum ada aktivitas tercatat.
-                            </div>
+                            <div class="p-4 text-center text-muted small"><i class="fas fa-check-circle text-success mr-1"></i> Belum ada aktivitas tercatat.</div>
                         @endforelse
                     </div>
                 </div>
@@ -543,10 +794,9 @@
         </div>
         @endif
     </div>
-    </div>
 
     <!-- ═══ 4. TABEL REKAPITULASI EKSEKUTIF DAERAH IRIGASI (STANDAR BWS KALIMANTAN I) ═══ -->
-    <div class="dashboard-panel-card">
+    <div class="dashboard-panel-card dashboard-table-panel">
         <div class="panel-card-header d-flex flex-column flex-sm-row justify-content-between align-items-sm-center" style="gap: 12px;">
             <div>
                 <h5 class="panel-card-title mb-1">

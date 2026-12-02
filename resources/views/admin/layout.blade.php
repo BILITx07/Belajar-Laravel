@@ -837,7 +837,7 @@
     </style>
     @stack('styles')
 </head>
-<body>
+<body class="{{ request()->routeIs('admin.dashboard', 'dashboard', 'admin.index') ? 'dashboard-page' : '' }}">
 
     <div class="bws-admin-wrapper">
         <!-- Backdrop Gelap untuk Tampilan Mobile -->
