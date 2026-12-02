@@ -20,6 +20,14 @@ class AdminAccessTest extends TestCase
             ->assertRedirect(route('login'));
     }
 
+    public function test_guest_redirects_to_login_when_debug_mode_is_enabled(): void
+    {
+        config(['app.debug' => true]);
+
+        $this->get(route('admin.dashboard'))
+            ->assertRedirect(route('login'));
+    }
+
     public function test_guest_is_redirected_to_login_from_superadmin_user_management(): void
     {
         $this->get(route('users.index'))

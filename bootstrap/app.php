@@ -18,6 +18,14 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (\Throwable $e, \Illuminate\Http\Request $request) {
+            if (
+                $e instanceof \Illuminate\Auth\AuthenticationException
+                || $e instanceof \Illuminate\Validation\ValidationException
+                || ($e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface && $e->getStatusCode() < 500)
+            ) {
+                return null;
+            }
+
             // Jika APP_DEBUG=true, tampilkan rincian error langsung tanpa memicu view container
             if (config('app.debug', true)) {
                 $html = "<div style='font-family:Segoe UI,Tahoma,sans-serif; padding:25px; background:#fff1f2; border:2px solid #e11d48; border-radius:10px; margin:25px; max-width:900px;'>"
