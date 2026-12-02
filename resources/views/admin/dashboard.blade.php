@@ -547,7 +547,7 @@
 
     <!-- ═══ 4. TABEL REKAPITULASI EKSEKUTIF DAERAH IRIGASI (STANDAR BWS KALIMANTAN I) ═══ -->
     <div class="dashboard-panel-card">
-        <div class="panel-card-header">
+        <div class="panel-card-header d-flex flex-column flex-sm-row justify-content-between align-items-sm-center" style="gap: 12px;">
             <div>
                 <h5 class="panel-card-title mb-1">
                     <i class="fas fa-chart-line text-primary"></i>
@@ -556,6 +556,15 @@
                 <small class="text-muted" style="font-size: 0.78rem;">
                     Inventarisasi luasan baku, fungsional, dan status operasional di Kalimantan Barat dari data spasial GeoJSON terverifikasi
                 </small>
+            </div>
+            <div class="d-inline-flex align-items-center flex-shrink-0" style="gap: 6px; padding: 4px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9999px;">
+                <label for="dirTablePageSize" class="text-muted font-weight-bold mb-0" style="font-size: 0.74rem;">Tampilkan</label>
+                <select id="dirTablePageSize" class="custom-select custom-select-sm border-0 bg-transparent font-weight-bold text-dark" style="width: 56px; font-size: 0.76rem; height: 26px; padding: 0 18px 0 6px; cursor: pointer; box-shadow: none;" onchange="changeDirTablePageSize(this.value)">
+                    <option value="5">5</option>
+                    <option value="10" selected>10</option>
+                    <option value="25">25</option>
+                </select>
+                <span class="text-muted" style="font-size: 0.74rem;">entri</span>
             </div>
         </div>
         <div class="table-responsive">
@@ -631,7 +640,7 @@
                 @if(count($lokasi) > 0)
                 <tfoot style="background: #f8fafc; font-weight: 800; border-top: 2px solid #cbd5e1; color: #0f172a;">
                     <tr>
-                        <td colspan="4" class="text-uppercase" style="letter-spacing: 0.5px; font-size: 0.8rem;">
+                        <td colspan="4" class="text-uppercase" style="letter-spacing: 0.2px; font-size: 0.76rem;">
                             <i class="fas fa-calculator text-primary mr-1"></i> Total Keseluruhan ({{ count($lokasi) }} Daerah Irigasi Kewenangan BWS Kalimantan I)
                         </td>
                         <td class="text-right" style="font-size: 0.9rem;">
@@ -654,16 +663,8 @@
             <div id="dirTablePageInfo" class="text-muted font-weight-bold" style="font-size: 0.76rem;">
                 Menampilkan 1-10 dari {{ count($lokasi) }} data DIR
             </div>
-            <div class="d-flex align-items-center" style="gap: 8px;">
-                <label class="text-muted small mb-0 d-none d-sm-inline" style="font-size: 0.74rem;">Tampilkan:</label>
-                <select id="dirTablePageSize" class="custom-select custom-select-sm" style="width: 75px; font-size: 0.74rem; height: 28px; border-radius: 6px;" onchange="changeDirTablePageSize(this.value)">
-                    <option value="5">5</option>
-                    <option value="10" selected>10</option>
-                    <option value="25">25</option>
-                </select>
-                <div id="dirTablePaginationButtons" class="d-flex align-items-center" style="gap: 3px;">
-                    <!-- Tombol Navigasi Halaman -->
-                </div>
+            <div id="dirTablePaginationButtons" class="d-flex align-items-center" style="gap: 4px;">
+                <!-- Tombol Navigasi Halaman -->
             </div>
         </div>
     </div>
