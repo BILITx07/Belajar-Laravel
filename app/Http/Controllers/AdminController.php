@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use App\Helpers\ActivityLogger;
+use App\Helpers\PotentialAreaAggregator;
 use App\Models\User;
+use JsonException;
 
 class AdminController extends Controller
 {
@@ -50,19 +53,59 @@ class AdminController extends Controller
         ];
 
         $stats = $this->getGisStats();
+        $allGisFiles = $this->scanGeojsonFiles();
 
         // Data Agregat per Kabupaten untuk Grafik SIPERISDA
         $chartKabupaten = [];
         foreach ($lokasi as $item) {
             $kab = $item['kabupaten'];
             if (!isset($chartKabupaten[$kab])) {
-                $chartKabupaten[$kab] = ['baku' => 0, 'fungsional' => 0];
+                $chartKabupaten[$kab] = ['baku' => 0, 'fungsional' => 0, 'potensial' => 0];
             }
             $chartKabupaten[$kab]['baku'] += (float) ($item['luas_baku'] ?? 0);
             $chartKabupaten[$kab]['fungsional'] += (float) ($item['luas_fung'] ?? 0);
         }
 
-        $allGisFiles = $this->scanGeojsonFiles();
+        $potentialAreas = array_fill_keys($kabupatenList, 0.0);
+        foreach ($allGisFiles as $gisFile) {
+            if ($gisFile['category'] !== 'potensial') {
+                continue;
+            }
+
+            try {
+                $geoJson = json_decode(
+                    File::get(public_path('geojson/' . $gisFile['name'])),
+                    true,
+                    512,
+                    JSON_THROW_ON_ERROR
+                );
+            } catch (JsonException $exception) {
+                Log::warning('File GeoJSON potensial tidak dapat dibaca untuk grafik dashboard.', [
+                    'file' => $gisFile['name'],
+                    'error' => $exception->getMessage(),
+                ]);
+                continue;
+            }
+
+            if (!is_array($geoJson) || !is_array($geoJson['features'] ?? null)) {
+                Log::warning('Struktur FeatureCollection GeoJSON potensial tidak valid.', [
+                    'file' => $gisFile['name'],
+                ]);
+                continue;
+            }
+
+            PotentialAreaAggregator::addFeatures(
+                $potentialAreas,
+                $geoJson['features'],
+                $gisFile['kabupaten'],
+                $gisFile['name']
+            );
+        }
+
+        foreach ($potentialAreas as $kabupaten => $area) {
+            $chartKabupaten[$kabupaten]['potensial'] = $area;
+        }
+
         $recentFiles = array_slice($allGisFiles, 0, 5);
         $totalUsers = User::count();
         $recentActivities = ActivityLogger::getRecent(6);

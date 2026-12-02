@@ -776,8 +776,8 @@
             <div class="dashboard-panel-card h-100 mb-0">
                 <div class="panel-card-header">
                     <div>
-                        <h5 class="panel-card-title"><i class="fas fa-chart-bar text-primary"></i> Luas Baku &amp; Fungsional per Kabupaten</h5>
-                        <small class="text-muted" style="font-size: 0.7rem;">Perbandingan luas lahan dalam hektare.</small>
+                        <h5 class="panel-card-title"><i class="fas fa-chart-bar text-primary"></i> Luas Baku, Fungsional &amp; Potensial per Kabupaten</h5>
+                        <small class="text-muted" style="font-size: 0.7rem;">Luas potensial dihitung dari properti Luas_Ha pada file GeoJSON potensial.</small>
                     </div>
                     <span class="badge badge-light border text-muted px-2 py-1 small">Hektare</span>
                 </div>
@@ -786,6 +786,7 @@
                     <div class="d-flex align-items-center justify-content-center mt-2 pt-2 border-top flex-wrap" style="gap: 16px; font-size: 0.7rem;">
                         <span class="d-flex align-items-center"><span style="width:10px;height:10px;background:#10b981;border-radius:3px;display:inline-block;margin-right:6px;"></span> Lahan Baku</span>
                         <span class="d-flex align-items-center"><span style="width:10px;height:10px;background:#2563eb;border-radius:3px;display:inline-block;margin-right:6px;"></span> Lahan Fungsional</span>
+                        <span class="d-flex align-items-center"><span style="width:10px;height:10px;background:#f59e0b;border-radius:3px;display:inline-block;margin-right:6px;"></span> Lahan Potensial (GeoJSON)</span>
                     </div>
                 </div>
             </div>
@@ -977,9 +978,11 @@
         $kabLabels = array_keys($chartKabupaten ?? ['Sambas' => [], 'Kubu Raya' => [], 'Ketapang' => []]);
         $dataBaku = [];
         $dataFung = [];
+        $dataPotensial = [];
         foreach ($kabLabels as $k) {
             $dataBaku[] = $chartKabupaten[$k]['baku'] ?? 0;
             $dataFung[] = $chartKabupaten[$k]['fungsional'] ?? 0;
+            $dataPotensial[] = $chartKabupaten[$k]['potensial'] ?? 0;
         }
     @endphp
 
@@ -1002,6 +1005,15 @@
                     label: 'Luas Fungsional (Ha)',
                     data: {!! json_encode($dataFung) !!},
                     backgroundColor: '#2563eb',
+                    borderRadius: 6,
+                    borderSkipped: false,
+                    barPercentage: 0.6,
+                    categoryPercentage: 0.7
+                },
+                {
+                    label: 'Luas Potensial dari GeoJSON (Ha)',
+                    data: {!! json_encode($dataPotensial) !!},
+                    backgroundColor: '#f59e0b',
                     borderRadius: 6,
                     borderSkipped: false,
                     barPercentage: 0.6,
