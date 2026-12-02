@@ -1553,7 +1553,7 @@
         var category = fileObj.category;
         retryCount = retryCount || 0;
 
-        return fetch('/geojson/' + encodeURIComponent(fileName))
+        return fetch('/geojson-data/' + encodeURIComponent(fileName))
             .then(function(res) {
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 return res.json();

@@ -252,7 +252,7 @@ window.loadWsKapuasLazy = function(onDone) {
 
     var count = 0;
     wsFiles.forEach(function(fileName) {
-        fetch('/geojson/' + encodeURIComponent(fileName))
+        fetch('/geojson-data/' + encodeURIComponent(fileName))
             .then(function(res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
             .then(function(rawData) {
                 var gj = convertEsriToGeoJson(rawData);
@@ -542,7 +542,7 @@ if (initialFilesToLoad.length > 0) {
 
     function loadPublicGeojsonFile(fileName, retryCount) {
         retryCount = retryCount || 0;
-        return fetch('/geojson/' + encodeURIComponent(fileName))
+        return fetch('/geojson-data/' + encodeURIComponent(fileName))
             .then(function(res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
             .then(function(rawData) {
                 var gj = convertEsriToGeoJson(rawData);

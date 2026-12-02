@@ -173,6 +173,27 @@ Route::middleware('auth')->group(function () {
 // =========================================================================
 // 4. ROUTE UTILITAS
 // =========================================================================
+Route::get('/geojson-data/{fileName}', function (string $fileName) {
+    if (
+        basename($fileName) !== $fileName ||
+        str_contains($fileName, '\\') ||
+        !in_array(strtolower(pathinfo($fileName, PATHINFO_EXTENSION)), ['json', 'geojson'], true)
+    ) {
+        return response()->json(['message' => 'GeoJSON tidak ditemukan.'], 404);
+    }
+
+    $directory = realpath(public_path('geojson'));
+    $filePath = realpath(public_path('geojson/' . $fileName));
+    if (!$directory || !$filePath || dirname($filePath) !== $directory || !is_file($filePath)) {
+        return response()->json(['message' => 'GeoJSON tidak ditemukan.'], 404);
+    }
+
+    return response()->file($filePath, [
+        'Content-Type' => 'application/geo+json',
+        'X-Content-Type-Options' => 'nosniff',
+    ]);
+})->where('fileName', '[^/]+')->name('geojson.data');
+
 Route::get('/storage/{path}', function ($path) {
     $filePath = storage_path('app/public/' . $path);
     if (!file_exists($filePath)) {
