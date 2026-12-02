@@ -890,15 +890,18 @@
                 </a>
                 @endif
 
-                <!-- Verifikasi File -->
+                <!-- Verifikasi / Upload & Status File -->
                 @php
-                    $pendingCount = auth()->check() ? \App\Models\FileSubmission::when(!auth()->user()->isSuperAdmin(), fn($q) => $q->where('user_id', auth()->id()))->where('status','pending')->count() : 0;
+                    $isSA = auth()->check() && auth()->user()->isSuperAdmin();
+                    $pendingCount = auth()->check() ? \App\Models\FileSubmission::when(!$isSA, fn($q) => $q->where('user_id', auth()->id()))->where('status','pending')->count() : 0;
+                    $subMenuLabel = $isSA ? 'Verifikasi File' : 'Upload & Status File';
+                    $subMenuIcon  = $isSA ? 'fa-shield-alt' : 'fa-cloud-upload-alt';
                 @endphp
-                <a href="{{ auth()->user()->isSuperAdmin() ? route('admin.review.index') : route('admin.submissions.index') }}"
+                <a href="{{ $isSA ? route('admin.review.index') : route('admin.submissions.index') }}"
                    class="bws-sidebar-nav-item {{ request()->routeIs('admin.submissions.*', 'admin.review.*') ? 'active' : '' }}"
-                   data-tooltip="Verifikasi File">
-                    <div class="bws-sidebar-icon"><i class="fas fa-shield-alt"></i></div>
-                    <span class="bws-sidebar-label">Verifikasi File</span>
+                   data-tooltip="{{ $subMenuLabel }}">
+                    <div class="bws-sidebar-icon"><i class="fas {{ $subMenuIcon }}"></i></div>
+                    <span class="bws-sidebar-label">{{ $subMenuLabel }}</span>
                     @if($pendingCount > 0)
                     <span class="bws-sidebar-badge-count">{{ $pendingCount }}</span>
                     @endif

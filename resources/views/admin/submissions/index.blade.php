@@ -94,17 +94,24 @@
     <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between mb-4" style="gap:12px;">
         <div>
             <h4 class="font-weight-bold text-dark mb-1" style="font-size:1.3rem;letter-spacing:-0.3px;">
-                <i class="fas fa-shield-alt mr-2" style="color:#10143a;"></i>Verifikasi Upload File
+                @if(auth()->user()->isSuperAdmin())
+                    <i class="fas fa-shield-alt mr-2" style="color:#10143a;"></i>Verifikasi Upload File
+                @else
+                    <i class="fas fa-cloud-upload-alt mr-2" style="color:#10143a;"></i>Upload & Status Pengajuan File
+                @endif
             </h4>
             <p class="text-muted small mb-0">
                 @if(auth()->user()->isSuperAdmin())
                     Kelola semua pengiriman file spasial dari admin. Setujui atau tolak sebelum file aktif di peta.
                 @else
-                    Pantau status file yang Anda kirimkan. File aktif di peta setelah disetujui Superadmin.
+                    Unggah berkas geospasial (.geojson, .json, .zip) dan pantau status verifikasi dari Superadmin.
                 @endif
             </p>
         </div>
-        <div class="d-flex gap-2" style="gap:8px;">
+        <div class="d-flex flex-wrap align-items-center" style="gap:8px;">
+            <button type="button" class="btn-upload-new shadow-sm" data-toggle="modal" data-target="#modalUploadSubmission">
+                <i class="fas fa-cloud-upload-alt text-warning"></i> Upload File Baru
+            </button>
             @if(auth()->user()->isSuperAdmin())
             <a href="{{ route('admin.review.index') }}" class="btn-upload-new" style="background:#1d4ed8;">
                 <i class="fas fa-tasks"></i> Panel Review
@@ -284,4 +291,138 @@
         </div>
     </div>
 </div>
+
+{{-- ── Modal Upload Pengajuan Berkas Spasial ── --}}
+<div class="modal fade" id="modalUploadSubmission" tabindex="-1" role="dialog" aria-labelledby="modalUploadSubmissionLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content border-0 shadow-lg" style="border-radius:14px;overflow:hidden;">
+            <div class="modal-header text-white border-0 py-3 px-4" style="background:#10143a;">
+                <div>
+                    <h6 class="modal-title font-weight-bold mb-0" id="modalUploadSubmissionLabel">
+                        <i class="fas fa-cloud-upload-alt text-warning mr-2"></i>Unggah Berkas Geospasial
+                    </h6>
+                    <small class="d-block mt-1" style="color:rgba(255,255,255,0.75);font-size:0.75rem;">
+                        Berkas akan dikirim ke antrean verifikasi Superadmin sebelum tampil di peta.
+                    </small>
+                </div>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Tutup">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <form action="{{ route('admin.submissions.store') }}" method="POST" enctype="multipart/form-data" id="formUploadSubmission">
+                @csrf
+                <div class="modal-body p-4">
+                    <div class="form-group mb-3">
+                        <label class="font-weight-bold text-dark small mb-2 d-block">
+                            Pilih Berkas Spasial <span class="text-danger">*</span>
+                        </label>
+                        <div class="upload-dropzone" id="subDropzone" onclick="document.getElementById('subFileInput').click()">
+                            <i class="fas fa-file-upload fa-2x mb-2" style="color:#10143a;"></i>
+                            <div class="font-weight-bold text-dark" style="font-size:0.88rem;">Klik atau seret berkas ke area ini</div>
+                            <div class="text-muted mt-1" style="font-size:0.75rem;">Mendukung format <code>.geojson</code>, <code>.json</code>, atau <code>.zip</code> (bisa pilih banyak berkas sekaligus)</div>
+                        </div>
+                        <input type="file" name="file_geojson[]" id="subFileInput" class="d-none" accept=".geojson,.json,.zip" multiple required>
+                        <div id="subFilePreview" class="mt-2" style="display:none;"></div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="subKategori" class="font-weight-bold text-dark small mb-1">Kategori Master Data</label>
+                        <select name="kategori" id="subKategori" class="custom-select custom-select-sm" style="height:38px;border-radius:8px;border-color:#cbd5e1;font-size:0.84rem;">
+                            <option value="auto" selected>Deteksi Otomatis dari Nama Berkas</option>
+                            <optgroup label="Daerah Irigasi (DIR)">
+                                <option value="baku">DIR Baku</option>
+                                <option value="fungsional">DIR Fungsional</option>
+                                <option value="potensial">DIR Potensial</option>
+                            </optgroup>
+                            <optgroup label="Infrastruktur & Wilayah Sungai">
+                                <option value="saluran">Jaringan Saluran</option>
+                                <option value="bangunan">Bangunan Air</option>
+                                <option value="ws_kapuas">WS &amp; DAS Kapuas</option>
+                                <option value="custom">Layer Kustom</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <div class="form-group mb-0">
+                        <label for="subCatatan" class="font-weight-bold text-dark small mb-1">Catatan Pengajuan (Opsional)</label>
+                        <textarea name="catatan" id="subCatatan" rows="2" class="form-control" placeholder="Contoh: Pembaruan batas DIR Baku tahun 2026..." style="border-radius:8px;border-color:#cbd5e1;font-size:0.84rem;"></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer bg-light border-0 px-4 py-3" style="gap:8px;">
+                    <button type="button" class="btn btn-light border font-weight-bold btn-sm px-3" data-dismiss="modal" style="border-radius:8px;">Batal</button>
+                    <button type="submit" class="btn text-white font-weight-bold btn-sm px-4" style="background:#10143a;border-radius:8px;" id="btnSubmitUpload">
+                        <i class="fas fa-paper-plane text-warning mr-1"></i> Kirim untuk Verifikasi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const input = document.getElementById('subFileInput');
+    const dropzone = document.getElementById('subDropzone');
+    const preview = document.getElementById('subFilePreview');
+    const form = document.getElementById('formUploadSubmission');
+    const submitBtn = document.getElementById('btnSubmitUpload');
+
+    function renderFileList(files) {
+        if (!files || files.length === 0) {
+            preview.style.display = 'none';
+            preview.innerHTML = '';
+            return;
+        }
+        let html = '<div class="border rounded p-2 bg-light" style="border-radius:8px;max-height:130px;overflow-y:auto;">';
+        Array.from(files).forEach(function (f) {
+            const kb = (f.size / 1024).toFixed(1);
+            html += '<div class="d-flex justify-content-between align-items-center py-1 px-2 small border-bottom">' +
+                '<span class="font-weight-bold text-dark text-truncate mr-2"><i class="fas fa-file-code text-primary mr-1"></i>' + f.name.replace(/</g, '&lt;') + '</span>' +
+                '<span class="text-muted text-nowrap">' + kb + ' KB</span>' +
+                '</div>';
+        });
+        html += '</div>';
+        preview.innerHTML = html;
+        preview.style.display = 'block';
+    }
+
+    if (input) {
+        input.addEventListener('change', function () {
+            renderFileList(this.files);
+        });
+    }
+
+    if (dropzone && input) {
+        ['dragenter', 'dragover'].forEach(function (evt) {
+            dropzone.addEventListener(evt, function (e) {
+                e.preventDefault();
+                dropzone.classList.add('dragover');
+            });
+        });
+        ['dragleave', 'drop'].forEach(function (evt) {
+            dropzone.addEventListener(evt, function (e) {
+                e.preventDefault();
+                dropzone.classList.remove('dragover');
+            });
+        });
+        dropzone.addEventListener('drop', function (e) {
+            if (e.dataTransfer && e.dataTransfer.files.length > 0) {
+                input.files = e.dataTransfer.files;
+                renderFileList(input.files);
+            }
+        });
+    }
+
+    if (form && submitBtn) {
+        form.addEventListener('submit', function () {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Mengirim...';
+        });
+    }
+});
+</script>
+@endpush
