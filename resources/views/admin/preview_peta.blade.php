@@ -14,19 +14,28 @@
 <!-- Leaflet CSS -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
-    .studio-card {
-        background: #ffffff;
-        border-radius: 14px;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
-        overflow: hidden;
+    .studio-workspace {
+        display: grid;
+        grid-template-columns: 300px minmax(0, 1fr);
+        gap: 18px;
+        align-items: stretch;
+    }
+
+    @media (max-width: 991.98px) {
+        .studio-workspace {
+            grid-template-columns: 1fr;
+        }
     }
 
     .studio-sidebar {
-        height: 640px;
+        height: clamp(560px, 68vh, 720px);
         display: flex;
         flex-direction: column;
-        border-right: 1px solid #e2e8f0;
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
     }
 
     .studio-sidebar-header {
@@ -162,10 +171,15 @@
     .cat-custom     { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
 
     .studio-map-area {
-        height: 640px;
+        height: clamp(560px, 68vh, 720px);
         display: flex;
         flex-direction: column;
         position: relative;
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
     }
 
     .studio-map-topbar {
@@ -814,24 +828,14 @@
         </div>
     </div>
 
-    <!-- Wadah Studio Uji Coba: 2 Kolom (Sidebar Kontrol Layer + Peta) -->
-    <div class="studio-card">
-        <div class="row no-gutters">
+    <!-- Wadah Studio Uji Coba: 2 Kolom Terpisah Rapi (Sidebar Pencarian + Peta) -->
+    <div class="studio-workspace">
 
-            <!-- ── PANEL KIRI: DIREKTORI & PENCARIAN DATA SPASIAL ── -->
-            <div class="col-lg-4 col-xl-3 studio-sidebar" id="studioSidebarCol">
+            <!-- ── PANEL KIRI: PENCARIAN & DAFTAR DATA SPASIAL ── -->
+            <div class="studio-sidebar" id="studioSidebarCol">
                 
-                <!-- Header Panel Pencarian (Rapi, Terpisah Sempurna, Tanpa Elemen Menempel) -->
+                <!-- Header Panel Pencarian -->
                 <div class="studio-sidebar-header" style="padding: 14px 14px 10px; background: #ffffff; border-bottom: 1px solid #e2e8f0;">
-                    <div class="d-flex align-items-center justify-content-between mb-2.5">
-                        <div class="font-weight-bold text-dark d-flex align-items-center" style="font-size: 0.84rem; gap: 7px;">
-                            <i class="fas fa-search-location text-primary"></i>
-                            <span>Direktori Spasial</span>
-                        </div>
-                        <span class="badge badge-light border text-muted px-2 py-0.5" id="searchCountBadge" style="font-size: 0.68rem; border-radius: 10px; font-weight: 700;">
-                            {{ count($allFiles) }} Berkas
-                        </span>
-                    </div>
 
                     <!-- 1. Search Input File -->
                     <div class="position-relative mb-2">
@@ -875,7 +879,7 @@
                 </div>
 
                 <!-- Body Panel: List Card File Interaktif (Urut Waktu Terbaru, Rapi, Berjarak Nyaman) -->
-                <div class="studio-sidebar-body" id="studioFileListContainer" style="max-height: 520px; overflow-y: auto; padding: 12px 10px;">
+                <div class="studio-sidebar-body" id="studioFileListContainer" style="flex: 1; min-height: 0; overflow-y: auto; padding: 12px 10px;">
                     @forelse($allFiles as $file)
                     @php
                         $cleanTitle = formatDirTitle($file['name'], $file['category']);
@@ -946,10 +950,10 @@
                 </div>
             </div>
 
-            <!-- ── PANEL KANAN: STUDIO PETA LEAFLET INTERAKTIF (Lebih Fleksibel) ── -->
-            <div class="col-lg-8 col-xl-9 studio-map-area" id="studioMapCol">
+            <!-- ── PANEL KANAN: STUDIO PETA LEAFLET INTERAKTIF ── -->
+            <div class="studio-map-area" id="studioMapCol">
 
-                <!-- Map Studio Topbar (Bersih, Rapi, Tanpa Duplikat) -->
+                <!-- Map Studio Topbar -->
                 <div class="studio-map-topbar">
                     <div class="d-flex align-items-center" style="gap: 8px;">
                         <span class="text-muted small d-none d-sm-inline" style="font-size: 0.74rem;">Koordinat Kursor:</span>
@@ -959,8 +963,8 @@
                     </div>
                 </div>
 
-                <!-- Leaflet Map Container (Tinggi Pasti & Responsif) -->
-                <div id="adminPreviewMap" style="height: 595px; min-height: 595px; width: 100%; position: relative; z-index: 1;"></div>
+                <!-- Leaflet Map Container (Mengisi Ruang Panel Secara Presisi) -->
+                <div id="adminPreviewMap" style="flex: 1; min-height: 0; width: 100%; position: relative; z-index: 1;"></div>
 
                 <!-- Notification Toast Inside Map -->
                 <div id="mapStudioToast" class="position-absolute shadow-lg border" style="bottom: 20px; right: 20px; z-index: 999; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(8px); border-radius: 10px; padding: 8px 14px; font-size: 0.78rem; display: none;">
@@ -969,7 +973,6 @@
                 </div>
             </div>
 
-        </div>
     </div>
 
 </div>
