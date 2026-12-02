@@ -522,6 +522,37 @@
         overflow-y: auto;
     }
 
+    .dashboard-table-panel .dir-pagination-footer {
+        align-items: center;
+        display: flex;
+        gap: 14px !important;
+        justify-content: flex-end !important;
+        min-height: 50px;
+        padding: 9px 18px !important;
+    }
+
+    .dashboard-table-panel #dirTablePageInfo {
+        font-size: 0.72rem !important;
+        margin: 0;
+        white-space: nowrap;
+    }
+
+    .dashboard-table-panel #dirTablePaginationButtons {
+        gap: 4px !important;
+    }
+
+    .dashboard-table-panel #dirTablePaginationButtons > button {
+        align-items: center;
+        border-radius: 8px !important;
+        display: inline-flex;
+        height: 30px !important;
+        justify-content: center;
+        margin: 0;
+        min-width: 30px !important;
+        padding: 0 !important;
+        width: 30px !important;
+    }
+
     @media (max-width: 767.98px) {
         .dashboard-page .admin-main-container {
             padding: 20px 16px 32px;
@@ -552,6 +583,15 @@
 
         .dashboard-map-panel #map-preview {
             height: 300px;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .dashboard-table-panel .dir-pagination-footer {
+            flex-direction: column;
+            gap: 8px !important;
+            justify-content: center !important;
+            padding: 10px 12px !important;
         }
     }
 </style>
@@ -911,7 +951,7 @@
         </div>
 
         <!-- Footer Paginasi Tabel Rekapitulasi (5 atau 10 Data per Halaman) -->
-        <div class="panel-card-footer px-3 py-2.5 bg-light border-top d-flex flex-column flex-sm-row align-items-center justify-content-between" style="border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; gap: 10px;">
+        <div class="panel-card-footer dir-pagination-footer px-3 py-2.5 bg-light border-top d-flex flex-column flex-sm-row align-items-center justify-content-between" style="border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; gap: 10px;">
             <div id="dirTablePageInfo" class="text-muted font-weight-bold" style="font-size: 0.76rem;">
                 Menampilkan 1-10 dari {{ count($lokasi) }} data DIR
             </div>
