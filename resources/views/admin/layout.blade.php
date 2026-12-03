@@ -993,6 +993,7 @@
             request()->routeIs('admin.kelola-gis', 'admin.data-gis') => 'Master Data GIS',
             request()->routeIs('admin.review.*') => 'Verifikasi File',
             request()->routeIs('admin.submissions.*') => 'Upload & Status File',
+            request()->routeIs('admin.manual-input*') => 'Input Data Manual',
             request()->routeIs('users.*') => 'Manajemen Pengguna',
             request()->routeIs('admin.activity-logs*') => 'Log Aktivitas',
             request()->routeIs('admin.notifications.*') => 'Notifikasi',
@@ -1067,6 +1068,14 @@
                     @if($pendingCount > 0)
                     <span class="bws-sidebar-badge-count">{{ $pendingCount }}</span>
                     @endif
+                </a>
+
+                <!-- Input Data Manual (1 Menu dengan Tab DIR / Bangunan Air / Saluran Air) -->
+                <a href="{{ route('admin.manual-input') }}"
+                   class="bws-sidebar-nav-item {{ request()->routeIs('admin.manual-input*') ? 'active' : '' }}"
+                   data-tooltip="Input Data Manual">
+                    <div class="bws-sidebar-icon"><i class="fas fa-pen-square"></i></div>
+                    <span class="bws-sidebar-label">Input Data Manual</span>
                 </a>
 
                 <!-- 3. ADMINISTRASI & SISTEM (SUPER ADMIN) -->
