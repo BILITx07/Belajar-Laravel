@@ -88,12 +88,105 @@
         border-color: #1c2262;
         box-shadow: 0 0 0 3px rgba(28, 34, 98, 0.12);
     }
+    .map-wrap-rel {
+        position: relative;
+    }
     #manualDrawMap {
         width: 100%;
-        height: 500px;
+        height: 520px;
         border-radius: 12px;
         border: 1.5px solid #cbd5e1;
         z-index: 1;
+    }
+    @media (max-width: 767.98px) {
+        #manualDrawMap {
+            height: 380px;
+        }
+    }
+    .map-center-crosshair {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 22px;
+        height: 22px;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        z-index: 450;
+        opacity: 0.65;
+    }
+    .map-center-crosshair::before,
+    .map-center-crosshair::after {
+        content: '';
+        position: absolute;
+        background: #10143a;
+        border-radius: 2px;
+        box-shadow: 0 0 0 1px rgba(255,255,255,0.85);
+    }
+    .map-center-crosshair::before {
+        top: 10px;
+        left: 0;
+        right: 0;
+        height: 2px;
+    }
+    .map-center-crosshair::after {
+        left: 10px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+    }
+    .map-coord-hud {
+        position: absolute;
+        left: 12px;
+        bottom: 24px;
+        z-index: 500;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(6px);
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+        padding: 8px 12px;
+        font-size: 0.74rem;
+        color: #1e293b;
+        max-width: calc(100% - 24px);
+    }
+    .map-coord-hud .hud-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        line-height: 1.45;
+    }
+    .map-coord-hud .hud-label {
+        font-weight: 800;
+        color: #10143a;
+    }
+    .map-coord-hud .hud-val {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-weight: 600;
+        color: #0f172a;
+    }
+    .map-coord-hud .hud-zoom {
+        background: #e2e8f0;
+        color: #334155;
+        font-weight: 700;
+        padding: 1px 6px;
+        border-radius: 5px;
+        font-size: 0.68rem;
+    }
+    .btn-use-center {
+        background: #10143a;
+        color: #fff;
+        border: none;
+        border-radius: 7px;
+        padding: 4px 9px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.15s;
+    }
+    .btn-use-center:hover {
+        background: #1c2262;
+        color: #fad605;
     }
     .geom-status-pill {
         display: inline-flex;
@@ -552,7 +645,27 @@
                         </div>
                     </div>
                     <div class="manual-card-body">
-                        <div id="manualDrawMap"></div>
+                        <div class="map-wrap-rel">
+                            <div id="manualDrawMap"></div>
+                            <div class="map-center-crosshair" title="Titik Pusat Peta"></div>
+                            <div class="map-coord-hud" id="mapCoordHud">
+                                <div class="hud-row">
+                                    <span><span class="hud-label">Pusat Peta:</span> <span class="hud-val" id="hudCenterCoords">0.050000, 110.200000</span></span>
+                                    <span class="hud-zoom" id="hudZoomLevel">Zoom 7</span>
+                                    @if($type === 'saluran')
+                                        <button type="button" class="btn-use-center" id="btnUseCenterStart" title="Isi Titik Awal dari Pusat Peta">Set Awal</button>
+                                        <button type="button" class="btn-use-center" id="btnUseCenterEnd" title="Isi Titik Akhir dari Pusat Peta">Set Akhir</button>
+                                    @else
+                                        <button type="button" class="btn-use-center" id="btnUseMapCenter" title="Terapkan koordinat pusat peta ke form">
+                                            <i class="fas fa-crosshairs mr-1"></i>Gunakan Pusat Peta
+                                        </button>
+                                    @endif
+                                </div>
+                                <div class="hud-row mt-1" style="color: #475569;">
+                                    <span><span class="hud-label">Kursor:</span> <span class="hud-val" id="hudCursorCoords">-</span></span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -822,7 +935,7 @@
         setStatus(true, 'Titik otomatis: ' + lat.toFixed(5) + ', ' + lng.toFixed(5));
     }
 
-    function plotBoxPolygonFromCenter(lat, lng, luasHa, labelPrefix) {
+    function plotBoxPolygonFromCenter(lat, lng, luasHa, labelPrefix, syncCenterInputs) {
         var ha = (luasHa && luasHa > 0) ? luasHa : 100;
         var sideMeters = Math.sqrt(ha * 10000);
         var halfLat = (sideMeters / 2) / 111320;
@@ -838,8 +951,32 @@
         var poly = L.polygon(latlngs, { color: '#16a34a', weight: 2.5, fillOpacity: 0.25 }).addTo(drawnItems);
         map.fitBounds(poly.getBounds(), { padding: [40, 40], maxZoom: 15 });
         syncLayerToInput(poly, true);
+        if (syncCenterInputs) {
+            var cLatEl = document.getElementById('dirCenterLat');
+            var cLngEl = document.getElementById('dirCenterLng');
+            if (cLatEl) cLatEl.value = lat.toFixed(6);
+            if (cLngEl) cLngEl.value = lng.toFixed(6);
+        }
         setStatus(true, (labelPrefix || 'Poligon otomatis') + ' (~' + ha.toFixed(1) + ' Ha)');
     }
+
+    // ── HUD KOORDINAT LIVE DI DALAM PETA (GESER / ZOOM / KURSOR) ──
+    var hudCenterEl = document.getElementById('hudCenterCoords');
+    var hudZoomEl = document.getElementById('hudZoomLevel');
+    var hudCursorEl = document.getElementById('hudCursorCoords');
+
+    function updateMapHud() {
+        var c = map.getCenter();
+        if (hudCenterEl) hudCenterEl.textContent = c.lat.toFixed(6) + ', ' + c.lng.toFixed(6);
+        if (hudZoomEl) hudZoomEl.textContent = 'Zoom ' + map.getZoom();
+    }
+    map.on('move zoom moveend zoomend', updateMapHud);
+    map.on('mousemove', function(e) {
+        if (hudCursorEl && e && e.latlng) {
+            hudCursorEl.textContent = e.latlng.lat.toFixed(6) + ', ' + e.latlng.lng.toFixed(6);
+        }
+    });
+    updateMapHud();
 
     map.on(L.Draw.Event.CREATED, function(e) {
         drawnItems.clearLayers();
@@ -938,8 +1075,9 @@
     // ── MODE DIR: Otomatis plot poligon dari batas koordinat, titik pusat + luas, atau wilayah ──
     if (modeType === 'dir') {
         var geoTimer = null;
+        var isManualCenterCoord = false;
 
-        function updateDirFromInputs() {
+        function updateDirFromInputs(forceGeocode) {
             var boundaryText = (document.getElementById('dirBoundaryCoords') || {}).value || '';
             var pts = parseMultiLineCoords(boundaryText);
             if (pts.length >= 3) {
@@ -961,12 +1099,12 @@
             }
             var luasHa = parseFloat((document.getElementById('dirLuasInput') || {}).value) || 0;
 
-            if (!isNaN(cLat) && !isNaN(cLng) && cLat >= -90 && cLat <= 90 && cLng >= -180 && cLng <= 180) {
-                plotBoxPolygonFromCenter(cLat, cLng, luasHa, 'Poligon koordinat');
+            if (!forceGeocode && !isNaN(cLat) && !isNaN(cLng) && cLat >= -90 && cLat <= 90 && cLng >= -180 && cLng <= 180) {
+                plotBoxPolygonFromCenter(cLat, cLng, luasHa, 'Poligon koordinat', false);
                 return;
             }
 
-            // Fallback otomatis dari Kabupaten / Kecamatan / Desa
+            // Fallback otomatis dari Kabupaten / Kecamatan / Desa (ikut mengisi kolom Lat & Lng)
             var kab = ((document.getElementById('dirKabupatenSelect') || {}).value || '').trim().toUpperCase();
             if (!kab) return;
             var kec = ((document.getElementById('dirKecamatanInput') || {}).value || '').trim();
@@ -989,30 +1127,95 @@
                                 var lat = parseFloat(res[0].lat);
                                 var lng = parseFloat(res[0].lon);
                                 if (!isNaN(lat) && !isNaN(lng)) {
-                                    plotBoxPolygonFromCenter(lat, lng, luasHa, 'Area ' + (desa || kec));
+                                    plotBoxPolygonFromCenter(lat, lng, luasHa, 'Area ' + (desa || kec), true);
                                     return;
                                 }
                             }
                             if (KALBAR_COORDS[kab]) {
-                                plotBoxPolygonFromCenter(KALBAR_COORDS[kab][0], KALBAR_COORDS[kab][1], luasHa, 'Area ' + kab);
+                                plotBoxPolygonFromCenter(KALBAR_COORDS[kab][0], KALBAR_COORDS[kab][1], luasHa, 'Area ' + kab, true);
                             }
                         })
                         .catch(function() {
                             if (KALBAR_COORDS[kab]) {
-                                plotBoxPolygonFromCenter(KALBAR_COORDS[kab][0], KALBAR_COORDS[kab][1], luasHa, 'Area ' + kab);
+                                plotBoxPolygonFromCenter(KALBAR_COORDS[kab][0], KALBAR_COORDS[kab][1], luasHa, 'Area ' + kab, true);
                             }
                         });
                 } else if (KALBAR_COORDS[kab]) {
-                    plotBoxPolygonFromCenter(KALBAR_COORDS[kab][0], KALBAR_COORDS[kab][1], luasHa, 'Area ' + kab);
+                    plotBoxPolygonFromCenter(KALBAR_COORDS[kab][0], KALBAR_COORDS[kab][1], luasHa, 'Area ' + kab, true);
                 }
             }, 350);
         }
 
-        ['dirBoundaryCoords', 'dirCenterLat', 'dirCenterLng', 'dirLuasInput', 'dirKabupatenSelect', 'dirKecamatanInput', 'dirDesaInput'].forEach(function(id) {
+        ['dirCenterLat', 'dirCenterLng'].forEach(function(id) {
             var el = document.getElementById(id);
             if (el) {
-                el.addEventListener('input', updateDirFromInputs);
-                el.addEventListener('change', updateDirFromInputs);
+                el.addEventListener('input', function() {
+                    var l1 = ((document.getElementById('dirCenterLat') || {}).value || '').trim();
+                    var l2 = ((document.getElementById('dirCenterLng') || {}).value || '').trim();
+                    isManualCenterCoord = !!(l1 || l2);
+                    updateDirFromInputs(false);
+                });
+                el.addEventListener('change', function() { updateDirFromInputs(false); });
+            }
+        });
+
+        ['dirBoundaryCoords', 'dirLuasInput'].forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('input', function() { updateDirFromInputs(false); });
+                el.addEventListener('change', function() { updateDirFromInputs(false); });
+            }
+        });
+
+        ['dirKabupatenSelect', 'dirKecamatanInput', 'dirDesaInput'].forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('input', function() { if (!isManualCenterCoord) updateDirFromInputs(true); });
+                el.addEventListener('change', function() { if (!isManualCenterCoord) updateDirFromInputs(true); });
+            }
+        });
+    }
+
+    // ── TOMBOL GUNAKAN PUSAT PETA ──
+    var btnUseCenter = document.getElementById('btnUseMapCenter');
+    if (btnUseCenter) {
+        btnUseCenter.addEventListener('click', function() {
+            var c = map.getCenter();
+            if (modeType === 'bangunan') {
+                var latEl = document.getElementById('manualLatInput');
+                var lngEl = document.getElementById('manualLngInput');
+                if (latEl) latEl.value = c.lat.toFixed(6);
+                if (lngEl) lngEl.value = c.lng.toFixed(6);
+                setBangunanPoint(c.lat, c.lng, false);
+            } else if (modeType === 'dir') {
+                var cLatEl = document.getElementById('dirCenterLat');
+                var cLngEl = document.getElementById('dirCenterLng');
+                if (cLatEl) cLatEl.value = c.lat.toFixed(6);
+                if (cLngEl) cLngEl.value = c.lng.toFixed(6);
+                var luasHa = parseFloat((document.getElementById('dirLuasInput') || {}).value) || 0;
+                plotBoxPolygonFromCenter(c.lat, c.lng, luasHa, 'Pusat peta', false);
+            }
+        });
+    }
+    var btnUseStart = document.getElementById('btnUseCenterStart');
+    if (btnUseStart) {
+        btnUseStart.addEventListener('click', function() {
+            var c = map.getCenter();
+            var el = document.getElementById('saluranStartCoord');
+            if (el) {
+                el.value = c.lat.toFixed(6) + ', ' + c.lng.toFixed(6);
+                el.dispatchEvent(new Event('input'));
+            }
+        });
+    }
+    var btnUseEnd = document.getElementById('btnUseCenterEnd');
+    if (btnUseEnd) {
+        btnUseEnd.addEventListener('click', function() {
+            var c = map.getCenter();
+            var el = document.getElementById('saluranEndCoord');
+            if (el) {
+                el.value = c.lat.toFixed(6) + ', ' + c.lng.toFixed(6);
+                el.dispatchEvent(new Event('input'));
             }
         });
     }
