@@ -994,9 +994,171 @@
 
         /* ── KONTEN AREA ── */
         .admin-main-container {
-            padding: 22px 26px 44px;
+            padding: 20px 24px 40px;
             width: 100%;
             max-width: 100%;
+        }
+
+        /* ── TEMA FLOATING PILL MINIMALIS (SESUAI REFERENSI USER) ── */
+        :root {
+            --bws-bg-page: #f2f2ee;
+        }
+        body,
+        .bws-admin-wrapper,
+        .admin-main-body {
+            background-color: #f2f2ee !important;
+        }
+        .bws-sidebar-pill-footer {
+            display: none;
+        }
+
+        @media (min-width: 992px) {
+            .bws-sidebar {
+                width: 74px !important;
+                top: 16px;
+                left: 16px;
+                bottom: 16px;
+                height: calc(100vh - 32px);
+                background: #ffffff !important;
+                border-radius: 999px;
+                border: 1px solid #e7e5df !important;
+                box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08) !important;
+                padding: 14px 0 12px;
+                align-items: center;
+                overflow: visible;
+            }
+            .bws-sidebar-brand {
+                height: auto !important;
+                padding: 0 0 10px !important;
+                background: transparent !important;
+                border-bottom: none !important;
+                justify-content: center;
+            }
+            .bws-sidebar-brand .logo-frame {
+                margin-right: 0 !important;
+                width: 40px !important;
+                height: 40px !important;
+            }
+            .bws-sidebar-brand-text,
+            .bws-sidebar-instansi-badge,
+            .bws-sidebar-section-title,
+            .bws-sidebar-label,
+            .bws-sidebar-tag-gis {
+                display: none !important;
+            }
+            .bws-sidebar-nav-scroll {
+                padding: 6px 0 !important;
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 6px;
+                overflow-y: auto;
+                overflow-x: visible;
+            }
+            .bws-sidebar-nav-item {
+                width: 46px !important;
+                height: 46px !important;
+                min-height: 46px;
+                padding: 0 !important;
+                margin: 0 !important;
+                border-radius: 50% !important;
+                display: flex !important;
+                align-items: center;
+                justify-content: center;
+                color: #334155 !important;
+                background: transparent !important;
+                position: relative;
+                transition: all 0.2s ease;
+            }
+            .bws-sidebar-nav-item::before {
+                display: none !important;
+            }
+            .bws-sidebar-nav-item:hover {
+                background: #f1f5f9 !important;
+                color: #181a1f !important;
+            }
+            .bws-sidebar-nav-item.active {
+                background: #181a1f !important;
+                color: #ffffff !important;
+                box-shadow: 0 6px 16px rgba(24, 26, 31, 0.22);
+            }
+            .bws-sidebar-icon {
+                width: auto !important;
+                margin: 0 !important;
+                font-size: 1.05rem !important;
+                color: inherit !important;
+            }
+            .bws-sidebar-badge-count {
+                position: absolute;
+                top: 4px;
+                right: 4px;
+                min-width: 16px;
+                height: 16px;
+                padding: 0 4px;
+                font-size: 0.62rem;
+                line-height: 16px;
+                border-radius: 999px;
+                background: #ef4444 !important;
+                color: #fff !important;
+            }
+            .bws-sidebar-nav-item[data-tooltip]:hover::after {
+                content: attr(data-tooltip);
+                position: fixed;
+                left: 98px;
+                background: #181a1f;
+                color: #ffffff;
+                padding: 6px 12px;
+                border-radius: 8px;
+                font-size: 0.76rem;
+                font-weight: 600;
+                white-space: nowrap;
+                z-index: 2000;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+                pointer-events: none;
+            }
+            .bws-sidebar-pill-footer {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 6px;
+                padding-top: 8px;
+                border-top: 1px solid #f1f5f9;
+                width: 100%;
+            }
+            .bws-pill-avatar {
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                overflow: hidden;
+                border: 2px solid #e2e8f0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: #181a1f;
+                color: #ffffff;
+                font-weight: 800;
+                font-size: 0.85rem;
+                margin-top: 4px;
+                text-decoration: none !important;
+            }
+            .admin-main-body,
+            .bws-sidebar-collapsed .admin-main-body {
+                margin-left: 106px !important;
+            }
+            .bws-desktop-toggle {
+                display: none !important;
+            }
+            .bws-topbar-primary {
+                margin: 16px 24px 0;
+                border-radius: 20px;
+                border: 1px solid #e7e5df !important;
+                border-bottom: 1px solid #e7e5df !important;
+                height: 68px !important;
+                min-height: 68px !important;
+                padding: 0 22px !important;
+                box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+            }
         }
     </style>
     @stack('styles')
@@ -1127,6 +1289,29 @@
                 </a>
                 @endif
             </div>
+
+            <!-- Footer Pill (Pengaturan, Logout, Avatar Profil) -->
+            @if(Auth::check())
+            <div class="bws-sidebar-pill-footer">
+                <a href="{{ route('profile') }}"
+                   class="bws-sidebar-nav-item {{ request()->routeIs('profile*') ? 'active' : '' }}"
+                   data-tooltip="Pengaturan Akun">
+                    <div class="bws-sidebar-icon"><i class="fas fa-cog"></i></div>
+                </a>
+                <a href="{{ route('logout') }}"
+                   class="bws-sidebar-nav-item"
+                   data-tooltip="Keluar (Logout)">
+                    <div class="bws-sidebar-icon"><i class="fas fa-sign-out-alt"></i></div>
+                </a>
+                <a href="{{ route('profile') }}" class="bws-pill-avatar" title="{{ Auth::user()->name }}">
+                    @if(Auth::user()->avatar ?? false)
+                        <img src="{{ asset('storage/' . Auth::user()->avatar) }}" alt="{{ Auth::user()->name }}" style="width:100%;height:100%;object-fit:cover;">
+                    @else
+                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                    @endif
+                </a>
+            </div>
+            @endif
         </aside>
 
         <!-- ═══ 2. KONTEN AREA KANAN (TOPBAR + MAIN CONTENT) ═══ -->

@@ -6,15 +6,15 @@
 <!-- Leaflet CSS -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
-    /* ── STIL KARTU STATISTIK EKSEKUTIF BERSIH & MEWAH (PU CLEAN PALETTE) ── */
+    /* ── STIL KARTU STATISTIK EKSEKUTIF BERSIH & MEWAH (MINIMALIS SOFT CARD) ── */
     .siperisda-card {
         background: #ffffff;
-        border-radius: 14px;
+        border-radius: 22px;
         color: #1e293b;
         position: relative;
         overflow: hidden;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(15, 23, 42, 0.03);
-        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+        border: 1px solid #e7e5df;
         transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
         display: flex;
         flex-direction: column;
@@ -110,9 +110,9 @@
     /* ── STIL KARTU GRAFIK & KONTEN ── */
     .dashboard-panel-card {
         background: #ffffff;
-        border-radius: 12px;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        border-radius: 22px;
+        border: 1px solid #e7e5df;
+        box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
         overflow: hidden;
         margin-bottom: 24px;
     }
