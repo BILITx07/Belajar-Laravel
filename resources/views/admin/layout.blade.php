@@ -5,6 +5,22 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    @auth
+    <script>
+        (function() {
+            var key = 'sipdira_auth_tab';
+            @if(session('just_logged_in'))
+                try { sessionStorage.setItem(key, '1'); } catch (e) {}
+            @else
+                try {
+                    if (!sessionStorage.getItem(key)) {
+                        window.location.replace('/logout?auto=1');
+                    }
+                } catch (e) {}
+            @endif
+        })();
+    </script>
+    @endauth
     <title>@yield('title', 'Admin Dashboard — WebGIS BWS Kalimantan I')</title>
 
     <!-- Google Fonts -->

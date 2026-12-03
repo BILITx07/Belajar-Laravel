@@ -62,13 +62,13 @@ class LoginController extends Controller
             }
         }
 
-        // Ambil kredensial email dan password
+        // Ambil kredensial email dan password (nonaktifkan remember cookie agar otomatis logout saat keluar)
         $credentials = $request->only('email', 'password');
-        $remember = $request->boolean('remember');
 
         // Proses autentikasi login
-        if (Auth::attempt($credentials, $remember)) {
+        if (Auth::attempt($credentials, false)) {
             $request->session()->regenerate();
+            $request->session()->flash('just_logged_in', true);
             Auth::user()->update(['last_login_at' => now()]);
 
             return redirect()->intended('/dashboard');
@@ -86,6 +86,10 @@ class LoginController extends Controller
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        if ($request->boolean('auto')) {
+            return redirect()->route('peta');
+        }
 
         return redirect()->route('peta')->with(
             'success',

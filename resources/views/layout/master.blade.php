@@ -9,6 +9,22 @@
     <meta name="keywords" content="SIPDIRA, SIPDIRA SPASIAL, BWS Kalimantan I, Peta Irigasi, Daerah Irigasi Kalbar, Kementerian Pekerjaan Umum, WebGIS SDA">
     <meta name="author" content="Balai Wilayah Sungai Kalimantan I Pontianak — Kementerian PU">
     <meta name="theme-color" content="#10143a">
+    @auth
+    <script>
+        (function() {
+            var key = 'sipdira_auth_tab';
+            @if(session('just_logged_in'))
+                try { sessionStorage.setItem(key, '1'); } catch (e) {}
+            @else
+                try {
+                    if (!sessionStorage.getItem(key)) {
+                        window.location.replace('/logout?auto=1');
+                    }
+                } catch (e) {}
+            @endif
+        })();
+    </script>
+    @endauth
 
     <!-- Open Graph / SEO Social Cards -->
     <meta property="og:site_name" content="SIPDIRA SPASIAL BWS Kalimantan I">
