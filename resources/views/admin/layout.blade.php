@@ -993,6 +993,7 @@
             request()->routeIs('admin.kelola-gis', 'admin.data-gis') => 'Master Data GIS',
             request()->routeIs('admin.review.*') => 'Verifikasi File',
             request()->routeIs('admin.submissions.*') => 'Upload & Status File',
+            request()->routeIs('admin.manual-input*') => 'Input Data Manual',
             request()->routeIs('users.*') => 'Manajemen Pengguna',
             request()->routeIs('admin.activity-logs*') => 'Log Aktivitas',
             request()->routeIs('admin.notifications.*') => 'Notifikasi',
@@ -1067,6 +1068,30 @@
                     @if($pendingCount > 0)
                     <span class="bws-sidebar-badge-count">{{ $pendingCount }}</span>
                     @endif
+                </a>
+
+                <!-- 2B. INPUT DATA MANUAL (TERPISAH PER JENIS) -->
+                <div class="bws-sidebar-section-title">Input Data Manual</div>
+
+                <a href="{{ route('admin.manual-input', ['type' => 'bangunan']) }}"
+                   class="bws-sidebar-nav-item {{ request()->routeIs('admin.manual-input') && request()->route('type', 'bangunan') === 'bangunan' ? 'active' : '' }}"
+                   data-tooltip="Input Bangunan Air">
+                    <div class="bws-sidebar-icon"><i class="fas fa-archway"></i></div>
+                    <span class="bws-sidebar-label">Input Bangunan Air</span>
+                </a>
+
+                <a href="{{ route('admin.manual-input', ['type' => 'saluran']) }}"
+                   class="bws-sidebar-nav-item {{ request()->routeIs('admin.manual-input') && request()->route('type') === 'saluran' ? 'active' : '' }}"
+                   data-tooltip="Input Saluran Air">
+                    <div class="bws-sidebar-icon"><i class="fas fa-water"></i></div>
+                    <span class="bws-sidebar-label">Input Saluran Air</span>
+                </a>
+
+                <a href="{{ route('admin.manual-input', ['type' => 'dir']) }}"
+                   class="bws-sidebar-nav-item {{ request()->routeIs('admin.manual-input') && request()->route('type') === 'dir' ? 'active' : '' }}"
+                   data-tooltip="Input Data DIR">
+                    <div class="bws-sidebar-icon"><i class="fas fa-draw-polygon"></i></div>
+                    <span class="bws-sidebar-label">Input Data DIR</span>
                 </a>
 
                 <!-- 3. ADMINISTRASI & SISTEM (SUPER ADMIN) -->
