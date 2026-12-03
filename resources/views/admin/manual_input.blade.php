@@ -267,17 +267,18 @@
                             <div class="form-row">
                                 <div class="form-group col-6">
                                     <label class="form-label-bws">Latitude (Y)</label>
-                                    <input type="number" step="any" id="manualLatInput" class="form-control form-control-bws"
-                                           placeholder="Contoh: 1.16501">
+                                    <input type="text" inputmode="decimal" id="manualLatInput" class="form-control form-control-bws"
+                                           placeholder="Contoh: -0.056447">
                                 </div>
                                 <div class="form-group col-6">
                                     <label class="form-label-bws">Longitude (X)</label>
-                                    <input type="number" step="any" id="manualLngInput" class="form-control form-control-bws"
-                                           placeholder="Contoh: 109.00588">
+                                    <input type="text" inputmode="decimal" id="manualLngInput" class="form-control form-control-bws"
+                                           placeholder="Contoh: 109.350526">
                                 </div>
                             </div>
+                            <div id="coordErrorMsg" class="small text-danger font-weight-bold mb-2" style="display:none;"></div>
                             <small class="text-muted d-block mb-3">
-                                <i class="fas fa-info-circle mr-1"></i>Klik langsung di peta sebelah kanan atau ketik Lat/Lng di atas — koordinat format DMS (`X` & `Y`) otomatis dibuat.
+                                <i class="fas fa-info-circle mr-1"></i>Klik langsung di peta sebelah kanan, geser pin, atau ketik Lat/Lng (gunakan titik atau koma desimal, mis. <code>109.350526</code>).
                             </small>
 
                         {{-- ══ FORM SALURAN AIR ══ --}}
@@ -537,18 +538,20 @@
     map.addLayer(drawnItems);
 
     var drawOptions = {
-        edit: { featureGroup: drawnItems, remove: true },
+        edit: modeType === 'bangunan' ? false : { featureGroup: drawnItems, remove: true },
         draw: {
             polygon: modeType === 'dir' ? { allowIntersection: false, showArea: true, shapeOptions: { color: '#16a34a', weight: 2.5 } } : false,
             polyline: modeType === 'saluran' ? { shapeOptions: { color: '#0284c7', weight: 4 } } : false,
-            marker: modeType === 'bangunan',
+            marker: false,
             rectangle: false,
             circle: false,
             circlemarker: false
         }
     };
-    var drawControl = new L.Control.Draw(drawOptions);
-    map.addControl(drawControl);
+    if (modeType !== 'bangunan') {
+        var drawControl = new L.Control.Draw(drawOptions);
+        map.addControl(drawControl);
+    }
 
     function setStatus(ready, label) {
         statusPill.className = 'geom-status-pill ' + (ready ? 'ready' : 'empty');
@@ -615,29 +618,89 @@
         }
     });
 
-    // Khusus Bangunan Air: klik langsung di peta untuk taruh pin tanpa perlu klik toolbar
+    // Khusus Bangunan Air: klik langsung di peta, geser pin, atau ketik koordinat (support titik, koma, & DMS)
     if (modeType === 'bangunan') {
-        map.on('click', function(e) {
+        function parseCoordValue(raw) {
+            if (!raw) return NaN;
+            var s = String(raw).trim();
+            // Cek format DMS: 109° 0' 21,193" E
+            var dms = s.match(/(-?\d+(?:[.,]\d+)?)\s*°\s*(\d+(?:[.,]\d+)?)?\s*['’]?\s*(\d+(?:[.,]\d+)?)?\s*["”]?\s*([NSEW])?/i);
+            if (dms && s.indexOf('°') !== -1) {
+                var deg = parseFloat(dms[1].replace(',', '.')) || 0;
+                var min = parseFloat((dms[2] || '0').replace(',', '.')) || 0;
+                var sec = parseFloat((dms[3] || '0').replace(',', '.')) || 0;
+                var val = Math.abs(deg) + min / 60 + sec / 3600;
+                var dir = (dms[4] || '').toUpperCase();
+                if (deg < 0 || dir === 'S' || dir === 'W') val = -val;
+                return val;
+            }
+            // Ganti koma desimal menjadi titik
+            return parseFloat(s.replace(/\s+/g, '').replace(',', '.'));
+        }
+
+        function placeDraggableMarker(lat, lng, shouldCenter) {
             drawnItems.clearLayers();
-            var marker = L.marker(e.latlng).addTo(drawnItems);
+            var marker = L.marker([lat, lng], { draggable: true }).addTo(drawnItems);
+            marker.on('dragend', function() {
+                syncLayerToInput(marker);
+            });
+            if (shouldCenter) {
+                map.setView([lat, lng], Math.max(map.getZoom(), 14));
+            }
             syncLayerToInput(marker);
+        }
+
+        map.on('click', function(e) {
+            var errEl = document.getElementById('coordErrorMsg');
+            if (errEl) errEl.style.display = 'none';
+            placeDraggableMarker(e.latlng.lat, e.latlng.lng, false);
         });
 
         function updateFromManualCoords() {
-            var lat = parseFloat((document.getElementById('manualLatInput') || {}).value);
-            var lng = parseFloat((document.getElementById('manualLngInput') || {}).value);
-            if (!isNaN(lat) && !isNaN(lng)) {
-                drawnItems.clearLayers();
-                var marker = L.marker([lat, lng]).addTo(drawnItems);
-                map.setView([lat, lng], Math.max(map.getZoom(), 14));
-                geomInput.value = JSON.stringify({ type: 'Point', coordinates: [lng, lat] });
-                setStatus(true, 'Titik: ' + lat.toFixed(5) + ', ' + lng.toFixed(5));
+            var latRaw = (document.getElementById('manualLatInput') || {}).value;
+            var lngRaw = (document.getElementById('manualLngInput') || {}).value;
+            var errEl = document.getElementById('coordErrorMsg');
+            if (!latRaw && !lngRaw) {
+                if (errEl) errEl.style.display = 'none';
+                return;
             }
+
+            var lat = parseCoordValue(latRaw);
+            var lng = parseCoordValue(lngRaw);
+
+            if (isNaN(lat) || isNaN(lng)) return;
+
+            if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+                if (errEl) {
+                    errEl.textContent = 'Koordinat di luar jangkauan! Pastikan pakai titik/koma desimal (mis. Lat: -0.056447, Lng: 109.350526).';
+                    errEl.style.display = 'block';
+                }
+                geomInput.value = '';
+                setStatus(false, '');
+                return;
+            }
+
+            if (errEl) errEl.style.display = 'none';
+            drawnItems.clearLayers();
+            var marker = L.marker([lat, lng], { draggable: true }).addTo(drawnItems);
+            marker.on('dragend', function() {
+                syncLayerToInput(marker);
+            });
+            map.setView([lat, lng], Math.max(map.getZoom(), 14));
+            geomInput.value = JSON.stringify({ type: 'Point', coordinates: [lng, lat] });
+            setStatus(true, 'Titik: ' + lat.toFixed(5) + ', ' + lng.toFixed(5));
         }
+
         var latEl = document.getElementById('manualLatInput');
         var lngEl = document.getElementById('manualLngInput');
-        if (latEl) latEl.addEventListener('change', updateFromManualCoords);
-        if (lngEl) lngEl.addEventListener('change', updateFromManualCoords);
+        if (latEl) {
+            latEl.addEventListener('input', updateFromManualCoords);
+            latEl.addEventListener('change', updateFromManualCoords);
+        }
+        if (lngEl) {
+            lngEl.addEventListener('input', updateFromManualCoords);
+            lngEl.addEventListener('change', updateFromManualCoords);
+        }
     }
 
     // Pulihkan gambar jika validasi server gagal (old input)

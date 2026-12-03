@@ -80,6 +80,14 @@ class ManualGisController extends Controller
             return redirect()->back()->withInput()->with('error', 'Tipe geometri peta tidak sesuai dengan kategori yang dipilih.');
         }
 
+        if ($type === 'bangunan') {
+            $lng = (float) ($geometry['coordinates'][0] ?? 999);
+            $lat = (float) ($geometry['coordinates'][1] ?? 999);
+            if ($lat < -90 || $lat > 90 || $lng < -180 || $lng > 180) {
+                return redirect()->back()->withInput()->with('error', 'Koordinat Latitude/Longitude tidak valid (pastikan memakai titik desimal, contoh: -0.056447 dan 109.350526).');
+            }
+        }
+
         [$properties, $kategori, $defaultFileName] = $this->buildPropertiesAndMeta($request, $type, $geometry);
 
         $feature = [
