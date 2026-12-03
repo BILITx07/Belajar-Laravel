@@ -1546,9 +1546,9 @@
                     </div>
                     @endif
 
-                    <!-- Profile Dropdown Ultra-Modern & Elegan -->
-                    <div class="dropdown">
-                        <div class="bws-user-trigger" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" id="dropdownUserMenu" title="Menu Akun: {{ Auth::user()->name ?? 'Petugas' }}">
+                    <!-- Badge Info Profil (Non-Klik, karena Pengaturan & Logout sudah ada di Sidebar) -->
+                    <div>
+                        <div class="bws-user-trigger" style="cursor: default; pointer-events: none;" title="{{ Auth::user()->name ?? 'Petugas' }}">
                             <div class="position-relative">
                                 <div class="bws-user-avatar-frame">
                                     @if(Auth::check() && Auth::user()->avatar_url)
@@ -1565,59 +1565,6 @@
                                     {{ Auth::user()->name ?? 'Petugas BWSK' }}
                                 </span>
                             </div>
-                            <i class="fas fa-chevron-down bws-user-chevron"></i>
-                        </div>
-
-                        <!-- Dropdown Menu Profil Modern -->
-                        <div class="dropdown-menu dropdown-menu-right profile-popup-menu shadow-lg border-0 animated--grow-in mt-2 p-0" aria-labelledby="dropdownUserMenu" style="border-radius: 14px; min-width: 235px; overflow: hidden; box-shadow: 0 10px 30px rgba(15,23,42,0.18) !important;">
-                            <!-- Header Profil Card Mini -->
-                            <div class="px-3 py-3 border-bottom" style="background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);">
-                                <div class="d-flex align-items-center" style="gap: 12px;">
-                                    <div class="bws-profile-avatar-frame rounded-circle d-flex align-items-center justify-content-center text-white font-weight-bold shadow-xs overflow-hidden flex-shrink-0" style="width: 42px; height: 42px; background: #10143a; font-size: 0.95rem; border: 2.5px solid #fad605; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
-                                        @if(Auth::check() && Auth::user()->avatar_url)
-                                            <img src="{{ Auth::user()->avatar_url }}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.parentElement.classList.add('avatar-failed')">
-                                            <span class="bws-avatar-fallback">{{ Auth::user()->initials ?? 'AB' }}</span>
-                                        @else
-                                            <span>{{ Auth::user()->initials ?? 'AB' }}</span>
-                                        @endif
-                                    </div>
-                                    <div class="d-flex flex-column justify-content-center" style="min-width: 0; flex: 1;">
-                                        <div class="font-weight-bold text-truncate" style="font-size: 0.92rem; line-height: 1.25; color: #0f172a; letter-spacing: -0.2px;">
-                                            {{ Auth::user()->name ?? 'Petugas' }}
-                                        </div>
-                                        <div class="text-truncate text-muted mt-0.5 mb-1.5" style="font-size: 0.75rem; line-height: 1.2;">
-                                            {{ Auth::user()->email ?? '' }}
-                                        </div>
-                                        <div>
-                                            @if(Auth::check() && (Auth::user()->isSuperAdmin() || Auth::user()->role === 'superadmin'))
-                                            <span class="d-inline-flex align-items-center shadow-2xs" style="gap: 5px; padding: 2.5px 10px; border-radius: 20px; font-size: 0.67rem; font-weight: 800; background: #10143a; color: #fad605; border: 1px solid rgba(250,214,5,0.5);">
-                                                <i class="fas fa-crown" style="font-size: 0.62rem;"></i> Super Admin
-                                            </span>
-                                            @else
-                                            <span class="d-inline-flex align-items-center shadow-2xs" style="gap: 5px; padding: 2.5px 10px; border-radius: 20px; font-size: 0.67rem; font-weight: 700; background: #fffbeb; color: #b45309; border: 1px solid #fde68a;">
-                                                <i class="fas fa-shield-alt" style="font-size: 0.62rem;"></i> Staff Administrator
-                                            </span>
-                                            @endif
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Item Menu -->
-                            <div class="py-1">
-                                <a class="profile-popup-item" href="{{ route('profile') }}">
-                                    <i class="fas fa-user-cog text-primary"></i>
-                                    <span>Pengaturan Akun</span>
-                                </a>
-                            </div>
-                            <div class="dropdown-divider my-0"></div>
-                            <form action="{{ route('logout') }}" method="POST" class="m-0 p-1">
-                                @csrf
-                                <button type="submit" class="profile-popup-item logout border-0 bg-transparent w-100 text-left" style="border-radius: 8px;">
-                                    <i class="fas fa-power-off text-danger"></i>
-                                    <span>Keluar Sistem</span>
-                                </button>
-                            </form>
                         </div>
                     </div>
                 </div>
