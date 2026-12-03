@@ -1025,7 +1025,15 @@
                 box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08) !important;
                 padding: 14px 0 12px;
                 align-items: center;
-                overflow: visible;
+                overflow: hidden;
+                transition: width 0.24s cubic-bezier(0.16, 1, 0.3, 1), border-radius 0.24s ease, box-shadow 0.24s ease !important;
+            }
+            .bws-sidebar:hover {
+                width: 238px !important;
+                border-radius: 26px;
+                box-shadow: 0 18px 42px rgba(15, 23, 42, 0.14) !important;
+                align-items: stretch;
+                padding: 14px 12px 12px;
             }
             .bws-sidebar-brand {
                 height: auto !important;
@@ -1033,6 +1041,11 @@
                 background: transparent !important;
                 border-bottom: none !important;
                 justify-content: center;
+                gap: 10px;
+            }
+            .bws-sidebar:hover .bws-sidebar-brand {
+                justify-content: flex-start;
+                padding: 0 8px 12px !important;
             }
             .bws-sidebar-brand .logo-frame {
                 margin-right: 0 !important;
@@ -1046,6 +1059,17 @@
             .bws-sidebar-tag-gis {
                 display: none !important;
             }
+            .bws-sidebar:hover .bws-sidebar-brand-text {
+                display: flex !important;
+            }
+            .bws-sidebar:hover .bws-sidebar-brand-title {
+                color: #10143a !important;
+                font-size: 1rem !important;
+            }
+            .bws-sidebar:hover .bws-sidebar-brand-sub {
+                color: #d97706 !important;
+                font-size: 0.65rem !important;
+            }
             .bws-sidebar-nav-scroll {
                 padding: 6px 0 !important;
                 width: 100%;
@@ -1054,7 +1078,10 @@
                 align-items: center;
                 gap: 6px;
                 overflow-y: auto;
-                overflow-x: visible;
+                overflow-x: hidden;
+            }
+            .bws-sidebar:hover .bws-sidebar-nav-scroll {
+                align-items: stretch;
             }
             .bws-sidebar-nav-item {
                 width: 46px !important;
@@ -1063,13 +1090,32 @@
                 padding: 0 !important;
                 margin: 0 !important;
                 border-radius: 50% !important;
+                border-left: 0 !important;
                 display: flex !important;
                 align-items: center;
                 justify-content: center;
                 color: #334155 !important;
                 background: transparent !important;
                 position: relative;
-                transition: all 0.2s ease;
+                transition: background 0.18s ease, color 0.18s ease, width 0.22s ease, border-radius 0.22s ease;
+            }
+            .bws-sidebar:hover .bws-sidebar-nav-item {
+                width: 100% !important;
+                height: 44px !important;
+                min-height: 44px;
+                border-radius: 999px !important;
+                justify-content: flex-start !important;
+                padding: 0 14px !important;
+                gap: 12px;
+            }
+            .bws-sidebar:hover .bws-sidebar-label {
+                display: inline-block !important;
+                font-size: 0.83rem;
+                font-weight: 700;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                color: inherit !important;
             }
             .bws-sidebar-nav-item::before {
                 display: none !important;
@@ -1081,12 +1127,15 @@
             .bws-sidebar-nav-item.active {
                 background: #181a1f !important;
                 color: #ffffff !important;
+                border-left: 0 !important;
                 box-shadow: 0 6px 16px rgba(24, 26, 31, 0.22);
             }
             .bws-sidebar-icon {
-                width: auto !important;
+                width: 20px !important;
+                text-align: center;
+                flex-shrink: 0;
                 margin: 0 !important;
-                font-size: 1.05rem !important;
+                font-size: 1.02rem !important;
                 color: inherit !important;
             }
             .bws-sidebar-badge-count {
@@ -1102,20 +1151,9 @@
                 background: #ef4444 !important;
                 color: #fff !important;
             }
-            .bws-sidebar-nav-item[data-tooltip]:hover::after {
-                content: attr(data-tooltip);
-                position: fixed;
-                left: 98px;
-                background: #181a1f;
-                color: #ffffff;
-                padding: 6px 12px;
-                border-radius: 8px;
-                font-size: 0.76rem;
-                font-weight: 600;
-                white-space: nowrap;
-                z-index: 2000;
-                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
-                pointer-events: none;
+            .bws-sidebar:hover .bws-sidebar-badge-count {
+                position: static;
+                margin-left: auto;
             }
             .bws-sidebar-pill-footer {
                 display: flex;
@@ -1125,6 +1163,9 @@
                 padding-top: 8px;
                 border-top: 1px solid #f1f5f9;
                 width: 100%;
+            }
+            .bws-sidebar:hover .bws-sidebar-pill-footer {
+                align-items: stretch;
             }
             .bws-pill-avatar {
                 width: 40px;
@@ -1141,6 +1182,31 @@
                 font-size: 0.85rem;
                 margin-top: 4px;
                 text-decoration: none !important;
+                flex-shrink: 0;
+            }
+            .bws-pill-avatar-wrap {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                text-decoration: none !important;
+                padding: 2px 4px;
+            }
+            .bws-sidebar:hover .bws-pill-avatar-wrap {
+                justify-content: flex-start;
+                padding: 4px 10px;
+            }
+            .bws-pill-avatar-name {
+                display: none;
+                font-size: 0.8rem;
+                font-weight: 700;
+                color: #1e293b;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .bws-sidebar:hover .bws-pill-avatar-name {
+                display: block;
             }
             .admin-main-body,
             .bws-sidebar-collapsed .admin-main-body {
@@ -1297,18 +1363,23 @@
                    class="bws-sidebar-nav-item {{ request()->routeIs('profile*') ? 'active' : '' }}"
                    data-tooltip="Pengaturan Akun">
                     <div class="bws-sidebar-icon"><i class="fas fa-cog"></i></div>
+                    <span class="bws-sidebar-label">Pengaturan Akun</span>
                 </a>
                 <a href="{{ route('logout') }}"
                    class="bws-sidebar-nav-item"
                    data-tooltip="Keluar (Logout)">
                     <div class="bws-sidebar-icon"><i class="fas fa-sign-out-alt"></i></div>
+                    <span class="bws-sidebar-label">Keluar</span>
                 </a>
-                <a href="{{ route('profile') }}" class="bws-pill-avatar" title="{{ Auth::user()->name }}">
-                    @if(Auth::user()->avatar ?? false)
-                        <img src="{{ asset('storage/' . Auth::user()->avatar) }}" alt="{{ Auth::user()->name }}" style="width:100%;height:100%;object-fit:cover;">
-                    @else
-                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                    @endif
+                <a href="{{ route('profile') }}" class="bws-pill-avatar-wrap" title="{{ Auth::user()->name }}">
+                    <span class="bws-pill-avatar">
+                        @if(Auth::user()->avatar ?? false)
+                            <img src="{{ asset('storage/' . Auth::user()->avatar) }}" alt="{{ Auth::user()->name }}" style="width:100%;height:100%;object-fit:cover;">
+                        @else
+                            {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                        @endif
+                    </span>
+                    <span class="bws-pill-avatar-name">{{ Auth::user()->name }}</span>
                 </a>
             </div>
             @endif
