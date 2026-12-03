@@ -1009,7 +1009,9 @@
             request()->routeIs('admin.kelola-gis', 'admin.data-gis') => 'Master Data GIS',
             request()->routeIs('admin.review.*') => 'Verifikasi File',
             request()->routeIs('admin.submissions.*') => 'Upload & Status File',
-            request()->routeIs('admin.manual-input*') => 'Input Data Manual',
+            request()->routeIs('admin.manual-input*') && request()->route('type', 'dir') === 'dir' => 'Daerah Irigasi (DIR)',
+            request()->routeIs('admin.manual-input*') && request()->route('type') === 'bangunan' => 'Bangunan Air',
+            request()->routeIs('admin.manual-input*') && request()->route('type') === 'saluran' => 'Saluran Air',
             request()->routeIs('users.*') => 'Manajemen Pengguna',
             request()->routeIs('admin.activity-logs*') => 'Log Aktivitas',
             request()->routeIs('admin.notifications.*') => 'Notifikasi',
@@ -1086,12 +1088,26 @@
                     @endif
                 </a>
 
-                <!-- Input Data Manual (1 Menu dengan Tab DIR / Bangunan Air / Saluran Air) -->
-                <a href="{{ route('admin.manual-input') }}"
-                   class="bws-sidebar-nav-item {{ request()->routeIs('admin.manual-input*') ? 'active' : '' }}"
-                   data-tooltip="Input Data Manual">
-                    <div class="bws-sidebar-icon"><i class="fas fa-pen-square"></i></div>
-                    <span class="bws-sidebar-label">Input Data Manual</span>
+                <!-- Menu Input Manual Terpisah di Sidebar -->
+                <a href="{{ route('admin.manual-input', ['type' => 'dir']) }}"
+                   class="bws-sidebar-nav-item {{ request()->routeIs('admin.manual-input*') && request()->route('type', 'dir') === 'dir' ? 'active' : '' }}"
+                   data-tooltip="Daerah Irigasi (DIR)">
+                    <div class="bws-sidebar-icon"><i class="fas fa-draw-polygon"></i></div>
+                    <span class="bws-sidebar-label">Daerah Irigasi (DIR)</span>
+                </a>
+
+                <a href="{{ route('admin.manual-input', ['type' => 'bangunan']) }}"
+                   class="bws-sidebar-nav-item {{ request()->routeIs('admin.manual-input*') && request()->route('type') === 'bangunan' ? 'active' : '' }}"
+                   data-tooltip="Bangunan Air">
+                    <div class="bws-sidebar-icon"><i class="fas fa-archway"></i></div>
+                    <span class="bws-sidebar-label">Bangunan Air</span>
+                </a>
+
+                <a href="{{ route('admin.manual-input', ['type' => 'saluran']) }}"
+                   class="bws-sidebar-nav-item {{ request()->routeIs('admin.manual-input*') && request()->route('type') === 'saluran' ? 'active' : '' }}"
+                   data-tooltip="Saluran Air">
+                    <div class="bws-sidebar-icon"><i class="fas fa-water"></i></div>
+                    <span class="bws-sidebar-label">Saluran Air</span>
                 </a>
 
                 <!-- 3. ADMINISTRASI & SISTEM (SUPER ADMIN) -->

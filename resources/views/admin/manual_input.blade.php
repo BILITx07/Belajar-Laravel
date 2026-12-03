@@ -180,21 +180,6 @@
                 {{ $isSA ? 'Superadmin: Langsung Aktif di Peta' : 'Staff Admin: Masuk Verifikasi Superadmin' }}
             </div>
         </div>
-
-        <div class="manual-type-tabs">
-            <a href="{{ route('admin.manual-input', ['type' => 'dir']) }}"
-               class="manual-type-tab {{ $type === 'dir' ? 'active' : '' }}">
-                <i class="fas fa-draw-polygon"></i> Daerah Irigasi (DIR)
-            </a>
-            <a href="{{ route('admin.manual-input', ['type' => 'bangunan']) }}"
-               class="manual-type-tab {{ $type === 'bangunan' ? 'active' : '' }}">
-                <i class="fas fa-archway"></i> Bangunan Air
-            </a>
-            <a href="{{ route('admin.manual-input', ['type' => 'saluran']) }}"
-               class="manual-type-tab {{ $type === 'saluran' ? 'active' : '' }}">
-                <i class="fas fa-water"></i> Saluran Air
-            </a>
-        </div>
     </div>
 
     {{-- Notifikasi Sukses / Error --}}
