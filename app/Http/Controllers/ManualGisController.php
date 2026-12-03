@@ -43,10 +43,10 @@ class ManualGisController extends Controller
         }
 
         $existingFiles = $this->listMatchingFiles($type);
-        $dirList = $this->listDirNames();
+        [$dirList, $dirFileMap] = $this->listDirData();
         $kabupatenList = self::KABUPATEN_KALBAR;
 
-        return view('admin.manual_input', compact('type', 'existingFiles', 'dirList', 'kabupatenList'));
+        return view('admin.manual_input', compact('type', 'existingFiles', 'dirList', 'dirFileMap', 'kabupatenList'));
     }
 
     /**
@@ -345,14 +345,14 @@ class ManualGisController extends Controller
         return $result;
     }
 
-    private function listDirNames(): array
+    private function listDirData(): array
     {
         $geojsonDir = public_path('geojson');
         if (!File::exists($geojsonDir)) {
-            return [];
+            return [[], []];
         }
 
-        $names = [];
+        $fileMap = [];
         foreach (File::files($geojsonDir) as $file) {
             $fname = $file->getFilename();
             if (!preg_match('/^(Baku|Fungsional|Potensial)_/i', $fname)) {
@@ -362,13 +362,13 @@ class ManualGisController extends Controller
             $clean = preg_replace('/^(Baku|Fungsional|Potensial)_/i', '', $base);
             $clean = preg_replace('/_+OVERLAP.*$/i', '', $clean);
             $clean = trim(str_replace('_', ' ', $clean));
-            if ($clean !== '') {
-                $names[$clean] = true;
+            if ($clean !== '' && !isset($fileMap[$clean])) {
+                $fileMap[$clean] = $fname;
             }
         }
-        $list = array_keys($names);
+        $list = array_keys($fileMap);
         sort($list, SORT_NATURAL | SORT_FLAG_CASE);
-        return $list;
+        return [$list, $fileMap];
     }
 
     private function resolveUniqueFileName(string $dir, string $fileName): string

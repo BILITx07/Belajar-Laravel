@@ -253,7 +253,7 @@
                             <div class="form-row">
                                 <div class="form-group col-md-6">
                                     <label class="form-label-bws">Kabupaten / Kota <span class="text-danger">*</span></label>
-                                    <select name="kabupaten" class="form-control form-control-bws" required>
+                                    <select name="kabupaten" id="dirKabupatenSelect" class="form-control form-control-bws" required>
                                         <option value="">-- Pilih Kabupaten/Kota --</option>
                                         @foreach($kabupatenList as $kab)
                                             <option value="{{ $kab }}" {{ old('kabupaten') === $kab ? 'selected' : '' }}>{{ $kab }}</option>
@@ -264,21 +264,48 @@
                                     <label class="form-label-bws">Luas Area (Ha)</label>
                                     <input type="number" step="0.01" min="0" name="luas_ha" id="dirLuasInput"
                                            class="form-control form-control-bws" value="{{ old('luas_ha') }}"
-                                           placeholder="Otomatis dari poligon">
+                                           placeholder="Isi luas (mis. 150) agar poligon otomatis">
                                 </div>
                             </div>
 
                             <div class="form-row">
                                 <div class="form-group col-md-6">
                                     <label class="form-label-bws">Kecamatan</label>
-                                    <input type="text" name="kecamatan" class="form-control form-control-bws"
-                                           value="{{ old('kecamatan') }}" placeholder="Opsional">
+                                    <input type="text" name="kecamatan" id="dirKecamatanInput" class="form-control form-control-bws"
+                                           value="{{ old('kecamatan') }}" placeholder="Opsional (otomatis fokus peta)">
                                 </div>
                                 <div class="form-group col-md-6">
                                     <label class="form-label-bws">Desa / Kelurahan</label>
-                                    <input type="text" name="desa_kel" class="form-control form-control-bws"
-                                           value="{{ old('desa_kel') }}" placeholder="Opsional">
+                                    <input type="text" name="desa_kel" id="dirDesaInput" class="form-control form-control-bws"
+                                           value="{{ old('desa_kel') }}" placeholder="Opsional (otomatis fokus peta)">
                                 </div>
+                            </div>
+
+                            <div class="p-3 mb-3 rounded border bg-light">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <span class="form-label-bws mb-0 text-primary">
+                                        <i class="fas fa-crosshairs mr-1"></i> Koordinat Lokasi (Otomatis Muncul di Peta)
+                                    </span>
+                                    <small class="text-muted">Desimal / DMS</small>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group col-6 mb-2">
+                                        <label class="form-label-bws">Titik Pusat Lat (Y)</label>
+                                        <input type="text" id="dirCenterLat" class="form-control form-control-bws"
+                                               placeholder="Contoh: 1.78397">
+                                    </div>
+                                    <div class="form-group col-6 mb-2">
+                                        <label class="form-label-bws">Titik Pusat Lng (X)</label>
+                                        <input type="text" id="dirCenterLng" class="form-control form-control-bws"
+                                               placeholder="Contoh: 109.35841">
+                                    </div>
+                                </div>
+                                <div class="form-group mb-1">
+                                    <label class="form-label-bws">Atau Daftar Koordinat Batas Poligon (Opsional, min. 3 baris)</label>
+                                    <textarea id="dirBoundaryCoords" rows="2" class="form-control form-control-bws"
+                                              placeholder="1 baris = 1 titik (Lat, Lng)&#10;Contoh:&#10;1.780, 109.355&#10;1.785, 109.360&#10;1.778, 109.362"></textarea>
+                                </div>
+                                <small class="text-muted d-block">Poligon otomatis tergambar di peta dari koordinat di atas atau dari wilayah Kabupaten/Kecamatan + Luas (Ha).</small>
                             </div>
 
                             <div class="form-row">
@@ -351,8 +378,8 @@
                         {{-- ══ FORM BANGUNAN AIR ══ --}}
                         @elseif($type === 'bangunan')
                             <div class="form-group">
-                                <label class="form-label-bws">DIR Terkait (Pilih atau Ketik Baru)</label>
-                                <input type="text" name="dir_terkait" list="dirListOptions" class="form-control form-control-bws"
+                                <label class="form-label-bws">DIR Terkait (Pilih untuk tampilkan poligon DIR di peta)</label>
+                                <input type="text" name="dir_terkait" id="dirTerkaitInput" list="dirListOptions" class="form-control form-control-bws"
                                        value="{{ old('dir_terkait') }}" placeholder="Contoh: DIR PEMANGKAT KOMPLEK">
                             </div>
 
@@ -390,8 +417,8 @@
                         {{-- ══ FORM SALURAN AIR ══ --}}
                         @else
                             <div class="form-group">
-                                <label class="form-label-bws">DIR Terkait (Pilih atau Ketik Baru)</label>
-                                <input type="text" name="dir_terkait" list="dirListOptions" class="form-control form-control-bws"
+                                <label class="form-label-bws">DIR Terkait (Pilih untuk tampilkan poligon DIR di peta)</label>
+                                <input type="text" name="dir_terkait" id="dirTerkaitInput" list="dirListOptions" class="form-control form-control-bws"
                                        value="{{ old('dir_terkait') }}" placeholder="Contoh: DIR KUBU KOMPLEK">
                             </div>
 
@@ -414,8 +441,35 @@
                                     <label class="form-label-bws">Panjang (meter)</label>
                                     <input type="number" step="0.01" min="0" name="panjang" id="saluranPanjangInput"
                                            class="form-control form-control-bws" value="{{ old('panjang') }}"
-                                           placeholder="Otomatis dari gambar peta">
+                                           placeholder="Otomatis dari koordinat">
                                 </div>
+                            </div>
+
+                            <div class="p-3 mb-3 rounded border bg-light">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <span class="form-label-bws mb-0 text-primary">
+                                        <i class="fas fa-route mr-1"></i> Koordinat Jalur Saluran (Otomatis ke Peta)
+                                    </span>
+                                    <small class="text-muted">Desimal / DMS</small>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group col-6 mb-2">
+                                        <label class="form-label-bws">Titik Awal (Lat, Lng)</label>
+                                        <input type="text" id="saluranStartCoord" class="form-control form-control-bws"
+                                               placeholder="Contoh: 1.1650, 109.0058">
+                                    </div>
+                                    <div class="form-group col-6 mb-2">
+                                        <label class="form-label-bws">Titik Akhir (Lat, Lng)</label>
+                                        <input type="text" id="saluranEndCoord" class="form-control form-control-bws"
+                                               placeholder="Contoh: 1.1720, 109.0125">
+                                    </div>
+                                </div>
+                                <div class="form-group mb-1">
+                                    <label class="form-label-bws">Atau Daftar Koordinat Multi-Titik (Opsional, min. 2 baris)</label>
+                                    <textarea id="saluranCoordsList" rows="2" class="form-control form-control-bws"
+                                              placeholder="1 baris = 1 titik (Lat, Lng)&#10;Contoh:&#10;1.1650, 109.0058&#10;1.1685, 109.0090&#10;1.1720, 109.0125"></textarea>
+                                </div>
+                                <small class="text-muted d-block">Garis saluran & panjang (m) otomatis muncul di peta tanpa perlu menggambar manual.</small>
                             </div>
 
                             <div class="form-group">
@@ -510,14 +564,40 @@
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.0/proj4.js"></script>
 <script>
 (function() {
     var modeType = @json($type);
+    var dirFileMap = @json($dirFileMap ?? []);
     var geomInput = document.getElementById('geometryJsonInput');
     var statusPill = document.getElementById('geomStatusPill');
     var targetModeSel = document.getElementById('targetModeSelect');
     var existingWrap = document.getElementById('existingFileWrap');
     var newNameWrap = document.getElementById('newFileNameWrap');
+
+    if (typeof proj4 !== 'undefined') {
+        proj4.defs('EPSG:32649', '+proj=utm +zone=49 +datum=WGS84 +units=m +no_defs');
+        proj4.defs('EPSG:32749', '+proj=utm +zone=49 +south +datum=WGS84 +units=m +no_defs');
+        proj4.defs('EPSG:32648', '+proj=utm +zone=48 +datum=WGS84 +units=m +no_defs');
+        proj4.defs('EPSG:32748', '+proj=utm +zone=48 +south +datum=WGS84 +units=m +no_defs');
+    }
+
+    var KALBAR_COORDS = {
+        'SAMBAS': [1.3625, 109.3042],
+        'BENGKAYANG': [0.8225, 109.4789],
+        'LANDAK': [0.3547, 109.9508],
+        'MEMPAWAH': [0.3636, 108.9589],
+        'SANGGAU': [0.1194, 110.5889],
+        'KETAPANG': [-1.8350, 109.9711],
+        'SINTANG': [0.0731, 111.4981],
+        'KAPUAS HULU': [0.8631, 112.9278],
+        'SEKADAU': [0.0144, 110.9014],
+        'MELAWI': [-0.3364, 111.7478],
+        'KAYONG UTARA': [-1.2536, 109.9469],
+        'KUBU RAYA': [-0.1464, 109.3928],
+        'PONTIANAK': [-0.0263, 109.3425],
+        'SINGKAWANG': [0.9061, 108.9872]
+    };
 
     if (targetModeSel) {
         function syncTargetMode() {
@@ -535,8 +615,8 @@
         attribution: '&copy; OpenStreetMap'
     }).addTo(map);
 
-    var drawnItems = new L.FeatureGroup();
-    map.addLayer(drawnItems);
+    var referenceDirLayer = new L.FeatureGroup().addTo(map);
+    var drawnItems = new L.FeatureGroup().addTo(map);
 
     var drawControl = new L.Control.Draw({
         edit: { featureGroup: drawnItems, remove: true },
@@ -555,7 +635,7 @@
         statusPill.className = 'geom-status-pill ' + (ready ? 'ready' : 'empty');
         statusPill.innerHTML = ready
             ? '<i class="fas fa-check-circle"></i> ' + label
-            : '<i class="fas fa-exclamation-circle"></i> Belum digambar';
+            : '<i class="fas fa-exclamation-circle"></i> Belum ada lokasi';
     }
 
     function haversineMeters(latlngs) {
@@ -589,49 +669,188 @@
         return val;
     }
 
+    function parseLatLngPair(text) {
+        if (!text) return null;
+        var cleaned = String(text).trim();
+        if (!cleaned) return null;
+        var parts = cleaned.split(/[;\t|]+/);
+        if (parts.length < 2) {
+            parts = cleaned.split(/,\s*(?=[+-]?\d)/);
+        }
+        if (parts.length < 2) {
+            parts = cleaned.trim().split(/\s+/);
+        }
+        if (parts.length < 2) return null;
+        var lat = parseCoordValue(parts[0]);
+        var lng = parseCoordValue(parts[1]);
+        if (isNaN(lat) || isNaN(lng)) return null;
+        if (Math.abs(lat) > 90 && Math.abs(lng) <= 90) {
+            var tmp = lat; lat = lng; lng = tmp;
+        }
+        if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+        return [lat, lng];
+    }
+
+    function parseMultiLineCoords(text) {
+        if (!text) return [];
+        var lines = String(text).split(/\r?\n/);
+        var pts = [];
+        for (var i = 0; i < lines.length; i++) {
+            var pair = parseLatLngPair(lines[i]);
+            if (pair) pts.push(pair);
+        }
+        return pts;
+    }
+
+    function projectUtmCoord(coord, wkid) {
+        if (!Array.isArray(coord) || coord.length < 2) return coord;
+        var x = coord[0], y = coord[1];
+        if (Math.abs(x) <= 180 && Math.abs(y) <= 90) return [x, y];
+        if (typeof proj4 === 'undefined') return [x, y];
+        var epsg = (wkid == 32749) ? 'EPSG:32749' : (wkid == 32648) ? 'EPSG:32648' : (wkid == 32748) ? 'EPSG:32748' : 'EPSG:32649';
+        try { return proj4(epsg, 'EPSG:4326', [x, y]); } catch (e) { return [x, y]; }
+    }
+
+    function transformGeoCoords(coords, wkid) {
+        if (!Array.isArray(coords)) return coords;
+        if (typeof coords[0] === 'number') return projectUtmCoord(coords, wkid);
+        return coords.map(function(c) { return transformGeoCoords(c, wkid); });
+    }
+
+    function normalizeRefGeoJson(raw) {
+        if (!raw) return null;
+        var wkid = (raw.spatialReference && raw.spatialReference.wkid) || 32649;
+        if (raw.type === 'FeatureCollection' && Array.isArray(raw.features)) {
+            return {
+                type: 'FeatureCollection',
+                features: raw.features.map(function(f) {
+                    return {
+                        type: 'Feature',
+                        properties: f.properties || f.attributes || {},
+                        geometry: f.geometry ? { type: f.geometry.type, coordinates: transformGeoCoords(f.geometry.coordinates, wkid) } : null
+                    };
+                }).filter(function(f) { return f.geometry; })
+            };
+        }
+        if (Array.isArray(raw.features)) {
+            var gType = raw.geometryType === 'esriGeometryPolygon' ? 'Polygon' : 'MultiPolygon';
+            return {
+                type: 'FeatureCollection',
+                features: raw.features.map(function(f) {
+                    var g = f.geometry || {};
+                    if (g.rings) return { type: 'Feature', properties: f.attributes || {}, geometry: { type: 'Polygon', coordinates: transformGeoCoords(g.rings, wkid) } };
+                    return null;
+                }).filter(Boolean)
+            };
+        }
+        return null;
+    }
+
+    function loadReferenceDir(dirName, autoPlaceIfEmpty) {
+        referenceDirLayer.clearLayers();
+        if (!dirName) return;
+        var key = Object.keys(dirFileMap).find(function(k) { return k.toUpperCase() === dirName.trim().toUpperCase(); });
+        if (!key) return;
+        var fname = dirFileMap[key];
+        fetch('/geojson/' + encodeURIComponent(fname))
+            .then(function(r) { return r.ok ? r.json() : null; })
+            .then(function(raw) {
+                var gj = normalizeRefGeoJson(raw);
+                if (!gj || !gj.features || gj.features.length === 0) return;
+                var ref = L.geoJSON(gj, {
+                    style: { color: '#16a34a', weight: 2, dashArray: '5,5', fillColor: '#22c55e', fillOpacity: 0.12 }
+                });
+                referenceDirLayer.addLayer(ref);
+                if (ref.getBounds().isValid()) {
+                    var center = ref.getBounds().getCenter();
+                    if (!geomInput.value && autoPlaceIfEmpty && modeType === 'bangunan') {
+                        setBangunanPoint(center.lat, center.lng, false);
+                    }
+                    if (!geomInput.value) {
+                        map.fitBounds(ref.getBounds(), { padding: [30, 30], maxZoom: 15 });
+                    }
+                }
+            })
+            .catch(function() {});
+    }
+
     function bindDraggableMarker(marker) {
         if (!marker || !marker.dragging) return;
         marker.dragging.enable();
         marker.on('dragend', function() {
-            syncLayerToInput(marker);
+            syncLayerToInput(marker, false);
         });
     }
 
-    function syncLayerToInput(layer) {
+    function syncLayerToInput(layer, skipFormOverwrite) {
         var gj = layer.toGeoJSON();
         geomInput.value = JSON.stringify(gj.geometry);
 
         if (modeType === 'bangunan' && layer.getLatLng) {
             var ll = layer.getLatLng();
-            var latIn = document.getElementById('manualLatInput');
-            var lngIn = document.getElementById('manualLngInput');
-            if (latIn) latIn.value = ll.lat.toFixed(6);
-            if (lngIn) lngIn.value = ll.lng.toFixed(6);
+            if (!skipFormOverwrite) {
+                var latIn = document.getElementById('manualLatInput');
+                var lngIn = document.getElementById('manualLngInput');
+                if (latIn) latIn.value = ll.lat.toFixed(6);
+                if (lngIn) lngIn.value = ll.lng.toFixed(6);
+            }
             setStatus(true, 'Titik: ' + ll.lat.toFixed(5) + ', ' + ll.lng.toFixed(5));
         } else if (modeType === 'saluran' && layer.getLatLngs) {
             var meters = haversineMeters(layer.getLatLngs());
             var pIn = document.getElementById('saluranPanjangInput');
-            if (pIn) pIn.value = meters.toFixed(2);
+            if (pIn && !skipFormOverwrite) pIn.value = meters.toFixed(2);
             setStatus(true, 'Garis siap (' + Math.round(meters) + ' m)');
         } else if (modeType === 'dir' && layer.getLatLngs) {
             var rings = layer.getLatLngs();
             var ha = ringAreaHectares(Array.isArray(rings[0]) ? rings[0] : rings);
             var lIn = document.getElementById('dirLuasInput');
-            if (lIn && ha > 0) lIn.value = ha.toFixed(2);
-            setStatus(true, 'Poligon siap (~' + ha.toFixed(2) + ' Ha)');
+            if (lIn && !skipFormOverwrite && ha > 0) lIn.value = ha.toFixed(2);
+            setStatus(true, 'Poligon otomatis siap (~' + (ha > 0 ? ha.toFixed(2) : '0') + ' Ha)');
         }
+    }
+
+    function setBangunanPoint(lat, lng, zoomIn) {
+        drawnItems.clearLayers();
+        var marker = L.marker([lat, lng], { draggable: true }).addTo(drawnItems);
+        bindDraggableMarker(marker);
+        if (zoomIn) map.setView([lat, lng], Math.max(map.getZoom(), 15));
+        geomInput.value = JSON.stringify({ type: 'Point', coordinates: [lng, lat] });
+        var latIn = document.getElementById('manualLatInput');
+        var lngIn = document.getElementById('manualLngInput');
+        if (latIn && !latIn.value) latIn.value = lat.toFixed(6);
+        if (lngIn && !lngIn.value) lngIn.value = lng.toFixed(6);
+        setStatus(true, 'Titik otomatis: ' + lat.toFixed(5) + ', ' + lng.toFixed(5));
+    }
+
+    function plotBoxPolygonFromCenter(lat, lng, luasHa, labelPrefix) {
+        var ha = (luasHa && luasHa > 0) ? luasHa : 100;
+        var sideMeters = Math.sqrt(ha * 10000);
+        var halfLat = (sideMeters / 2) / 111320;
+        var cosLat = Math.max(0.2, Math.cos(lat * Math.PI / 180));
+        var halfLng = (sideMeters / 2) / (111320 * cosLat);
+        var latlngs = [
+            [lat - halfLat, lng - halfLng],
+            [lat - halfLat, lng + halfLng],
+            [lat + halfLat, lng + halfLng],
+            [lat + halfLat, lng - halfLng]
+        ];
+        drawnItems.clearLayers();
+        var poly = L.polygon(latlngs, { color: '#16a34a', weight: 2.5, fillOpacity: 0.25 }).addTo(drawnItems);
+        map.fitBounds(poly.getBounds(), { padding: [40, 40], maxZoom: 15 });
+        syncLayerToInput(poly, true);
+        setStatus(true, (labelPrefix || 'Poligon otomatis') + ' (~' + ha.toFixed(1) + ' Ha)');
     }
 
     map.on(L.Draw.Event.CREATED, function(e) {
         drawnItems.clearLayers();
         drawnItems.addLayer(e.layer);
         if (modeType === 'bangunan') bindDraggableMarker(e.layer);
-        syncLayerToInput(e.layer);
+        syncLayerToInput(e.layer, false);
     });
 
     map.on(L.Draw.Event.EDITED, function(e) {
         e.layers.eachLayer(function(layer) {
-            syncLayerToInput(layer);
+            syncLayerToInput(layer, false);
         });
     });
 
@@ -642,30 +861,160 @@
         }
     });
 
+    // ── MODE BANGUNAN AIR: Otomatis plot saat mengetik koordinat atau pilih DIR ──
     if (modeType === 'bangunan') {
         map.on('click', function(e) {
             drawnItems.clearLayers();
             var marker = L.marker(e.latlng, { draggable: true }).addTo(drawnItems);
             bindDraggableMarker(marker);
-            syncLayerToInput(marker);
+            syncLayerToInput(marker, false);
         });
 
         function updateFromManualCoords() {
-            var lat = parseCoordValue((document.getElementById('manualLatInput') || {}).value);
-            var lng = parseCoordValue((document.getElementById('manualLngInput') || {}).value);
+            var latRaw = (document.getElementById('manualLatInput') || {}).value || '';
+            var lngRaw = (document.getElementById('manualLngInput') || {}).value || '';
+            var pair = (!lngRaw.trim()) ? parseLatLngPair(latRaw) : null;
+            if (pair) {
+                document.getElementById('manualLatInput').value = pair[0].toFixed(6);
+                document.getElementById('manualLngInput').value = pair[1].toFixed(6);
+                setBangunanPoint(pair[0], pair[1], true);
+                return;
+            }
+            var lat = parseCoordValue(latRaw);
+            var lng = parseCoordValue(lngRaw);
             if (!isNaN(lat) && !isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
                 drawnItems.clearLayers();
                 var marker = L.marker([lat, lng], { draggable: true }).addTo(drawnItems);
                 bindDraggableMarker(marker);
-                map.setView([lat, lng], Math.max(map.getZoom(), 14));
+                map.setView([lat, lng], Math.max(map.getZoom(), 15));
                 geomInput.value = JSON.stringify({ type: 'Point', coordinates: [lng, lat] });
-                setStatus(true, 'Titik: ' + lat.toFixed(5) + ', ' + lng.toFixed(5));
+                setStatus(true, 'Titik otomatis: ' + lat.toFixed(5) + ', ' + lng.toFixed(5));
             }
         }
         var latEl = document.getElementById('manualLatInput');
         var lngEl = document.getElementById('manualLngInput');
-        if (latEl) latEl.addEventListener('change', updateFromManualCoords);
-        if (lngEl) lngEl.addEventListener('change', updateFromManualCoords);
+        if (latEl) { latEl.addEventListener('input', updateFromManualCoords); latEl.addEventListener('change', updateFromManualCoords); }
+        if (lngEl) { lngEl.addEventListener('input', updateFromManualCoords); lngEl.addEventListener('change', updateFromManualCoords); }
+
+        var dirTerkaitB = document.getElementById('dirTerkaitInput');
+        if (dirTerkaitB) {
+            dirTerkaitB.addEventListener('change', function() { loadReferenceDir(this.value, true); });
+            if (dirTerkaitB.value) loadReferenceDir(dirTerkaitB.value, false);
+        }
+    }
+
+    // ── MODE SALURAN AIR: Otomatis plot garis dari koordinat awal/akhir atau multi-titik ──
+    if (modeType === 'saluran') {
+        function updateSaluranFromCoords() {
+            var multiText = (document.getElementById('saluranCoordsList') || {}).value || '';
+            var pts = parseMultiLineCoords(multiText);
+            if (pts.length < 2) {
+                var pStart = parseLatLngPair((document.getElementById('saluranStartCoord') || {}).value);
+                var pEnd = parseLatLngPair((document.getElementById('saluranEndCoord') || {}).value);
+                if (pStart && pEnd) pts = [pStart, pEnd];
+            }
+            if (pts.length >= 2) {
+                drawnItems.clearLayers();
+                var line = L.polyline(pts, { color: '#0284c7', weight: 4 }).addTo(drawnItems);
+                map.fitBounds(line.getBounds(), { padding: [40, 40], maxZoom: 16 });
+                syncLayerToInput(line, false);
+            }
+        }
+        ['saluranStartCoord', 'saluranEndCoord', 'saluranCoordsList'].forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('input', updateSaluranFromCoords);
+                el.addEventListener('change', updateSaluranFromCoords);
+            }
+        });
+
+        var dirTerkaitS = document.getElementById('dirTerkaitInput');
+        if (dirTerkaitS) {
+            dirTerkaitS.addEventListener('change', function() { loadReferenceDir(this.value, false); });
+            if (dirTerkaitS.value) loadReferenceDir(dirTerkaitS.value, false);
+        }
+    }
+
+    // ── MODE DIR: Otomatis plot poligon dari batas koordinat, titik pusat + luas, atau wilayah ──
+    if (modeType === 'dir') {
+        var geoTimer = null;
+
+        function updateDirFromInputs() {
+            var boundaryText = (document.getElementById('dirBoundaryCoords') || {}).value || '';
+            var pts = parseMultiLineCoords(boundaryText);
+            if (pts.length >= 3) {
+                drawnItems.clearLayers();
+                var poly = L.polygon(pts, { color: '#16a34a', weight: 2.5, fillOpacity: 0.25 }).addTo(drawnItems);
+                map.fitBounds(poly.getBounds(), { padding: [40, 40], maxZoom: 15 });
+                syncLayerToInput(poly, false);
+                return;
+            }
+
+            var cLatRaw = (document.getElementById('dirCenterLat') || {}).value || '';
+            var cLngRaw = (document.getElementById('dirCenterLng') || {}).value || '';
+            var pair = (!cLngRaw.trim()) ? parseLatLngPair(cLatRaw) : null;
+            var cLat = pair ? pair[0] : parseCoordValue(cLatRaw);
+            var cLng = pair ? pair[1] : parseCoordValue(cLngRaw);
+            if (pair) {
+                document.getElementById('dirCenterLat').value = pair[0].toFixed(6);
+                document.getElementById('dirCenterLng').value = pair[1].toFixed(6);
+            }
+            var luasHa = parseFloat((document.getElementById('dirLuasInput') || {}).value) || 0;
+
+            if (!isNaN(cLat) && !isNaN(cLng) && cLat >= -90 && cLat <= 90 && cLng >= -180 && cLng <= 180) {
+                plotBoxPolygonFromCenter(cLat, cLng, luasHa, 'Poligon koordinat');
+                return;
+            }
+
+            // Fallback otomatis dari Kabupaten / Kecamatan / Desa
+            var kab = ((document.getElementById('dirKabupatenSelect') || {}).value || '').trim().toUpperCase();
+            if (!kab) return;
+            var kec = ((document.getElementById('dirKecamatanInput') || {}).value || '').trim();
+            var desa = ((document.getElementById('dirDesaInput') || {}).value || '').trim();
+
+            clearTimeout(geoTimer);
+            geoTimer = setTimeout(function() {
+                var parts = [];
+                if (desa) parts.push(desa);
+                if (kec) parts.push(kec);
+                parts.push(kab);
+                parts.push('Kalimantan Barat');
+                parts.push('Indonesia');
+
+                if (desa || kec) {
+                    fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(parts.join(', ')))
+                        .then(function(r) { return r.ok ? r.json() : []; })
+                        .then(function(res) {
+                            if (Array.isArray(res) && res.length > 0) {
+                                var lat = parseFloat(res[0].lat);
+                                var lng = parseFloat(res[0].lon);
+                                if (!isNaN(lat) && !isNaN(lng)) {
+                                    plotBoxPolygonFromCenter(lat, lng, luasHa, 'Area ' + (desa || kec));
+                                    return;
+                                }
+                            }
+                            if (KALBAR_COORDS[kab]) {
+                                plotBoxPolygonFromCenter(KALBAR_COORDS[kab][0], KALBAR_COORDS[kab][1], luasHa, 'Area ' + kab);
+                            }
+                        })
+                        .catch(function() {
+                            if (KALBAR_COORDS[kab]) {
+                                plotBoxPolygonFromCenter(KALBAR_COORDS[kab][0], KALBAR_COORDS[kab][1], luasHa, 'Area ' + kab);
+                            }
+                        });
+                } else if (KALBAR_COORDS[kab]) {
+                    plotBoxPolygonFromCenter(KALBAR_COORDS[kab][0], KALBAR_COORDS[kab][1], luasHa, 'Area ' + kab);
+                }
+            }, 350);
+        }
+
+        ['dirBoundaryCoords', 'dirCenterLat', 'dirCenterLng', 'dirLuasInput', 'dirKabupatenSelect', 'dirKecamatanInput', 'dirDesaInput'].forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('input', updateDirFromInputs);
+                el.addEventListener('change', updateDirFromInputs);
+            }
+        });
     }
 
     if (geomInput.value) {
@@ -675,7 +1024,7 @@
             restored.eachLayer(function(l) {
                 drawnItems.addLayer(l);
                 if (modeType === 'bangunan') bindDraggableMarker(l);
-                syncLayerToInput(l);
+                syncLayerToInput(l, false);
             });
             if (drawnItems.getBounds().isValid()) {
                 map.fitBounds(drawnItems.getBounds(), { padding: [30, 30], maxZoom: 15 });
@@ -692,7 +1041,7 @@
     document.getElementById('manualInputForm').addEventListener('submit', function(e) {
         if (!geomInput.value) {
             e.preventDefault();
-            alert('Silakan tentukan lokasi atau gambar bentuk pada peta terlebih dahulu.');
+            alert('Silakan isi koordinat atau pilih wilayah agar lokasi/poligon muncul di peta terlebih dahulu.');
         }
     });
 })();
