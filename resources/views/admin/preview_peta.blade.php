@@ -69,32 +69,6 @@
         border-radius: 6px;
     }
 
-    .studio-page-heading {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 14px 18px;
-        margin-bottom: 12px;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-        text-align: center;
-    }
-
-    .studio-page-heading h5 {
-        margin: 0 0 3px;
-        color: #0f172a;
-        font-size: 1.08rem;
-        font-weight: 800;
-        letter-spacing: -0.2px;
-    }
-
-    .studio-page-heading p {
-        margin: 0 auto;
-        max-width: 680px;
-        color: #64748b;
-        font-size: 0.76rem;
-        line-height: 1.5;
-    }
-
     /* ── KARTU DIREKTORI PENCARIAN (RAPI, PRESISI, TIDAK MENEMPEL) ── */
     .studio-file-card {
         background: #ffffff;
@@ -831,15 +805,15 @@
 @endphp
 <div class="anim-fade-in">
 
-    <!-- Judul halaman ringkas -->
-    <div class="studio-page-heading">
-        <h5>
+    <section class="dashboard-banner" aria-label="Peta Spasial Daerah Irigasi">
+        <div class="dashboard-banner-copy">
+            <span class="dashboard-banner-badge">PETA SPASIAL &bull; BWS KALIMANTAN I</span>
+            <h2>
             Peta Spasial Daerah Irigasi
-        </h5>
-        <p>
-            Pemantauan dan pemeriksaan data spasial jaringan irigasi kewenangan BWS Kalimantan I Pontianak.
-        </p>
-    </div>
+            </h2>
+            <p>Pemantauan dan pemeriksaan data spasial jaringan irigasi kewenangan BWS Kalimantan I Pontianak.</p>
+        </div>
+    </section>
 
     <!-- Ringkasan data spasial -->
     <div class="row" id="kpiSummaryRow" style="margin-left: -8px; margin-right: -8px; margin-bottom: 12px;">
