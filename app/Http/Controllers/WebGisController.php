@@ -223,6 +223,10 @@ class WebGisController extends Controller
      */
     public function index()
     {
+        if (auth()->check() && auth()->user()->isAdmin()) {
+            return redirect()->route('dashboard');
+        }
+
         // 1. Data Daerah Irigasi (DIR) Kewenangan BWS Kalimantan I
         $lokasi = self::getLokasiData();
 
