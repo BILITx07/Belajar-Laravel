@@ -20,9 +20,6 @@
 <div class="container-fluid px-0">
     <section class="admin-page-heading" aria-labelledby="adminPageTitle">
         <div class="admin-page-heading-main">
-            <span class="admin-page-heading-icon admin-page-heading-icon--green" aria-hidden="true">
-                <i class="fas fa-layer-group"></i>
-            </span>
             <div class="admin-page-heading-copy">
                 <div class="admin-page-heading-eyebrow">Data Referensi</div>
                 <h1 class="admin-page-heading-title" id="adminPageTitle">Data Spasial Aktif (Hanya Lihat)</h1>

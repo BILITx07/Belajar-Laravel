@@ -695,33 +695,7 @@
         }
 
         .admin-page-heading-main {
-            align-items: center;
-            display: flex;
-            gap: 14px;
             min-width: 0;
-        }
-
-        .admin-page-heading-icon {
-            align-items: center;
-            background: #eff6ff;
-            border-radius: 12px;
-            color: #1d4ed8;
-            display: flex;
-            flex: 0 0 44px;
-            font-size: 1.05rem;
-            height: 44px;
-            justify-content: center;
-            width: 44px;
-        }
-
-        .admin-page-heading-icon--green {
-            background: #ecfdf5;
-            color: #047857;
-        }
-
-        .admin-page-heading-icon--slate {
-            background: #f1f5f9;
-            color: #334155;
         }
 
         .admin-page-heading-copy {
@@ -874,19 +848,8 @@
                 padding: 16px;
             }
 
-            .admin-page-heading-main {
-                align-items: flex-start;
-            }
-
-            .admin-page-heading-icon {
-                flex-basis: 40px;
-                height: 40px;
-                width: 40px;
-            }
-
             .admin-page-heading-actions {
                 justify-content: flex-start;
-                padding-left: 54px;
             }
 
             .dashboard-banner-meta {

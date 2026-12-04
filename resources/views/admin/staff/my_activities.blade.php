@@ -30,9 +30,6 @@
 
     <section class="admin-page-heading" aria-labelledby="adminPageTitle">
         <div class="admin-page-heading-main">
-            <span class="admin-page-heading-icon admin-page-heading-icon--slate" aria-hidden="true">
-                <i class="fas fa-history"></i>
-            </span>
             <div class="admin-page-heading-copy">
                 <div class="admin-page-heading-eyebrow">Aktivitas Akun</div>
                 <h1 class="admin-page-heading-title" id="adminPageTitle">Riwayat Aktivitas Saya</h1>

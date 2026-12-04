@@ -807,9 +807,6 @@
 
     <section class="admin-page-heading" aria-labelledby="adminPageTitle">
         <div class="admin-page-heading-main">
-            <span class="admin-page-heading-icon admin-page-heading-icon--green" aria-hidden="true">
-                <i class="fas fa-map-marked-alt"></i>
-            </span>
             <div class="admin-page-heading-copy">
                 <div class="admin-page-heading-eyebrow">Peta Interaktif</div>
                 <h1 class="admin-page-heading-title" id="adminPageTitle">Peta Spasial Daerah Irigasi</h1>

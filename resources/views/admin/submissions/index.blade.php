@@ -92,9 +92,6 @@
 
     <section class="admin-page-heading" aria-labelledby="adminPageTitle">
         <div class="admin-page-heading-main">
-            <span class="admin-page-heading-icon" aria-hidden="true">
-                <i class="fas {{ auth()->user()->isSuperAdmin() ? 'fa-shield-alt' : 'fa-cloud-upload-alt' }}"></i>
-            </span>
             <div class="admin-page-heading-copy">
                 <div class="admin-page-heading-eyebrow">
                     {{ auth()->user()->isSuperAdmin() ? 'Verifikasi Data Spasial' : 'Pengajuan Data Spasial' }}
