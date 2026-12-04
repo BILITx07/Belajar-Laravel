@@ -35,20 +35,6 @@
             </h4>
             <p class="text-muted small mb-0">Catatan aktivitas akun <strong>{{ auth()->user()->name }}</strong> dan statistik pengajuan berkas spasial Anda.</p>
         </div>
-        <div class="d-flex align-items-center" style="gap: 8px;">
-            @if($logs->total() > 0)
-            <form action="{{ route('admin.staff.activities.clear') }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus seluruh catatan aktivitas Anda?');">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="btn btn-sm btn-outline-danger font-weight-bold" style="border-radius:10px;padding:8px 14px;">
-                    <i class="fas fa-trash-alt mr-1"></i> Hapus Semua
-                </button>
-            </form>
-            @endif
-            <a href="{{ route('admin.submissions.index') }}" class="btn btn-sm font-weight-bold text-white" style="background:#10143a;border-radius:10px;padding:8px 14px;">
-                <i class="fas fa-cloud-upload-alt text-warning mr-1"></i> Upload &amp; Status File
-            </a>
-        </div>
     </div>
 
     {{-- Ringkasan Statistik Pribadi --}}
@@ -78,9 +64,9 @@
 
     {{-- Tabel Log Aktivitas Pribadi --}}
     <div class="act-soft-card p-4">
-        <form method="GET" action="{{ route('admin.staff.activities') }}" class="d-flex flex-wrap justify-content-between align-items-center mb-3" style="gap: 10px;">
-            <div class="d-flex flex-wrap align-items-center" style="gap: 8px;">
-                <select name="action" class="form-control form-control-sm" style="border-radius:8px;min-width:170px;" onchange="this.form.submit()">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3" style="gap: 10px;">
+            <form method="GET" action="{{ route('admin.staff.activities') }}" class="d-flex flex-wrap align-items-center flex-fill" style="gap: 8px;">
+                <select name="action" class="form-control form-control-sm" style="border-radius:8px;min-width:165px;width:auto;" onchange="this.form.submit()">
                     <option value="all" {{ $filterAction === 'all' ? 'selected' : '' }}>Semua Aktivitas</option>
                     <option value="upload_pending" {{ $filterAction === 'upload_pending' ? 'selected' : '' }}>Pengajuan Upload</option>
                     <option value="cancel_submission" {{ $filterAction === 'cancel_submission' ? 'selected' : '' }}>Pembatalan</option>
@@ -93,12 +79,21 @@
                         <option value="{{ $pp }}" {{ ($perPage ?? 5) == $pp ? 'selected' : '' }}>{{ $pp }} / halaman</option>
                     @endforeach
                 </select>
-            </div>
-            <div class="d-flex" style="gap: 6px;min-width:240px;">
-                <input type="text" name="search" value="{{ $search }}" class="form-control form-control-sm" style="border-radius:8px;" placeholder="Cari keterangan aktivitas...">
-                <button type="submit" class="btn btn-sm text-white" style="background:#10143a;border-radius:8px;padding:0 12px;"><i class="fas fa-search"></i></button>
-            </div>
-        </form>
+                <div class="d-flex ml-md-auto" style="gap: 6px;min-width:220px;">
+                    <input type="text" name="search" value="{{ $search }}" class="form-control form-control-sm" style="border-radius:8px;" placeholder="Cari keterangan aktivitas...">
+                    <button type="submit" class="btn btn-sm text-white" style="background:#10143a;border-radius:8px;padding:0 12px;"><i class="fas fa-search"></i></button>
+                </div>
+            </form>
+            @if($logs->total() > 0)
+            <form action="{{ route('admin.staff.activities.clear') }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus seluruh catatan aktivitas Anda?');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-sm btn-outline-danger font-weight-bold" style="border-radius:8px;padding:5px 12px;">
+                    <i class="fas fa-trash-alt mr-1"></i> Hapus Semua
+                </button>
+            </form>
+            @endif
+        </div>
 
         @if($logs->isEmpty())
             <div class="text-center py-5 text-muted">

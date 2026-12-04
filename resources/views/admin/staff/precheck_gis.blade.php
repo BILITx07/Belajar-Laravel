@@ -57,9 +57,6 @@
             </h4>
             <p class="text-muted small mb-0">Uji validitas format, proyeksi koordinat, penamaan file, dan pratinjau peta sebelum mengajukan ke Superadmin.</p>
         </div>
-        <a href="{{ route('admin.submissions.index') }}" class="btn btn-sm font-weight-bold text-white" style="background:#10143a;border-radius:10px;padding:8px 14px;">
-            <i class="fas fa-cloud-upload-alt text-warning mr-1"></i> Ke Upload &amp; Status File
-        </a>
     </div>
 
     <div class="row">
