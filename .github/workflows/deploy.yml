@@ -14,6 +14,16 @@ jobs:
       - name: Checkout kode terbaru
         uses: actions/checkout@v4
 
+      - name: Siapkan PHP dan pasang dependensi runtime
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: gd
+          coverage: none
+
+      - name: Install dependensi Composer sesuai lock
+        run: composer install --no-dev --no-scripts --no-interaction --prefer-dist --optimize-autoloader
+
       - name: Deploy Laravel Core ke /htdocs/laravel_core/
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -42,6 +52,18 @@ jobs:
             bootstrap/cache/**
             composer.lock
             package*.json
+
+      - name: Sinkronkan paket Ramsey UUID ke /htdocs/laravel_core/vendor/
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ftpupload.net
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          security: loose
+          local-dir: ./vendor/ramsey/uuid/
+          server-dir: /htdocs/laravel_core/vendor/ramsey/uuid/
+          dangerous-clean-slate: false
 
       - name: Deploy Aset Publik (CSS/JS/Img/GeoJSON) ke /htdocs/
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
