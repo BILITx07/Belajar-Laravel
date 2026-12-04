@@ -92,8 +92,8 @@ class LoginController extends Controller
             return redirect()->route('peta');
         }
 
-        return redirect()->route('peta')->with(
-            'success',
+        return redirect()->route('login')->with(
+            'status',
             'Anda telah berhasil keluar dari akun petugas.'
         );
     }

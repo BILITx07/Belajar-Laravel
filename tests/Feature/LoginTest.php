@@ -57,4 +57,16 @@ class LoginTest extends TestCase
 
         $this->assertAuthenticatedAs($user);
     }
+
+    public function test_logout_ends_the_session_and_redirects_to_login(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        $this->post('/logout')
+            ->assertRedirect('/login')
+            ->assertSessionHas('status');
+
+        $this->assertGuest();
+    }
 }
