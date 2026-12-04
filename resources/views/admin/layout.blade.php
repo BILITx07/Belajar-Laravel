@@ -1238,7 +1238,7 @@
             request()->routeIs('admin.review.*') => 'Verifikasi File',
             request()->routeIs('admin.submissions.*') => 'Upload & Status File',
             request()->routeIs('admin.staff.precheck') => 'Cek File GIS',
-            request()->routeIs('admin.staff.converter') => 'Konverter Koordinat',
+            request()->routeIs('admin.staff.active-files') => 'Data Spasial Aktif',
             request()->routeIs('admin.staff.activities') => 'Aktivitas Saya',
             request()->routeIs('users.*') => 'Manajemen Pengguna',
             request()->routeIs('admin.activity-logs*') => 'Log Aktivitas',
@@ -1325,11 +1325,11 @@
                     <span class="bws-sidebar-label">Cek File GIS</span>
                 </a>
 
-                <a href="{{ route('admin.staff.converter') }}"
-                   class="bws-sidebar-nav-item {{ request()->routeIs('admin.staff.converter') ? 'active' : '' }}"
-                   data-tooltip="Konverter Koordinat">
-                    <div class="bws-sidebar-icon"><i class="fas fa-exchange-alt"></i></div>
-                    <span class="bws-sidebar-label">Konverter Koordinat</span>
+                <a href="{{ route('admin.staff.active-files') }}"
+                   class="bws-sidebar-nav-item {{ request()->routeIs('admin.staff.active-files') ? 'active' : '' }}"
+                   data-tooltip="Data Spasial Aktif">
+                    <div class="bws-sidebar-icon"><i class="fas fa-layer-group"></i></div>
+                    <span class="bws-sidebar-label">Data Spasial Aktif</span>
                 </a>
 
                 <a href="{{ route('admin.staff.activities') }}"

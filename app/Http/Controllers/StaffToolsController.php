@@ -6,6 +6,7 @@ use App\Helpers\ActivityLogger;
 use App\Models\FileSubmission;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\File;
 
 class StaffToolsController extends Controller
 {
@@ -18,11 +19,60 @@ class StaffToolsController extends Controller
     }
 
     /**
-     * 2. Halaman Konverter Koordinat (CSV / DMS / Daftar Titik ke GeoJSON).
+     * 2. Halaman Data Spasial Aktif (Hanya Lihat / Read-Only untuk Staff Admin).
      */
-    public function converterGis()
+    public function activeFiles(Request $request)
     {
-        return view('admin.staff.converter_gis');
+        $search = trim((string) $request->input('search', ''));
+        $allActiveFiles = [];
+        $geojsonDir = public_path('geojson');
+
+        if (File::exists($geojsonDir)) {
+            foreach (File::files($geojsonDir) as $file) {
+                $fname = $file->getFilename();
+                $ext = strtolower($file->getExtension());
+                if (!in_array($ext, ['json', 'geojson'])) {
+                    continue;
+                }
+                $upper = strtoupper($fname);
+                $catLabel = match (true) {
+                    str_starts_with($upper, 'BAKU')       => 'DIR Baku',
+                    str_starts_with($upper, 'FUNGSIONAL') => 'DIR Fungsional',
+                    str_starts_with($upper, 'POTENSIAL')  => 'DIR Potensial',
+                    str_starts_with($upper, 'SALURAN')    => 'Jaringan Saluran',
+                    str_starts_with($upper, 'BANGUNAN')   => 'Bangunan Air',
+                    str_contains($upper, 'KAPUAS') || str_starts_with($upper, 'WS') => 'WS Kapuas',
+                    default => 'Layer Lainnya',
+                };
+                $bytes = $file->getSize();
+                $allActiveFiles[] = [
+                    'name'       => $fname,
+                    'category'   => $catLabel,
+                    'size_label' => $bytes >= 1048576 ? number_format($bytes / 1048576, 2) . ' MB' : number_format($bytes / 1024, 1) . ' KB',
+                    'updated_at' => date('d M Y H:i', $file->getMTime()),
+                ];
+            }
+            usort($allActiveFiles, fn($a, $b) => strnatcasecmp($a['name'], $b['name']));
+        }
+
+        $activeFilesCount = count($allActiveFiles);
+        $filtered = $allActiveFiles;
+        if ($search !== '') {
+            $filtered = array_values(array_filter($allActiveFiles, fn($af) => stripos($af['name'], $search) !== false));
+        }
+
+        $perPage = 10;
+        $page = max(1, (int) $request->input('page', 1));
+        $slice = array_slice($filtered, ($page - 1) * $perPage, $perPage);
+        $activeFiles = (new LengthAwarePaginator(
+            $slice,
+            count($filtered),
+            $perPage,
+            $page,
+            ['path' => $request->url()]
+        ))->withQueryString();
+
+        return view('admin.staff.active_files', compact('activeFiles', 'activeFilesCount', 'search'));
     }
 
     /**

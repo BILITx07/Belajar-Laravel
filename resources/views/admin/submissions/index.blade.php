@@ -145,91 +145,14 @@
         @endforeach
     </div>
 
-    {{-- ── Filter & Search / Tab Daftar Aktif ── --}}
+    {{-- ── Filter & Search ── --}}
     <div class="card border-0 shadow-sm mb-0" style="border-radius:12px;overflow:hidden;">
         <div class="card-body p-4">
-            {{-- Tab Switcher: Riwayat Pengajuan vs Daftar File Aktif (Read-Only) --}}
-            <div class="d-flex flex-wrap align-items-center border-bottom pb-3 mb-3" style="gap:8px;">
-                <a href="{{ route('admin.submissions.index', ['tab' => 'submissions', 'status' => $filterStatus]) }}"
-                   class="filter-pill {{ ($activeTab ?? 'submissions') === 'submissions' ? 'active' : '' }}">
-                    <i class="fas fa-history"></i> Riwayat Pengajuan
-                </a>
-                <a href="{{ route('admin.submissions.index', ['tab' => 'active_files']) }}"
-                   class="filter-pill {{ ($activeTab ?? 'submissions') === 'active_files' ? 'active' : '' }}">
-                    <i class="fas fa-layer-group"></i> Data Spasial Aktif (Hanya Lihat)
-                    <span class="badge" style="background:#e2e8f0;color:#1e293b;border-radius:10px;font-size:0.65rem;padding:1px 6px;">{{ $activeFilesCount ?? 0 }}</span>
-                </a>
-            </div>
-
-            @if(($activeTab ?? 'submissions') === 'active_files')
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3" style="gap:12px;">
-                <div class="text-muted small">
-                    <i class="fas fa-info-circle text-primary mr-1"></i>Daftar berkas spasial yang saat ini aktif di peta (mode baca &amp; unduh untuk mencegah duplikasi upload).
-                </div>
-                <form method="GET" action="{{ route('admin.submissions.index') }}" class="d-flex" style="gap:6px;min-width:240px;">
-                    <input type="hidden" name="tab" value="active_files">
-                    <input type="text" name="search" value="{{ $search }}" placeholder="Cari nama file aktif..."
-                           class="form-control form-control-sm" style="border-radius:8px;font-size:0.84rem;">
-                    <button type="submit" class="btn btn-sm" style="background:#10143a;color:#fff;border-radius:8px;padding:0 12px;">
-                        <i class="fas fa-search"></i>
-                    </button>
-                </form>
-            </div>
-
-            @if($activeFiles->isEmpty())
-            <div class="text-center py-5">
-                <i class="fas fa-folder-open fa-3x text-muted mb-3 d-block" style="opacity:0.4;"></i>
-                <div class="font-weight-bold text-dark mb-1">Tidak ada berkas aktif ditemukan</div>
-            </div>
-            @else
-            <div class="table-responsive">
-                <table class="table table-borderless mb-0" style="font-size:0.85rem;">
-                    <thead>
-                        <tr style="background:#f8fafc;">
-                            <th class="py-2 px-3" style="font-weight:700;color:#374151;font-size:0.78rem;text-transform:uppercase;">Nama Berkas</th>
-                            <th class="py-2 px-3" style="font-weight:700;color:#374151;font-size:0.78rem;text-transform:uppercase;">Kategori</th>
-                            <th class="py-2 px-3" style="font-weight:700;color:#374151;font-size:0.78rem;text-transform:uppercase;">Ukuran</th>
-                            <th class="py-2 px-3" style="font-weight:700;color:#374151;font-size:0.78rem;text-transform:uppercase;">Diperbarui</th>
-                            <th class="py-2 px-3 text-center" style="font-weight:700;color:#374151;font-size:0.78rem;text-transform:uppercase;">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($activeFiles as $af)
-                        <tr class="table-hover-row" style="border-bottom:1px solid #f1f5f9;">
-                            <td class="py-3 px-3 font-weight-bold text-dark">{{ $af['name'] }}</td>
-                            <td class="py-3 px-3"><span class="badge badge-light border px-2 py-1">{{ $af['category'] }}</span></td>
-                            <td class="py-3 px-3 text-muted">{{ $af['size_label'] }}</td>
-                            <td class="py-3 px-3 text-muted">{{ $af['updated_at'] }}</td>
-                            <td class="py-3 px-3 text-center">
-                                <div class="d-inline-flex align-items-center" style="gap:6px;">
-                                    <a href="{{ route('admin.preview-peta', ['focus' => $af['name']]) }}" class="btn btn-sm btn-outline-primary" style="border-radius:6px;font-size:0.75rem;font-weight:600;">
-                                        <i class="fas fa-map-marked-alt mr-1"></i> Peta
-                                    </a>
-                                    <a href="{{ route('admin.submissions.download-active', ['filename' => $af['name']]) }}" class="btn btn-sm btn-outline-secondary" style="border-radius:6px;font-size:0.75rem;font-weight:600;">
-                                        <i class="fas fa-download mr-1"></i> Unduh
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-            @if($activeFiles->lastPage() > 1)
-            <div class="d-flex justify-content-between align-items-center pt-3 mt-2 border-top" style="font-size:0.82rem;">
-                <div class="text-muted">
-                    Menampilkan {{ $activeFiles->firstItem() }}–{{ $activeFiles->lastItem() }} dari {{ $activeFiles->total() }} berkas
-                </div>
-                <div>{{ $activeFiles->links('pagination::bootstrap-4') }}</div>
-            </div>
-            @endif
-            @endif
-            @else
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3" style="gap:12px;">
                 {{-- Filter Pills --}}
                 <div class="d-flex flex-wrap" style="gap:6px;">
                     @foreach(['all'=>'Semua','pending'=>'Menunggu','approved'=>'Disetujui','rejected'=>'Ditolak'] as $key=>$label)
-                    <a href="{{ route('admin.submissions.index', array_merge(request()->query(), ['tab'=>'submissions', 'status'=>$key, 'page'=>1])) }}"
+                    <a href="{{ route('admin.submissions.index', array_merge(request()->query(), ['status'=>$key, 'page'=>1])) }}"
                        class="filter-pill {{ $filterStatus === $key ? 'active' : '' }}">
                         @if($key==='pending') <i class="fas fa-clock"></i>
                         @elseif($key==='approved') <i class="fas fa-check-circle"></i>
@@ -393,7 +316,6 @@
                 </div>
                 <div>{{ $submissions->links() }}</div>
             </div>
-            @endif
             @endif
             @endif
         </div>

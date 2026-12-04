@@ -148,9 +148,9 @@ Route::middleware('auth')->group(function () {
         Route::delete('/submissions/{submission}', [FileSubmissionController::class, 'destroy'])->name('submissions.destroy');
         Route::get('/submissions/download-active/{filename}', [FileSubmissionController::class, 'downloadActive'])->name('submissions.download-active');
 
-        // Alat Bantu Staff Admin (Cek File GIS, Konverter Koordinat, Aktivitas Saya)
+        // Alat Bantu Staff Admin (Data Spasial Aktif, Cek File GIS, Aktivitas Saya)
+        Route::get('/data-spasial-aktif', [StaffToolsController::class, 'activeFiles'])->name('staff.active-files');
         Route::get('/cek-file-gis', [StaffToolsController::class, 'precheckGis'])->name('staff.precheck');
-        Route::get('/konverter-gis', [StaffToolsController::class, 'converterGis'])->name('staff.converter');
         Route::get('/aktivitas-saya', [StaffToolsController::class, 'myActivities'])->name('staff.activities');
 
         // Notifikasi

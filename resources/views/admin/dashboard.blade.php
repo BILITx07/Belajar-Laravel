@@ -492,7 +492,7 @@
                 <small class="text-muted" style="font-size: 0.72rem;">Pantau status berkas spasial yang Anda ajukan ke Superadmin.</small>
             </div>
             <div class="d-flex align-items-center" style="gap: 8px;">
-                <a href="{{ route('admin.submissions.index', ['tab' => 'active_files']) }}" class="btn btn-sm btn-outline-secondary font-weight-bold" style="border-radius:8px;font-size:0.76rem;">
+                <a href="{{ route('admin.staff.active-files') }}" class="btn btn-sm btn-outline-secondary font-weight-bold" style="border-radius:8px;font-size:0.76rem;">
                     <i class="fas fa-folder-open mr-1"></i> Lihat File Aktif
                 </a>
                 <a href="{{ route('admin.submissions.index') }}" class="btn btn-sm font-weight-bold text-white" style="background:#10143a;border-radius:8px;font-size:0.76rem;">
