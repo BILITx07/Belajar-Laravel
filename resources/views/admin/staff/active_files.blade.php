@@ -25,8 +25,8 @@
             </h4>
             <p class="text-muted small mb-0">Daftar {{ $activeFilesCount }} berkas geospasial yang saat ini aktif di peta (mode baca &amp; unduh untuk mencegah duplikasi upload).</p>
         </div>
-        <a href="{{ route('admin.submissions.index') }}" class="btn btn-sm font-weight-bold text-white" style="background:#10143a;border-radius:10px;padding:8px 14px;">
-            <i class="fas fa-cloud-upload-alt text-warning mr-1"></i> Upload File Baru
+        <a href="{{ route('admin.export-rekap') }}" class="btn btn-sm font-weight-bold text-white" style="background:#10143a;border-radius:10px;padding:8px 14px;">
+            <i class="fas fa-file-excel text-success mr-1"></i> Export Excel
         </a>
     </div>
 

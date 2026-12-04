@@ -152,6 +152,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/data-spasial-aktif', [StaffToolsController::class, 'activeFiles'])->name('staff.active-files');
         Route::get('/cek-file-gis', [StaffToolsController::class, 'precheckGis'])->name('staff.precheck');
         Route::get('/aktivitas-saya', [StaffToolsController::class, 'myActivities'])->name('staff.activities');
+        Route::delete('/aktivitas-saya/{id}', [StaffToolsController::class, 'deleteMyActivity'])->name('staff.activities.delete');
+        Route::delete('/aktivitas-saya', [StaffToolsController::class, 'clearMyActivities'])->name('staff.activities.clear');
 
         // Notifikasi
         Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');

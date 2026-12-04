@@ -98,7 +98,10 @@ class StaffToolsController extends Controller
             return true;
         }));
 
-        $perPage = 10;
+        $perPage = (int) $request->input('per_page', 5);
+        if (!in_array($perPage, [5, 10, 25])) {
+            $perPage = 5;
+        }
         $page = max(1, (int) $request->input('page', 1));
         $slice = array_slice($myLogs, ($page - 1) * $perPage, $perPage);
         $logs = (new LengthAwarePaginator(
@@ -124,7 +127,34 @@ class StaffToolsController extends Controller
             'logs',
             'submissionStats',
             'search',
-            'filterAction'
+            'filterAction',
+            'perPage'
         ));
+    }
+
+    /**
+     * Hapus 1 catatan aktivitas milik akun yang sedang login.
+     */
+    public function deleteMyActivity(string $id)
+    {
+        $deleted = ActivityLogger::deleteByIdForUser($id, auth()->user()->name);
+
+        return redirect()->back()->with(
+            $deleted ? 'success' : 'error',
+            $deleted ? 'Catatan aktivitas berhasil dihapus.' : 'Catatan aktivitas tidak ditemukan.'
+        );
+    }
+
+    /**
+     * Hapus seluruh catatan aktivitas milik akun yang sedang login.
+     */
+    public function clearMyActivities()
+    {
+        $count = ActivityLogger::clearForUser(auth()->user()->name);
+
+        return redirect()->back()->with(
+            'success',
+            $count > 0 ? "{$count} catatan aktivitas Anda berhasil dihapus." : 'Tidak ada catatan aktivitas untuk dihapus.'
+        );
     }
 }

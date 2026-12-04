@@ -86,5 +86,53 @@ class ActivityLogger
         $all = self::getAll();
         return array_slice($all, 0, $limit);
     }
+
+    public static function deleteByIdForUser(string $id, string $userName): bool
+    {
+        $file = self::getFilePath();
+        $logs = self::getAll();
+        $found = false;
+        $filtered = array_values(array_filter($logs, function ($log) use ($id, $userName, &$found) {
+            if (($log['id'] ?? '') === $id && strcasecmp((string) ($log['user'] ?? ''), $userName) === 0) {
+                $found = true;
+                return false;
+            }
+            return true;
+        }));
+
+        if ($found) {
+            $dir = dirname($file);
+            if (!File::exists($dir)) {
+                File::makeDirectory($dir, 0755, true);
+            }
+            File::put($file, json_encode($filtered, JSON_PRETTY_PRINT));
+        }
+
+        return $found;
+    }
+
+    public static function clearForUser(string $userName): int
+    {
+        $file = self::getFilePath();
+        $logs = self::getAll();
+        $removed = 0;
+        $filtered = array_values(array_filter($logs, function ($log) use ($userName, &$removed) {
+            if (strcasecmp((string) ($log['user'] ?? ''), $userName) === 0) {
+                $removed++;
+                return false;
+            }
+            return true;
+        }));
+
+        if ($removed > 0) {
+            $dir = dirname($file);
+            if (!File::exists($dir)) {
+                File::makeDirectory($dir, 0755, true);
+            }
+            File::put($file, json_encode($filtered, JSON_PRETTY_PRINT));
+        }
+
+        return $removed;
+    }
 }
 
