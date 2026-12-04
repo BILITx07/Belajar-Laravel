@@ -3,7 +3,7 @@
 @section('title', '404 - Halaman Tidak Ditemukan | SIPDIRA SPASIAL')
 @section('hide_footer', true)
 
-@section('content')
+@section('konten')
 <div class="d-flex align-items-center justify-content-center" style="min-height: calc(100vh - 120px); background: #f8fafc; padding: 40px 20px;">
     <div class="text-center" style="max-width: 580px; width: 100%;">
         <!-- Badge Status -->

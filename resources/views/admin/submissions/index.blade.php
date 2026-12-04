@@ -343,6 +343,7 @@
             <form action="{{ route('admin.submissions.store') }}" method="POST" enctype="multipart/form-data" id="formUploadSubmission">
                 @csrf
                 <div class="modal-body p-4">
+                    <div id="subUploadAlert" class="alert alert-danger small py-2 px-3 mb-3" style="display:none;border-radius:8px;"></div>
                     <div class="form-group mb-3">
                         <label class="font-weight-bold text-dark small mb-2 d-block">
                             Pilih Berkas Spasial <span class="text-danger">*</span>
@@ -449,9 +450,57 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (form && submitBtn) {
-        form.addEventListener('submit', function () {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var alertBox = document.getElementById('subUploadAlert');
+            if (alertBox) { alertBox.style.display = 'none'; alertBox.textContent = ''; }
+
+            if (!input || !input.files || input.files.length === 0) {
+                if (alertBox) { alertBox.textContent = 'Silakan pilih minimal satu berkas terlebih dahulu.'; alertBox.style.display = 'block'; }
+                return;
+            }
+
             submitBtn.disabled = true;
             submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Mengirim...';
+
+            var fd = new FormData(form);
+            var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+            fetch(form.getAttribute('action'), {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': csrfMeta ? csrfMeta.getAttribute('content') : '',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                },
+                body: fd
+            })
+            .then(function (res) {
+                if (res.status === 419) {
+                    throw new Error('Sesi keamanan halaman kedaluwarsa atau ukuran file melebihi batas server (maks. ~10 MB di InfinityFree). Muat ulang halaman lalu coba lagi.');
+                }
+                if (res.status === 413) {
+                    throw new Error('Ukuran file terlalu besar untuk server hosting.');
+                }
+                return res.text().then(function (txt) {
+                    try { return { ok: res.ok, status: res.status, data: JSON.parse(txt) }; }
+                    catch (err) { throw new Error('Server mengembalikan respons tidak terduga (HTTP ' + res.status + ').'); }
+                });
+            })
+            .then(function (result) {
+                if (result.ok && result.data && result.data.success) {
+                    window.location.href = '{{ route("admin.submissions.index") }}';
+                    return;
+                }
+                var msg = (result.data && result.data.message) ? result.data.message : 'Gagal mengirim berkas.';
+                if (alertBox) { alertBox.textContent = msg; alertBox.style.display = 'block'; }
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane text-warning mr-1"></i> Kirim untuk Verifikasi';
+            })
+            .catch(function (err) {
+                if (alertBox) { alertBox.textContent = err.message || 'Terjadi kesalahan jaringan saat mengunggah.'; alertBox.style.display = 'block'; }
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane text-warning mr-1"></i> Kirim untuk Verifikasi';
+            });
         });
     }
 
