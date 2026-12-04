@@ -12,7 +12,6 @@ use App\Http\Controllers\CaptchaController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\FileSubmissionController;
 use App\Http\Controllers\NotificationController;
-use App\Http\Controllers\ManualGisController;
 use App\Models\User;
 
 /*
@@ -110,12 +109,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [AdminController::class, 'dashboard'])->name('index');
         Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
         Route::get('/preview-peta', [AdminController::class, 'previewPeta'])->name('preview-peta');
-
-        // Input Data Spasial Manual (DIR, Bangunan Air, Saluran Air)
-        Route::get('/input-manual/{type?}', [ManualGisController::class, 'index'])
-            ->where('type', 'dir|bangunan|saluran')
-            ->name('manual-input');
-        Route::post('/input-manual', [ManualGisController::class, 'store'])->name('manual-input.store');
 
         // Ekspor Rekapitulasi Data (Admin & Super Admin)
         Route::get('/export-rekap', [AdminController::class, 'exportRekap'])->name('export-rekap');
