@@ -488,7 +488,7 @@ document.addEventListener('DOMContentLoaded', function () {
             })
             .then(function (result) {
                 if (result.ok && result.data && result.data.success) {
-                    window.location.href = '{{ route("admin.submissions.index") }}';
+                    window.location.reload();
                     return;
                 }
                 var msg = (result.data && result.data.message) ? result.data.message : 'Gagal mengirim berkas.';

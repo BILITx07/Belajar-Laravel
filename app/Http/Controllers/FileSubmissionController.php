@@ -199,6 +199,8 @@ class FileSubmissionController extends Controller
         }
 
         if ($request->wantsJson() || $request->ajax()) {
+            $request->session()->flash('success', $msg);
+
             return response()->json([
                 'success'   => true,
                 'message'   => $msg,
