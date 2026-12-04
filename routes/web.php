@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Password;
 use App\Http\Controllers\WebGisController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\RegistrasiController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\CaptchaController;
@@ -13,7 +14,6 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\FileSubmissionController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\StaffToolsController;
-use App\Models\User;
 
 /*
 |--------------------------------------------------------------------------
@@ -49,24 +49,13 @@ Route::get('/forgot-password', function () {
     return view('auth.forgot-password');
 })->name('password.request');
 
-Route::post('/forgot-password', function (Request $request) {
-    $request->validate(['email' => ['required', 'email']]);
-    $user = User::where('email', trim(strtolower($request->email)))->first();
+Route::post('/forgot-password', [PasswordResetController::class, 'sendCode'])
+    ->middleware('throttle:5,1')
+    ->name('password.email');
 
-    if (!$user) {
-        return back()->withInput()->withErrors(['email' => 'Email tidak terdaftar dalam sistem kami.']);
-    }
-
-    $token = Password::broker()->createToken($user);
-    $directResetUrl = route('password.reset', ['token' => $token, 'email' => $user->email]);
-    session()->flash('direct_reset_url', $directResetUrl);
-
-    try {
-        Password::broker()->sendResetLink(['email' => $user->email]);
-    } catch (\Throwable $e) {}
-
-    return back()->with('status', 'Permintaan reset password berhasil diproses.');
-})->name('password.email');
+Route::post('/reset-password-code', [PasswordResetController::class, 'verifyCode'])
+    ->middleware('throttle:10,1')
+    ->name('password.code.verify');
 
 Route::get('/reset-password/{token}', function (Request $request, string $token) {
     return view('auth.reset-password', [

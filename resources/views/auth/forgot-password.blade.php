@@ -81,7 +81,7 @@
                             </div>
                             <h1 class="h4 text-gray-900 font-weight-bold">Lupa Password?</h1>
                             <p class="text-muted small">
-                                Masukkan email yang terdaftar pada akun Anda. Kami akan membuat tautan reset password untuk mengatur ulang kata sandi Anda.
+                                Masukkan email akun Anda. Kode verifikasi 6 digit akan dikirim ke alamat tersebut untuk mengatur ulang password.
                             </p>
                         </div>
 
@@ -92,21 +92,6 @@
                                 <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                                     <span aria-hidden="true">&times;</span>
                                 </button>
-                            </div>
-                        @endif
-
-                        {{-- Tombol Reset Langsung (Khusus Web Hosting Gratis / InfinityFree / Mode Dev) --}}
-                        @if (session('direct_reset_url'))
-                            <div class="alert alert-info shadow-sm border-left-info py-3 mb-4">
-                                <div class="font-weight-bold text-gray-900 mb-1">
-                                    <i class="fas fa-shield-alt text-info mr-1"></i> Tautan Reset Password Siap
-                                </div>
-                                <p class="small text-muted mb-3">
-                                    Web hosting gratis (seperti InfinityFree) membatasi pengiriman email otomatis. Anda dapat langsung mengklik tombol di bawah ini:
-                                </p>
-                                <a href="{{ session('direct_reset_url') }}" class="btn btn-info btn-block font-weight-bold shadow-sm">
-                                    <i class="fas fa-unlock-alt mr-2"></i> Buka Halaman Reset Password Sekarang
-                                </a>
                             </div>
                         @endif
 
@@ -132,7 +117,7 @@
                                     name="email"
                                     id="email"
                                     class="form-control form-control-custom @error('email') is-invalid @enderror"
-                                    value="{{ old('email') }}"
+                                    value="{{ old('email', session('reset_email')) }}"
                                     placeholder="contoh: nama@email.com"
                                     required
                                     autofocus
@@ -140,9 +125,67 @@
                             </div>
 
                             <button type="submit" class="btn btn-primary btn-block btn-custom shadow">
-                                <i class="fas fa-paper-plane mr-2"></i> Kirim Link Reset Password
+                                <i class="fas fa-paper-plane mr-2"></i> Kirim Kode Verifikasi
                             </button>
                         </form>
+
+                        @if (session('reset_code_requested'))
+                            <form method="POST" action="{{ route('password.code.verify') }}" class="mt-4 pt-3 border-top">
+                                @csrf
+                                <input type="hidden" name="email" value="{{ old('email', session('reset_email')) }}">
+
+                                <div class="form-group">
+                                    <label for="code" class="small font-weight-bold text-gray-700 mb-1">
+                                        <i class="fas fa-shield-alt text-primary mr-1"></i> Kode 6 Digit dari Email
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name="code"
+                                        id="code"
+                                        class="form-control form-control-custom @error('code') is-invalid @enderror"
+                                        inputmode="numeric"
+                                        autocomplete="one-time-code"
+                                        pattern="[0-9]{6}"
+                                        maxlength="6"
+                                        placeholder="Masukkan kode verifikasi"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="password" class="small font-weight-bold text-gray-700 mb-1">Password Baru</label>
+                                    <input
+                                        type="password"
+                                        name="password"
+                                        id="password"
+                                        class="form-control form-control-custom @error('password') is-invalid @enderror"
+                                        autocomplete="new-password"
+                                        minlength="8"
+                                        placeholder="Minimal 8 karakter"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="form-group mb-4">
+                                    <label for="password_confirmation" class="small font-weight-bold text-gray-700 mb-1">Ulangi Password Baru</label>
+                                    <input
+                                        type="password"
+                                        name="password_confirmation"
+                                        id="password_confirmation"
+                                        class="form-control form-control-custom"
+                                        autocomplete="new-password"
+                                        minlength="8"
+                                        placeholder="Ketik ulang password baru"
+                                        required
+                                    >
+                                </div>
+
+                                <button type="submit" class="btn btn-success btn-block btn-custom shadow">
+                                    <i class="fas fa-lock mr-2"></i> Verifikasi Kode &amp; Simpan Password
+                                </button>
+                                <p class="small text-muted text-center mt-2 mb-0">Kode berlaku selama 10 menit.</p>
+                            </form>
+                        @endif
 
                         <div class="text-center mt-4 pt-3 border-top">
                             <a class="small font-weight-bold text-primary" href="{{ route('login') }}">

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
@@ -22,13 +23,12 @@ class LoginController extends Controller
             return back()->with('loginError', 'Akses diblokir: Terdeteksi aktivitas bot.');
         }
 
-        // Validasi input email dan password
+        // Validasi username atau email dan password
         $request->validate([
-            'email' => 'required|email',
+            'identity' => 'required|string|max:255',
             'password' => 'required',
         ], [
-            'email.required' => 'Email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
+            'identity.required' => 'Username atau email wajib diisi.',
             'password.required' => 'Password wajib diisi.',
         ]);
 
@@ -38,7 +38,7 @@ class LoginController extends Controller
             $token = $request->input('g-recaptcha-response');
             if (empty($token)) {
                 return back()
-                    ->withInput($request->only('email'))
+                    ->withInput($request->only('identity'))
                     ->with('loginError', 'Verifikasi keamanan reCAPTCHA gagal (token kosong). Silakan refresh halaman.');
             }
 
@@ -54,7 +54,7 @@ class LoginController extends Controller
 
                 if (empty($result['success']) || (isset($result['score']) && $result['score'] < $minScore)) {
                     return back()
-                        ->withInput($request->only('email'))
+                        ->withInput($request->only('identity'))
                         ->with('loginError', 'Akses diblokir: Terdeteksi aktivitas mencurigakan oleh reCAPTCHA.');
                 }
             } catch (\Throwable $e) {
@@ -62,11 +62,12 @@ class LoginController extends Controller
             }
         }
 
-        // Ambil kredensial email dan password (nonaktifkan remember cookie agar otomatis logout saat keluar)
-        $credentials = $request->only('email', 'password');
+        $identity = strtolower(trim($request->input('identity')));
+        $column = filter_var($identity, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+        $user = User::whereRaw('LOWER(' . $column . ') = ?', [$identity])->first();
 
         // Proses autentikasi login
-        if (Auth::attempt($credentials, false)) {
+        if ($user && Auth::attempt(['email' => $user->email, 'password' => $request->input('password')], false)) {
             $request->session()->regenerate();
             $request->session()->flash('just_logged_in', true);
             Auth::user()->update(['last_login_at' => now()]);
@@ -76,8 +77,8 @@ class LoginController extends Controller
 
         // Jika email atau password salah
         return back()
-            ->withInput($request->only('email'))
-            ->with('loginError', 'Login gagal! Periksa kembali email dan password Anda.');
+            ->withInput($request->only('identity'))
+            ->with('loginError', 'Login gagal! Periksa kembali username/email dan password Anda.');
     }
 
     public function logout(Request $request)

@@ -712,19 +712,19 @@
                 {{-- Hidden input token reCAPTCHA v3 --}}
                 <input type="hidden" name="g-recaptcha-response" id="g-recaptcha-response">
 
-                <!-- 1. Input Email (Placeholder: "Alamat Email") -->
-                <div class="capsule-input-box @error('email') is-invalid-box @enderror">
-                    <i class="far fa-envelope capsule-icon-prefix"></i>
-                    <input type="email" 
-                           name="email" 
-                           id="email" 
-                           placeholder="Alamat Email" 
-                           value="{{ old('email') }}" 
+                <!-- 1. Input Username atau Email -->
+                <div class="capsule-input-box @error('identity') is-invalid-box @enderror">
+                    <i class="far fa-user capsule-icon-prefix"></i>
+                    <input type="text"
+                           name="identity"
+                           id="identity"
+                           placeholder="Username atau Email"
+                           value="{{ old('identity') }}"
                            required 
-                           autofocus 
-                           autocomplete="off">
+                           autofocus
+                           autocomplete="username">
                 </div>
-                @error('email')
+                @error('identity')
                     <div class="text-danger ml-2 mb-2 font-weight-bold" style="font-size: 0.74rem; margin-top: -8px;">
                         <i class="fas fa-exclamation-circle mr-1"></i> {{ $message }}
                     </div>

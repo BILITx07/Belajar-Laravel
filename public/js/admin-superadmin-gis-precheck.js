@@ -258,7 +258,11 @@
     }
 
     function renderPreview() {
-        if (!previewLayer || !parsedLayers.length) return;
+        if (!map || !previewLayer) {
+            throw new Error('Peta belum siap. Muat ulang halaman dan pastikan pustaka peta berhasil dimuat.');
+        }
+        if (!parsedLayers.length) return;
+        map.invalidateSize({ pan: false });
         previewLayer.clearLayers();
 
         var style = categoryStyle();
@@ -294,12 +298,28 @@
             mapNote.textContent = 'Pustaka peta gagal dimuat. Muat ulang halaman untuk mencoba kembali.';
             return;
         }
-        map = L.map('superadminPrecheckMap').setView([-0.15, 109.85], 7);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: '&copy; OpenStreetMap'
-        }).addTo(map);
-        previewLayer = L.featureGroup().addTo(map);
+        try {
+            map = L.map('superadminPrecheckMap', { preferCanvas: true }).setView([-0.15, 109.85], 7);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(map);
+            previewLayer = L.featureGroup().addTo(map);
+            map.whenReady(function () {
+                window.requestAnimationFrame(function () {
+                    if (map) map.invalidateSize({ pan: false });
+                });
+            });
+            window.addEventListener('resize', function () {
+                if (map) map.invalidateSize({ pan: false });
+            });
+        } catch (error) {
+            console.error('GIS preview map initialization failed:', error);
+            map = null;
+            previewLayer = null;
+            mapBadge.textContent = 'Peta gagal dimuat';
+            mapNote.textContent = 'Peta tidak dapat diinisialisasi. Muat ulang halaman atau periksa koneksi pustaka peta.';
+        }
     }
 
     function updateChecks(file, layers) {
@@ -359,8 +379,21 @@
                     utm: layer.utm
                 };
             });
-            renderPreview();
+            var previewError = null;
+            try {
+                renderPreview();
+            } catch (error) {
+                console.error('GIS preview rendering failed:', error);
+                previewError = error;
+            }
             updateChecks(file, parsedLayers);
+            if (previewError) {
+                mapBadge.textContent = 'Pratinjau gagal';
+                mapNote.textContent = previewError.message;
+                uploadButton.disabled = true;
+                addCheckRow('Pratinjau Peta', previewError.message, 'error');
+                setStatus('Berkas terbaca, tetapi peta gagal menampilkan geometri. Periksa pustaka peta atau sistem koordinat.', 'danger');
+            }
         } catch (error) {
             parsedLayers = [];
             resultsList.replaceChildren();
@@ -452,7 +485,16 @@
         if (this.files && this.files[0]) handleFile(this.files[0]);
     });
     categorySelect.addEventListener('change', function () {
-        if (parsedLayers.length) renderPreview();
+        if (!parsedLayers.length) return;
+        try {
+            renderPreview();
+        } catch (error) {
+            console.error('GIS preview rendering failed:', error);
+            mapBadge.textContent = 'Pratinjau gagal';
+            mapNote.textContent = error.message;
+            uploadButton.disabled = true;
+            setStatus('Peta gagal menampilkan file. Periksa pustaka peta atau sistem koordinat.', 'danger');
+        }
     });
     uploadButton.addEventListener('click', uploadParsedLayers);
 
