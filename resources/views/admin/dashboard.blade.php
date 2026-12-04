@@ -429,10 +429,21 @@
 
 @section('content')
 <div class="anim-fade-in">
-    <div class="dashboard-intro">
-        <div class="dashboard-eyebrow">{{ now()->locale('id')->translatedFormat('l, d F Y') }}</div>
-        <h1>Selamat datang, {{ Auth::user()->name }}</h1>
-        <p class="text-muted small mb-0 mt-1">Ringkasan kondisi daerah irigasi dan data spasial Kalimantan Barat.</p>
+    <div class="dashboard-intro d-flex flex-column flex-md-row align-items-md-center justify-content-between" style="gap: 12px;">
+        <div>
+            <div class="dashboard-eyebrow">{{ now()->locale('id')->translatedFormat('l, d F Y') }}</div>
+            <h1>Selamat datang, {{ Auth::user()->name }}</h1>
+            <p class="text-muted small mb-0 mt-1">Ringkasan kondisi daerah irigasi dan data spasial Kalimantan Barat.</p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center" style="gap: 8px;">
+            <a href="{{ route('admin.export-rekap') }}" class="btn btn-sm font-weight-bold shadow-sm" style="background:#ffffff;color:#10143a;border:1px solid #cbd5e1;border-radius:10px;padding:8px 14px;">
+                <i class="fas fa-file-excel text-success mr-1"></i> Ekspor Rekap Data
+            </a>
+            <a href="{{ Auth::user()->isSuperAdmin() ? route('admin.kelola-gis') : route('admin.submissions.index') }}" class="btn btn-sm font-weight-bold text-white shadow-sm" style="background:#10143a;border-radius:10px;padding:8px 14px;">
+                <i class="fas {{ Auth::user()->isSuperAdmin() ? 'fa-layer-group' : 'fa-cloud-upload-alt' }} text-warning mr-1"></i>
+                {{ Auth::user()->isSuperAdmin() ? 'Kelola Data GIS' : 'Upload & Status File' }}
+            </a>
+        </div>
     </div>
 
     <!-- Flash Alerts -->
@@ -471,6 +482,60 @@
             <strong>{{ count($lokasi) }} Daerah Irigasi</strong>
         </div>
     </section>
+
+    @if(!Auth::user()->isSuperAdmin() && !empty($mySubmissionStats))
+    <!-- Ringkasan Pengajuan Saya (Khusus Staff Admin) -->
+    <div class="dashboard-panel-card mb-4" style="order: 2;">
+        <div class="panel-card-header flex-wrap" style="gap: 10px;">
+            <div>
+                <h5 class="panel-card-title"><i class="fas fa-paper-plane text-primary"></i> Ringkasan Pengajuan File Saya</h5>
+                <small class="text-muted" style="font-size: 0.72rem;">Pantau status berkas spasial yang Anda ajukan ke Superadmin.</small>
+            </div>
+            <div class="d-flex align-items-center" style="gap: 8px;">
+                <a href="{{ route('admin.submissions.index', ['tab' => 'active_files']) }}" class="btn btn-sm btn-outline-secondary font-weight-bold" style="border-radius:8px;font-size:0.76rem;">
+                    <i class="fas fa-folder-open mr-1"></i> Lihat File Aktif
+                </a>
+                <a href="{{ route('admin.submissions.index') }}" class="btn btn-sm font-weight-bold text-white" style="background:#10143a;border-radius:8px;font-size:0.76rem;">
+                    <i class="fas fa-cloud-upload-alt text-warning mr-1"></i> Kelola Pengajuan
+                </a>
+            </div>
+        </div>
+        <div class="panel-card-body p-3">
+            <div class="row text-center">
+                <div class="col-4">
+                    <div class="p-2 rounded" style="background:#fffbeb;">
+                        <div class="font-weight-bold text-warning" style="font-size:1.35rem;">{{ $mySubmissionStats['pending'] }}</div>
+                        <div class="small font-weight-bold text-muted">Menunggu Review</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="p-2 rounded" style="background:#ecfdf5;">
+                        <div class="font-weight-bold text-success" style="font-size:1.35rem;">{{ $mySubmissionStats['approved'] }}</div>
+                        <div class="small font-weight-bold text-muted">Disetujui</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="p-2 rounded" style="background:#fef2f2;">
+                        <div class="font-weight-bold text-danger" style="font-size:1.35rem;">{{ $mySubmissionStats['rejected'] }}</div>
+                        <div class="small font-weight-bold text-muted">Ditolak</div>
+                    </div>
+                </div>
+            </div>
+            @if(!empty($mySubmissionStats['latest_rejected']))
+            <div class="mt-3 p-2 px-3 rounded d-flex flex-wrap align-items-center justify-content-between" style="background:#fef2f2;border:1px solid #fecaca;gap:8px;font-size:0.8rem;">
+                <div class="text-danger">
+                    <i class="fas fa-exclamation-circle mr-1"></i>
+                    <strong>Ditolak terbaru ({{ $mySubmissionStats['latest_rejected']->original_name }}):</strong>
+                    {{ $mySubmissionStats['latest_rejected']->rejection_reason }}
+                </div>
+                <a href="{{ route('admin.submissions.index', ['status' => 'rejected']) }}" class="btn btn-xs btn-danger font-weight-bold" style="border-radius:6px;padding:3px 10px;font-size:0.73rem;">
+                    Upload Revisi
+                </a>
+            </div>
+            @endif
+        </div>
+    </div>
+    @endif
 
     <!-- Metrik utama -->
     <div class="row dashboard-primary-metrics">

@@ -111,6 +111,18 @@ class AdminController extends Controller
         $totalUsers = User::count();
         $recentActivities = ActivityLogger::getRecent(6);
 
+        $mySubmissionStats = null;
+        if (auth()->check() && !auth()->user()->isSuperAdmin()) {
+            $uid = auth()->id();
+            $mySubmissionStats = [
+                'total'    => \App\Models\FileSubmission::where('user_id', $uid)->count(),
+                'pending'  => \App\Models\FileSubmission::where('user_id', $uid)->where('status', 'pending')->count(),
+                'approved' => \App\Models\FileSubmission::where('user_id', $uid)->where('status', 'approved')->count(),
+                'rejected' => \App\Models\FileSubmission::where('user_id', $uid)->where('status', 'rejected')->count(),
+                'latest_rejected' => \App\Models\FileSubmission::where('user_id', $uid)->where('status', 'rejected')->latest()->first(),
+            ];
+        }
+
         return view('admin.dashboard', compact(
             'lokasi',
             'kabupatenList',
@@ -121,7 +133,8 @@ class AdminController extends Controller
             'chartKabupaten',
             'recentFiles',
             'totalUsers',
-            'recentActivities'
+            'recentActivities',
+            'mySubmissionStats'
         ));
     }
 

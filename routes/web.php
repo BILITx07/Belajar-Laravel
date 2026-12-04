@@ -141,9 +141,11 @@ Route::middleware('auth')->group(function () {
 
     // ─── Verifikasi Upload File (Semua user auth) ───────────────────
     Route::prefix('admin')->name('admin.')->group(function () {
-        // Admin & Superadmin: lihat riwayat submisi + upload baru
+        // Admin & Superadmin: lihat riwayat submisi + upload baru + batalkan pending + unduh berkas aktif
         Route::get('/submissions', [FileSubmissionController::class, 'index'])->name('submissions.index');
         Route::post('/submissions', [FileSubmissionController::class, 'store'])->name('submissions.store');
+        Route::delete('/submissions/{submission}', [FileSubmissionController::class, 'destroy'])->name('submissions.destroy');
+        Route::get('/submissions/download-active/{filename}', [FileSubmissionController::class, 'downloadActive'])->name('submissions.download-active');
 
         // Notifikasi
         Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');

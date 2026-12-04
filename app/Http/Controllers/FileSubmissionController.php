@@ -18,14 +18,15 @@ class FileSubmissionController extends Controller
     // ─────────────────────────────────────────────────────────────────
     public function index(Request $request)
     {
-        $search     = trim($request->input('search', ''));
+        $activeTab    = $request->input('tab', 'submissions');
+        $search       = trim($request->input('search', ''));
         $filterStatus = $request->input('status', 'all');
-        $perPage    = (int) $request->input('per_page', 10);
+        $perPage      = (int) $request->input('per_page', 10);
         if (!in_array($perPage, [10, 25, 50])) $perPage = 10;
 
         $query = FileSubmission::with(['uploader', 'reviewer'])
             ->when(!auth()->user()->isSuperAdmin(), fn($q) => $q->where('user_id', auth()->id()))
-            ->when($search, fn($q) => $q->where('original_name', 'like', "%{$search}%"))
+            ->when($search && $activeTab === 'submissions', fn($q) => $q->where('original_name', 'like', "%{$search}%"))
             ->when($filterStatus !== 'all', fn($q) => $q->where('status', $filterStatus))
             ->latest();
 
@@ -38,7 +39,49 @@ class FileSubmissionController extends Controller
             'total'    => FileSubmission::when(!auth()->user()->isSuperAdmin(), fn($q) => $q->where('user_id', auth()->id()))->count(),
         ];
 
-        return view('admin.submissions.index', compact('submissions', 'stats', 'search', 'filterStatus', 'perPage'));
+        // Daftar file aktif di public/geojson/ (Read-Only untuk Staff Admin)
+        $activeFiles = [];
+        $geojsonDir = public_path('geojson');
+        if (File::exists($geojsonDir)) {
+            foreach (File::files($geojsonDir) as $file) {
+                $fname = $file->getFilename();
+                $ext = strtolower($file->getExtension());
+                if (!in_array($ext, ['json', 'geojson'])) continue;
+                $upper = strtoupper($fname);
+                $catLabel = match (true) {
+                    str_starts_with($upper, 'BAKU')       => 'DIR Baku',
+                    str_starts_with($upper, 'FUNGSIONAL') => 'DIR Fungsional',
+                    str_starts_with($upper, 'POTENSIAL')  => 'DIR Potensial',
+                    str_starts_with($upper, 'SALURAN')    => 'Jaringan Saluran',
+                    str_starts_with($upper, 'BANGUNAN')   => 'Bangunan Air',
+                    str_contains($upper, 'KAPUAS') || str_starts_with($upper, 'WS') => 'WS Kapuas',
+                    default => 'Layer Lainnya',
+                };
+                if ($activeTab === 'active_files' && $search !== '' && stripos($fname, $search) === false) {
+                    continue;
+                }
+                $bytes = $file->getSize();
+                $activeFiles[] = [
+                    'name'       => $fname,
+                    'category'   => $catLabel,
+                    'size_label' => $bytes >= 1048576 ? number_format($bytes / 1048576, 2) . ' MB' : number_format($bytes / 1024, 1) . ' KB',
+                    'updated_at' => date('d M Y H:i', $file->getMTime()),
+                ];
+            }
+            usort($activeFiles, fn($a, $b) => strnatcasecmp($a['name'], $b['name']));
+        }
+        $activeFilesCount = count($activeFiles);
+
+        return view('admin.submissions.index', compact(
+            'submissions',
+            'stats',
+            'search',
+            'filterStatus',
+            'perPage',
+            'activeTab',
+            'activeFiles',
+            'activeFilesCount'
+        ));
     }
 
     // ─────────────────────────────────────────────────────────────────
@@ -288,5 +331,46 @@ class FileSubmissionController extends Controller
         ActivityLogger::log('reject', 'Menolak file spasial: ' . $submission->original_name . ' (dari ' . $submission->uploader->name . ')');
 
         return redirect()->back()->with('success', "File \"{$submission->original_name}\" ditolak. Admin telah diberitahu.");
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // STAFF ADMIN: Batalkan pengajuan yang masih PENDING
+    // ─────────────────────────────────────────────────────────────────
+    public function destroy(FileSubmission $submission)
+    {
+        if ($submission->user_id !== auth()->id() && !auth()->user()->isSuperAdmin()) {
+            abort(403);
+        }
+
+        if (!$submission->isPending()) {
+            return redirect()->back()->with('error', 'Hanya pengajuan berstatus Menunggu yang dapat dibatalkan.');
+        }
+
+        $pendingPath = storage_path('app/pending/' . $submission->stored_name);
+        if (File::exists($pendingPath)) {
+            File::delete($pendingPath);
+        }
+
+        Notification::where('submission_id', $submission->id)->delete();
+        $name = $submission->original_name;
+        $submission->delete();
+
+        ActivityLogger::log('cancel_submission', 'Membatalkan pengajuan file pending: ' . $name);
+
+        return redirect()->back()->with('success', "Pengajuan file \"{$name}\" berhasil dibatalkan.");
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // STAFF ADMIN / SUPERADMIN: Unduh file aktif (Read-Only)
+    // ─────────────────────────────────────────────────────────────────
+    public function downloadActive(string $filename)
+    {
+        $safe = basename($filename);
+        $path = public_path('geojson/' . $safe);
+        if (!File::exists($path)) {
+            return redirect()->back()->with('error', 'Berkas spasial tidak ditemukan.');
+        }
+
+        return response()->download($path, $safe);
     }
 }
