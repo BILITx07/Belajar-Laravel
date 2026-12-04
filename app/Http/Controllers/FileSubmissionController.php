@@ -10,7 +10,6 @@ use App\Support\GisUploadGuard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class FileSubmissionController extends Controller
 {
@@ -151,7 +150,7 @@ class FileSubmissionController extends Controller
             }
 
             // Nama unik agar tidak bentrok
-            $storedName = Str::uuid() . '.' . $ext;
+            $storedName = bin2hex(random_bytes(16)) . '.' . $ext;
             $storedPath = $pendingDisk->putFileAs('pending', $file, $storedName);
             if (!$storedPath) {
                 $failed[] = $originalName . ' (server tidak dapat menyimpan berkas sementara)';
