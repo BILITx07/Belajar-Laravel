@@ -90,25 +90,28 @@
     </div>
     @endif
 
-    {{-- ── Page Header ── --}}
-    <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between mb-4" style="gap:12px;">
-        <div>
-            <h4 class="font-weight-bold text-dark mb-1" style="font-size:1.3rem;letter-spacing:-0.3px;">
-                @if(auth()->user()->isSuperAdmin())
-                    <i class="fas fa-shield-alt mr-2" style="color:#10143a;"></i>Verifikasi Upload File
-                @else
-                    <i class="fas fa-cloud-upload-alt mr-2" style="color:#10143a;"></i>Upload & Status Pengajuan File
-                @endif
-            </h4>
-            <p class="text-muted small mb-0">
-                @if(auth()->user()->isSuperAdmin())
-                    Kelola semua pengiriman file spasial dari admin. Setujui atau tolak sebelum file aktif di peta.
-                @else
-                    Unggah berkas geospasial (.geojson, .json, .zip) dan pantau status verifikasi dari Superadmin.
-                @endif
-            </p>
+    <section class="admin-page-heading" aria-labelledby="adminPageTitle">
+        <div class="admin-page-heading-main">
+            <span class="admin-page-heading-icon" aria-hidden="true">
+                <i class="fas {{ auth()->user()->isSuperAdmin() ? 'fa-shield-alt' : 'fa-cloud-upload-alt' }}"></i>
+            </span>
+            <div class="admin-page-heading-copy">
+                <div class="admin-page-heading-eyebrow">
+                    {{ auth()->user()->isSuperAdmin() ? 'Verifikasi Data Spasial' : 'Pengajuan Data Spasial' }}
+                </div>
+                <h1 class="admin-page-heading-title" id="adminPageTitle">
+                    {{ auth()->user()->isSuperAdmin() ? 'Verifikasi Upload File' : 'Upload & Status Pengajuan File' }}
+                </h1>
+                <p class="admin-page-heading-description">
+                    @if(auth()->user()->isSuperAdmin())
+                        Kelola pengiriman file spasial dan verifikasi sebelum data ditampilkan di peta.
+                    @else
+                        Unggah berkas geospasial (.geojson, .json, .zip) dan pantau status verifikasi dari Superadmin.
+                    @endif
+                </p>
+            </div>
         </div>
-        <div class="d-flex flex-wrap align-items-center" style="gap:8px;">
+        <div class="admin-page-heading-actions">
             <button type="button" class="btn-upload-new shadow-sm" data-toggle="modal" data-target="#modalUploadSubmission">
                 <i class="fas fa-cloud-upload-alt text-warning"></i> Upload File Baru
             </button>
@@ -118,7 +121,7 @@
             </a>
             @endif
         </div>
-    </div>
+    </section>
 
     {{-- ── Stat Cards ── --}}
     <div class="row mb-4" style="gap:0;">

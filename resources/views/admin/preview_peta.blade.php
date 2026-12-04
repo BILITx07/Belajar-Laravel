@@ -805,13 +805,16 @@
 @endphp
 <div class="anim-fade-in">
 
-    <section class="dashboard-banner" aria-label="Peta Spasial Daerah Irigasi">
-        <div class="dashboard-banner-copy">
-            <span class="dashboard-banner-badge">PETA SPASIAL &bull; BWS KALIMANTAN I</span>
-            <h2>
-            Peta Spasial Daerah Irigasi
-            </h2>
-            <p>Pemantauan dan pemeriksaan data spasial jaringan irigasi kewenangan BWS Kalimantan I Pontianak.</p>
+    <section class="admin-page-heading" aria-labelledby="adminPageTitle">
+        <div class="admin-page-heading-main">
+            <span class="admin-page-heading-icon admin-page-heading-icon--green" aria-hidden="true">
+                <i class="fas fa-map-marked-alt"></i>
+            </span>
+            <div class="admin-page-heading-copy">
+                <div class="admin-page-heading-eyebrow">Peta Interaktif</div>
+                <h1 class="admin-page-heading-title" id="adminPageTitle">Peta Spasial Daerah Irigasi</h1>
+                <p class="admin-page-heading-description">Pemantauan dan pemeriksaan data spasial jaringan irigasi kewenangan BWS Kalimantan I Pontianak.</p>
+            </div>
         </div>
     </section>
 

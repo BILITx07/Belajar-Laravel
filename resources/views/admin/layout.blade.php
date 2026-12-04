@@ -668,6 +668,103 @@
             margin: 0;
         }
 
+        .admin-page-heading {
+            align-items: center;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.035);
+            display: flex;
+            gap: 18px;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            min-height: 104px;
+            overflow: hidden;
+            padding: 17px 20px 17px 23px;
+            position: relative;
+        }
+
+        .admin-page-heading::before {
+            background: #10143a;
+            bottom: 0;
+            content: "";
+            left: 0;
+            position: absolute;
+            top: 0;
+            width: 4px;
+        }
+
+        .admin-page-heading-main {
+            align-items: center;
+            display: flex;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .admin-page-heading-icon {
+            align-items: center;
+            background: #eff6ff;
+            border-radius: 12px;
+            color: #1d4ed8;
+            display: flex;
+            flex: 0 0 44px;
+            font-size: 1.05rem;
+            height: 44px;
+            justify-content: center;
+            width: 44px;
+        }
+
+        .admin-page-heading-icon--green {
+            background: #ecfdf5;
+            color: #047857;
+        }
+
+        .admin-page-heading-icon--slate {
+            background: #f1f5f9;
+            color: #334155;
+        }
+
+        .admin-page-heading-copy {
+            min-width: 0;
+        }
+
+        .admin-page-heading-eyebrow {
+            color: #a16207;
+            font-size: 0.62rem;
+            font-weight: 800;
+            letter-spacing: 0.75px;
+            line-height: 1.25;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .admin-page-heading-title {
+            color: #10143a;
+            font-size: clamp(1.08rem, 1.4vw, 1.3rem);
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            line-height: 1.3;
+            margin: 0 0 3px;
+        }
+
+        .admin-page-heading-description {
+            color: #64748b;
+            font-size: 0.81rem;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        .admin-page-heading-actions {
+            align-items: center;
+            display: flex;
+            flex: 0 0 auto;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: flex-end;
+            position: relative;
+            z-index: 1;
+        }
+
         .dashboard-banner-meta {
             border-left: 1px solid rgba(255, 255, 255, 0.2);
             min-width: 260px;
@@ -767,6 +864,29 @@
                 flex-direction: column;
                 gap: 14px;
                 padding: 18px;
+            }
+
+            .admin-page-heading {
+                align-items: stretch;
+                flex-direction: column;
+                gap: 14px;
+                min-height: 0;
+                padding: 16px;
+            }
+
+            .admin-page-heading-main {
+                align-items: flex-start;
+            }
+
+            .admin-page-heading-icon {
+                flex-basis: 40px;
+                height: 40px;
+                width: 40px;
+            }
+
+            .admin-page-heading-actions {
+                justify-content: flex-start;
+                padding-left: 54px;
             }
 
             .dashboard-banner-meta {

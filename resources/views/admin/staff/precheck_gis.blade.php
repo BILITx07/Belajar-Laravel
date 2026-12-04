@@ -50,14 +50,18 @@
 
 @section('content')
 <div class="container-fluid px-0">
-    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4" style="gap: 12px;">
-        <div>
-            <h4 class="font-weight-bold text-dark mb-1">
-                <i class="fas fa-vial mr-2 text-primary"></i>Cek &amp; Uji File GIS (Pre-Check)
-            </h4>
-            <p class="text-muted small mb-0">Uji validitas format, proyeksi koordinat, penamaan file, dan pratinjau peta sebelum mengajukan ke Superadmin.</p>
+    <section class="admin-page-heading" aria-labelledby="adminPageTitle">
+        <div class="admin-page-heading-main">
+            <span class="admin-page-heading-icon" aria-hidden="true">
+                <i class="fas fa-vial"></i>
+            </span>
+            <div class="admin-page-heading-copy">
+                <div class="admin-page-heading-eyebrow">Validasi Berkas GIS</div>
+                <h1 class="admin-page-heading-title" id="adminPageTitle">Cek &amp; Uji File GIS (Pre-Check)</h1>
+                <p class="admin-page-heading-description">Uji validitas format, proyeksi koordinat, penamaan file, dan pratinjau peta sebelum mengajukan ke Superadmin.</p>
+            </div>
         </div>
-    </div>
+    </section>
 
     <div class="row">
         <div class="col-lg-5 mb-4">

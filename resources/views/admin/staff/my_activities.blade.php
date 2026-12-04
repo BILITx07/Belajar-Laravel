@@ -28,14 +28,18 @@
     </div>
     @endif
 
-    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4" style="gap: 12px;">
-        <div>
-            <h4 class="font-weight-bold text-dark mb-1">
-                <i class="fas fa-history mr-2 text-primary"></i>Riwayat Aktivitas Saya
-            </h4>
-            <p class="text-muted small mb-0">Catatan aktivitas akun <strong>{{ auth()->user()->name }}</strong> dan statistik pengajuan berkas spasial Anda.</p>
+    <section class="admin-page-heading" aria-labelledby="adminPageTitle">
+        <div class="admin-page-heading-main">
+            <span class="admin-page-heading-icon admin-page-heading-icon--slate" aria-hidden="true">
+                <i class="fas fa-history"></i>
+            </span>
+            <div class="admin-page-heading-copy">
+                <div class="admin-page-heading-eyebrow">Aktivitas Akun</div>
+                <h1 class="admin-page-heading-title" id="adminPageTitle">Riwayat Aktivitas Saya</h1>
+                <p class="admin-page-heading-description">Catatan aktivitas akun <strong>{{ auth()->user()->name }}</strong> dan statistik pengajuan berkas spasial Anda.</p>
+            </div>
         </div>
-    </div>
+    </section>
 
     {{-- Ringkasan Statistik Pribadi --}}
     <div class="row mb-4">

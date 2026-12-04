@@ -18,17 +18,23 @@
 
 @section('content')
 <div class="container-fluid px-0">
-    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4" style="gap: 12px;">
-        <div>
-            <h4 class="font-weight-bold text-dark mb-1">
-                <i class="fas fa-layer-group mr-2 text-primary"></i>Data Spasial Aktif (Hanya Lihat)
-            </h4>
-            <p class="text-muted small mb-0">Daftar {{ $activeFilesCount }} berkas geospasial yang saat ini aktif di peta (mode baca &amp; unduh untuk mencegah duplikasi upload).</p>
+    <section class="admin-page-heading" aria-labelledby="adminPageTitle">
+        <div class="admin-page-heading-main">
+            <span class="admin-page-heading-icon admin-page-heading-icon--green" aria-hidden="true">
+                <i class="fas fa-layer-group"></i>
+            </span>
+            <div class="admin-page-heading-copy">
+                <div class="admin-page-heading-eyebrow">Data Referensi</div>
+                <h1 class="admin-page-heading-title" id="adminPageTitle">Data Spasial Aktif (Hanya Lihat)</h1>
+                <p class="admin-page-heading-description">Daftar {{ $activeFilesCount }} berkas geospasial yang saat ini aktif di peta (mode baca &amp; unduh untuk mencegah duplikasi upload).</p>
+            </div>
         </div>
-        <a href="{{ route('admin.export-rekap') }}" class="btn btn-sm font-weight-bold text-white" style="background:#10143a;border-radius:10px;padding:8px 14px;">
-            <i class="fas fa-file-excel text-success mr-1"></i> Export Excel
-        </a>
-    </div>
+        <div class="admin-page-heading-actions">
+            <a href="{{ route('admin.export-rekap') }}" class="btn btn-sm font-weight-bold text-white" style="background:#10143a;border-radius:10px;padding:8px 14px;">
+                <i class="fas fa-file-excel text-success mr-1"></i> Export Excel
+            </a>
+        </div>
+    </section>
 
     <div class="active-soft-card p-4">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3" style="gap:12px;">
