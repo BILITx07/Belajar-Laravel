@@ -215,14 +215,12 @@
                     </tbody>
                 </table>
             </div>
-
-            {{-- Pagination Data Spasial Aktif --}}
             @if($activeFiles->lastPage() > 1)
-            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center pt-3 mt-2 border-top" style="font-size:0.82rem;gap:8px;">
+            <div class="d-flex justify-content-between align-items-center pt-3 mt-2 border-top" style="font-size:0.82rem;">
                 <div class="text-muted">
                     Menampilkan {{ $activeFiles->firstItem() }}–{{ $activeFiles->lastItem() }} dari {{ $activeFiles->total() }} berkas
                 </div>
-                <div>{{ $activeFiles->links() }}</div>
+                <div>{{ $activeFiles->links('pagination::bootstrap-4') }}</div>
             </div>
             @endif
             @endif
@@ -352,7 +350,16 @@
                                     </form>
                                     @endif
                                 @elseif($sub->isApproved())
-                                <span style="color:#059669;font-size:0.76rem;font-weight:700;"><i class="fas fa-check-circle"></i> Aktif di Peta</span>
+                                <div class="d-inline-flex align-items-center" style="gap:6px;">
+                                    <span style="color:#059669;font-size:0.76rem;font-weight:700;"><i class="fas fa-check-circle"></i> Aktif di Peta</span>
+                                    <form action="{{ route('admin.submissions.destroy', $sub) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus riwayat pengajuan {{ addslashes($sub->original_name) }}? (Berkas aktif di peta tidak ikut terhapus)');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" style="border-radius:6px;font-size:0.72rem;padding:2px 8px;" title="Hapus riwayat">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </form>
+                                </div>
                                 @else
                                 <div class="d-inline-flex align-items-center" style="gap:6px;">
                                     <button type="button"
@@ -362,7 +369,7 @@
                                             style="border-radius:6px;font-size:0.75rem;">
                                         <i class="fas fa-edit mr-1"></i>Edit
                                     </button>
-                                    <form action="{{ route('admin.submissions.destroy', $sub) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus riwayat pengajuan file {{ addslashes($sub->original_name) }}?');">
+                                    <form action="{{ route('admin.submissions.destroy', $sub) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus riwayat pengajuan {{ addslashes($sub->original_name) }}?');">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-sm btn-outline-danger font-weight-bold" style="border-radius:6px;font-size:0.75rem;">

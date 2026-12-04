@@ -39,7 +39,7 @@ class FileSubmissionController extends Controller
             'total'    => FileSubmission::when(!auth()->user()->isSuperAdmin(), fn($q) => $q->where('user_id', auth()->id()))->count(),
         ];
 
-        // Daftar file aktif di public/geojson/ (Read-Only untuk Staff Admin)
+        // Daftar file aktif di public/geojson/ (Read-Only untuk Staff Admin) + Pagination
         $allActiveFiles = [];
         $geojsonDir = public_path('geojson');
         if (File::exists($geojsonDir)) {
@@ -69,18 +69,18 @@ class FileSubmissionController extends Controller
         }
         $activeFilesCount = count($allActiveFiles);
 
-        $filteredActiveFiles = $allActiveFiles;
+        $filteredActive = $allActiveFiles;
         if ($activeTab === 'active_files' && $search !== '') {
-            $filteredActiveFiles = array_values(array_filter($allActiveFiles, fn($af) => stripos($af['name'], $search) !== false));
+            $filteredActive = array_values(array_filter($allActiveFiles, fn($af) => stripos($af['name'], $search) !== false));
         }
 
+        $activePerPage = 10;
         $activePage = max(1, (int) $request->input('active_page', 1));
-        $activeTotal = count($filteredActiveFiles);
-        $activeItems = array_slice($filteredActiveFiles, ($activePage - 1) * $perPage, $perPage);
+        $activeSlice = array_slice($filteredActive, ($activePage - 1) * $activePerPage, $activePerPage);
         $activeFiles = (new \Illuminate\Pagination\LengthAwarePaginator(
-            $activeItems,
-            $activeTotal,
-            $perPage,
+            $activeSlice,
+            count($filteredActive),
+            $activePerPage,
             $activePage,
             ['path' => $request->url(), 'pageName' => 'active_page']
         ))->withQueryString();
@@ -347,7 +347,7 @@ class FileSubmissionController extends Controller
     }
 
     // ─────────────────────────────────────────────────────────────────
-    // STAFF ADMIN: Batalkan / Hapus pengajuan (PENDING atau DITOLAK)
+    // STAFF ADMIN: Batalkan pengajuan pending atau hapus riwayat
     // ─────────────────────────────────────────────────────────────────
     public function destroy(FileSubmission $submission)
     {
@@ -355,13 +355,11 @@ class FileSubmissionController extends Controller
             abort(403);
         }
 
-        if ($submission->isApproved()) {
-            return redirect()->back()->with('error', 'Pengajuan yang sudah disetujui tidak dapat dihapus dari riwayat.');
-        }
-
-        $pendingPath = storage_path('app/pending/' . $submission->stored_name);
-        if (File::exists($pendingPath)) {
-            File::delete($pendingPath);
+        if ($submission->isPending()) {
+            $pendingPath = storage_path('app/pending/' . $submission->stored_name);
+            if (File::exists($pendingPath)) {
+                File::delete($pendingPath);
+            }
         }
 
         Notification::where('submission_id', $submission->id)->delete();
@@ -369,9 +367,14 @@ class FileSubmissionController extends Controller
         $wasPending = $submission->isPending();
         $submission->delete();
 
-        ActivityLogger::log('delete_submission', ($wasPending ? 'Membatalkan' : 'Menghapus') . ' pengajuan file: ' . $name);
+        ActivityLogger::log(
+            $wasPending ? 'cancel_submission' : 'delete_submission',
+            ($wasPending ? 'Membatalkan pengajuan file pending: ' : 'Menghapus riwayat pengajuan file: ') . $name
+        );
 
-        return redirect()->back()->with('success', "Pengajuan file \"{$name}\" berhasil " . ($wasPending ? 'dibatalkan' : 'dihapus') . '.');
+        return redirect()->back()->with('success', $wasPending
+            ? "Pengajuan file \"{$name}\" berhasil dibatalkan."
+            : "Riwayat pengajuan \"{$name}\" berhasil dihapus.");
     }
 
     // ─────────────────────────────────────────────────────────────────
