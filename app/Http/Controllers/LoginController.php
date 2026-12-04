@@ -63,8 +63,21 @@ class LoginController extends Controller
         }
 
         $identity = strtolower(trim($request->input('identity')));
-        $column = filter_var($identity, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
-        $user = User::whereRaw('LOWER(' . $column . ') = ?', [$identity])->first();
+        if (filter_var($identity, FILTER_VALIDATE_EMAIL)) {
+            $user = User::whereRaw('LOWER(email) = ?', [$identity])->first();
+        } else {
+            $user = User::whereRaw('LOWER(username) = ?', [$identity])->first();
+
+            if (!$user) {
+                $matchingNames = User::whereRaw('LOWER(name) = ?', [$identity])
+                    ->limit(2)
+                    ->get();
+
+                if ($matchingNames->count() === 1) {
+                    $user = $matchingNames->first();
+                }
+            }
+        }
 
         // Proses autentikasi login
         if ($user && Auth::attempt(['email' => $user->email, 'password' => $request->input('password')], false)) {

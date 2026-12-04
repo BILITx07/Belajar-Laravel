@@ -47,6 +47,15 @@
         </div>
     @endif
 
+    @if (session('email_change_status'))
+        <div class="alert alert-info alert-dismissible fade show shadow-sm mb-4" role="alert" style="border-radius: 10px;">
+            <i class="fas fa-envelope mr-2"></i>{{ session('email_change_status') }}
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    @endif
+
     @if ($errors->any())
         <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" role="alert" style="border-radius: 10px; border-left: 4px solid #ef4444;">
             <div class="d-flex align-items-center mb-1">
@@ -158,32 +167,92 @@
                             @enderror
                         </div>
 
-                        <!-- Input Email Terkunci -->
-                        <div class="form-group mb-4">
-                            <label class="small font-weight-bold text-dark mb-1">Alamat Email Terdaftar</label>
-                            <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text bg-light border-right-0" style="border-radius: 8px 0 0 8px; border-color: #cbd5e1;">
-                                        <i class="fas fa-envelope text-muted fa-xs"></i>
-                                    </span>
-                                </div>
-                                <input type="email"
-                                       class="form-control bg-light text-muted border-left-0"
-                                       style="border-radius: 0 8px 8px 0; border-color: #cbd5e1; height: 42px; font-size: 0.88rem; cursor: not-allowed;"
-                                       value="{{ $user->email }}"
-                                       readonly>
-                            </div>
-                            <small class="text-muted d-block mt-1" style="font-size: 0.74rem;">
-                                <i class="fas fa-lock mr-1"></i> Email akun dikunci demi integritas keamanan &amp; rekam jejak audit.
-                            </small>
-                        </div>
-
-                        <button type="submit" 
+                        <button type="submit"
                                 class="btn text-white font-weight-bold btn-block shadow-sm d-flex align-items-center justify-content-center"
                                 style="background: #1d4ed8; border-color: #1d4ed8; border-radius: 8px; height: 42px; font-size: 0.88rem; transition: all 0.2s ease;">
                             <i class="fas fa-save mr-2"></i> Simpan Perubahan Profil
                         </button>
                     </form>
+
+                    <div class="mt-4 pt-3 border-top">
+                        <h6 class="font-weight-bold text-dark mb-1" style="font-size: 0.9rem;">
+                            <i class="fas fa-envelope text-primary mr-1"></i> Alamat Email Terdaftar
+                        </h6>
+                        <p class="text-muted small mb-3">
+                            Email saat ini: <strong class="text-dark">{{ $user->email }}</strong><br>
+                            Email baru hanya akan digunakan setelah kode OTP berhasil diverifikasi.
+                        </p>
+
+                        <form action="{{ route('profile.email.send-code') }}" method="POST">
+                            @csrf
+
+                            <div class="form-group mb-3">
+                                <label for="newAccountEmail" class="small font-weight-bold text-dark mb-1">Email Baru</label>
+                                <input type="email"
+                                       name="email"
+                                       id="newAccountEmail"
+                                       class="form-control @error('email') is-invalid @enderror"
+                                       style="border-radius: 8px; border-color: #cbd5e1; height: 42px; font-size: 0.88rem;"
+                                       value="{{ old('email', $pendingEmailChange) }}"
+                                       placeholder="nama@email.com"
+                                       autocomplete="email"
+                                       required>
+                                @error('email')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label for="emailChangeCurrentPassword" class="small font-weight-bold text-dark mb-1">Password Saat Ini</label>
+                                <input type="password"
+                                       name="email_change_current_password"
+                                       id="emailChangeCurrentPassword"
+                                       class="form-control @error('email_change_current_password') is-invalid @enderror"
+                                       style="border-radius: 8px; border-color: #cbd5e1; height: 42px; font-size: 0.88rem;"
+                                       autocomplete="current-password"
+                                       required>
+                                @error('email_change_current_password')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <button type="submit"
+                                    class="btn btn-outline-primary font-weight-bold btn-block d-flex align-items-center justify-content-center"
+                                    style="border-radius: 8px; min-height: 42px; font-size: 0.86rem;">
+                                <i class="fas fa-paper-plane mr-2"></i> Kirim Kode Verifikasi
+                            </button>
+                        </form>
+
+                        @if ($pendingEmailChange)
+                            <form action="{{ route('profile.email.verify-code') }}" method="POST" class="mt-3 pt-3 border-top">
+                                @csrf
+                                <p class="small text-muted mb-2">
+                                    Masukkan kode 6 digit yang dikirim ke <strong>{{ $pendingEmailChange }}</strong>.
+                                </p>
+                                <div class="form-group mb-3">
+                                    <label for="emailChangeCode" class="small font-weight-bold text-dark mb-1">Kode OTP</label>
+                                    <input type="text"
+                                           name="email_change_code"
+                                           id="emailChangeCode"
+                                           inputmode="numeric"
+                                           pattern="[0-9]{6}"
+                                           maxlength="6"
+                                           class="form-control @error('email_change_code') is-invalid @enderror"
+                                           style="border-radius: 8px; border-color: #cbd5e1; height: 42px; font-size: 0.95rem; letter-spacing: 0.2em;"
+                                           autocomplete="one-time-code"
+                                           required>
+                                    @error('email_change_code')
+                                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <button type="submit"
+                                        class="btn btn-success font-weight-bold btn-block d-flex align-items-center justify-content-center"
+                                        style="border-radius: 8px; min-height: 42px; font-size: 0.86rem;">
+                                    <i class="fas fa-check-circle mr-2"></i> Verifikasi &amp; Ganti Email
+                                </button>
+                            </form>
+                        @endif
+                    </div>
                 </div>
             </div>
         </div>

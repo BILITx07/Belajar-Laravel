@@ -129,6 +129,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+    Route::post('/profile/email/send-code', [ProfileController::class, 'sendEmailChangeCode'])
+        ->middleware('throttle:5,1')
+        ->name('profile.email.send-code');
+    Route::post('/profile/email/verify-code', [ProfileController::class, 'verifyEmailChangeCode'])
+        ->middleware('throttle:10,1')
+        ->name('profile.email.verify-code');
 
     // ─── Verifikasi Upload File (Semua user auth) ───────────────────
     Route::prefix('admin')->name('admin.')->group(function () {
