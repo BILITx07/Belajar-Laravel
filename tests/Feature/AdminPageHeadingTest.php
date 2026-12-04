@@ -38,4 +38,18 @@ class AdminPageHeadingTest extends TestCase
             ->assertSee('Verifikasi Upload File')
             ->assertSee('Panel Review');
     }
+
+    public function test_staff_gis_precheck_page_has_category_and_before_after_preview_controls(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+
+        $this->get(route('admin.staff.precheck'))
+            ->assertOk()
+            ->assertSee('id="precheckCategory"', false)
+            ->assertSee('id="btnPrecheckBefore"', false)
+            ->assertSee('id="btnPrecheckAfter"', false)
+            ->assertSee('Sebelum Upload')
+            ->assertSee('Sesudah Upload')
+            ->assertSee('Ajukan File Ini ke Verifikasi');
+    }
 }
