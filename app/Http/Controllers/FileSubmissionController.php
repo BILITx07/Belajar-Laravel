@@ -40,7 +40,7 @@ class FileSubmissionController extends Controller
         ];
 
         // Daftar file aktif di public/geojson/ (Read-Only untuk Staff Admin)
-        $activeFiles = [];
+        $allActiveFiles = [];
         $geojsonDir = public_path('geojson');
         if (File::exists($geojsonDir)) {
             foreach (File::files($geojsonDir) as $file) {
@@ -57,20 +57,33 @@ class FileSubmissionController extends Controller
                     str_contains($upper, 'KAPUAS') || str_starts_with($upper, 'WS') => 'WS Kapuas',
                     default => 'Layer Lainnya',
                 };
-                if ($activeTab === 'active_files' && $search !== '' && stripos($fname, $search) === false) {
-                    continue;
-                }
                 $bytes = $file->getSize();
-                $activeFiles[] = [
+                $allActiveFiles[] = [
                     'name'       => $fname,
                     'category'   => $catLabel,
                     'size_label' => $bytes >= 1048576 ? number_format($bytes / 1048576, 2) . ' MB' : number_format($bytes / 1024, 1) . ' KB',
                     'updated_at' => date('d M Y H:i', $file->getMTime()),
                 ];
             }
-            usort($activeFiles, fn($a, $b) => strnatcasecmp($a['name'], $b['name']));
+            usort($allActiveFiles, fn($a, $b) => strnatcasecmp($a['name'], $b['name']));
         }
-        $activeFilesCount = count($activeFiles);
+        $activeFilesCount = count($allActiveFiles);
+
+        $filteredActiveFiles = $allActiveFiles;
+        if ($activeTab === 'active_files' && $search !== '') {
+            $filteredActiveFiles = array_values(array_filter($allActiveFiles, fn($af) => stripos($af['name'], $search) !== false));
+        }
+
+        $activePage = max(1, (int) $request->input('active_page', 1));
+        $activeTotal = count($filteredActiveFiles);
+        $activeItems = array_slice($filteredActiveFiles, ($activePage - 1) * $perPage, $perPage);
+        $activeFiles = (new \Illuminate\Pagination\LengthAwarePaginator(
+            $activeItems,
+            $activeTotal,
+            $perPage,
+            $activePage,
+            ['path' => $request->url(), 'pageName' => 'active_page']
+        ))->withQueryString();
 
         return view('admin.submissions.index', compact(
             'submissions',
@@ -334,7 +347,7 @@ class FileSubmissionController extends Controller
     }
 
     // ─────────────────────────────────────────────────────────────────
-    // STAFF ADMIN: Batalkan pengajuan yang masih PENDING
+    // STAFF ADMIN: Batalkan / Hapus pengajuan (PENDING atau DITOLAK)
     // ─────────────────────────────────────────────────────────────────
     public function destroy(FileSubmission $submission)
     {
@@ -342,8 +355,8 @@ class FileSubmissionController extends Controller
             abort(403);
         }
 
-        if (!$submission->isPending()) {
-            return redirect()->back()->with('error', 'Hanya pengajuan berstatus Menunggu yang dapat dibatalkan.');
+        if ($submission->isApproved()) {
+            return redirect()->back()->with('error', 'Pengajuan yang sudah disetujui tidak dapat dihapus dari riwayat.');
         }
 
         $pendingPath = storage_path('app/pending/' . $submission->stored_name);
@@ -353,11 +366,12 @@ class FileSubmissionController extends Controller
 
         Notification::where('submission_id', $submission->id)->delete();
         $name = $submission->original_name;
+        $wasPending = $submission->isPending();
         $submission->delete();
 
-        ActivityLogger::log('cancel_submission', 'Membatalkan pengajuan file pending: ' . $name);
+        ActivityLogger::log('delete_submission', ($wasPending ? 'Membatalkan' : 'Menghapus') . ' pengajuan file: ' . $name);
 
-        return redirect()->back()->with('success', "Pengajuan file \"{$name}\" berhasil dibatalkan.");
+        return redirect()->back()->with('success', "Pengajuan file \"{$name}\" berhasil " . ($wasPending ? 'dibatalkan' : 'dihapus') . '.');
     }
 
     // ─────────────────────────────────────────────────────────────────

@@ -176,7 +176,7 @@
                 </form>
             </div>
 
-            @if(empty($activeFiles))
+            @if($activeFiles->isEmpty())
             <div class="text-center py-5">
                 <i class="fas fa-folder-open fa-3x text-muted mb-3 d-block" style="opacity:0.4;"></i>
                 <div class="font-weight-bold text-dark mb-1">Tidak ada berkas aktif ditemukan</div>
@@ -215,6 +215,16 @@
                     </tbody>
                 </table>
             </div>
+
+            {{-- Pagination Data Spasial Aktif --}}
+            @if($activeFiles->lastPage() > 1)
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center pt-3 mt-2 border-top" style="font-size:0.82rem;gap:8px;">
+                <div class="text-muted">
+                    Menampilkan {{ $activeFiles->firstItem() }}–{{ $activeFiles->lastItem() }} dari {{ $activeFiles->total() }} berkas
+                </div>
+                <div>{{ $activeFiles->links() }}</div>
+            </div>
+            @endif
             @endif
             @else
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3" style="gap:12px;">
@@ -344,13 +354,22 @@
                                 @elseif($sub->isApproved())
                                 <span style="color:#059669;font-size:0.76rem;font-weight:700;"><i class="fas fa-check-circle"></i> Aktif di Peta</span>
                                 @else
-                                <button type="button"
-                                        class="btn btn-sm btn-outline-warning text-dark font-weight-bold btn-revisi-upload"
-                                        data-kategori="{{ $sub->kategori ?? 'auto' }}"
-                                        data-filename="{{ $sub->original_name }}"
-                                        style="border-radius:6px;font-size:0.75rem;">
-                                    <i class="fas fa-redo mr-1"></i>Upload Revisi
-                                </button>
+                                <div class="d-inline-flex align-items-center" style="gap:6px;">
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-warning text-dark font-weight-bold btn-revisi-upload"
+                                            data-kategori="{{ $sub->kategori ?? 'auto' }}"
+                                            data-filename="{{ $sub->original_name }}"
+                                            style="border-radius:6px;font-size:0.75rem;">
+                                        <i class="fas fa-edit mr-1"></i>Edit
+                                    </button>
+                                    <form action="{{ route('admin.submissions.destroy', $sub) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus riwayat pengajuan file {{ addslashes($sub->original_name) }}?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-outline-danger font-weight-bold" style="border-radius:6px;font-size:0.75rem;">
+                                            <i class="fas fa-trash-alt mr-1"></i>Hapus
+                                        </button>
+                                    </form>
+                                </div>
                                 @endif
                             </td>
                         </tr>
