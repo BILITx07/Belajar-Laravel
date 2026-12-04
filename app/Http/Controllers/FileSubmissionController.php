@@ -9,6 +9,7 @@ use App\Helpers\ActivityLogger;
 use App\Support\GisUploadGuard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class FileSubmissionController extends Controller
@@ -124,11 +125,7 @@ class FileSubmissionController extends Controller
         $files      = is_array($rawFiles) ? $rawFiles : [$rawFiles];
         $kategori   = $request->input('kategori', 'auto');
         $catatan    = $request->input('catatan');
-        $pendingDir = storage_path('app/pending');
-
-        if (!\Illuminate\Support\Facades\File::exists($pendingDir)) {
-            \Illuminate\Support\Facades\File::makeDirectory($pendingDir, 0755, true);
-        }
+        $pendingDisk = Storage::disk('local');
 
         $submitted = [];
         $failed    = [];
@@ -155,15 +152,19 @@ class FileSubmissionController extends Controller
 
             // Nama unik agar tidak bentrok
             $storedName = Str::uuid() . '.' . $ext;
-            $file->move($pendingDir, $storedName);
+            $storedPath = $pendingDisk->putFileAs('pending', $file, $storedName);
+            if (!$storedPath) {
+                $failed[] = $originalName . ' (server tidak dapat menyimpan berkas sementara)';
+                continue;
+            }
+            $absolutePath = $pendingDisk->path($storedPath);
 
             $submission = FileSubmission::create([
                 'user_id'       => auth()->id(),
                 'original_name' => $originalName,
                 'stored_name'   => $storedName,
                 'kategori'      => $kategori,
-                'size'          => file_exists($pendingDir . '/' . $storedName)
-                                    ? filesize($pendingDir . '/' . $storedName) : 0,
+                'size'          => File::size($absolutePath),
                 'file_type'     => $ext,
                 'status'        => 'pending',
                 'catatan'       => $catatan,
@@ -262,7 +263,7 @@ class FileSubmissionController extends Controller
             return redirect()->back()->with('error', 'File ini sudah diproses sebelumnya.');
         }
 
-        $pendingPath = storage_path('app/pending/' . $submission->stored_name);
+        $pendingPath = $this->pendingPath($submission->stored_name);
 
         if (!File::exists($pendingPath)) {
             return redirect()->back()->with('error', 'File tidak ditemukan di server. Mungkin sudah dihapus.');
@@ -323,7 +324,7 @@ class FileSubmissionController extends Controller
         ]);
 
         // Hapus file dari pending
-        $pendingPath = storage_path('app/pending/' . $submission->stored_name);
+        $pendingPath = $this->pendingPath($submission->stored_name);
         if (File::exists($pendingPath)) {
             File::delete($pendingPath);
         }
@@ -358,7 +359,7 @@ class FileSubmissionController extends Controller
         }
 
         if ($submission->isPending()) {
-            $pendingPath = storage_path('app/pending/' . $submission->stored_name);
+            $pendingPath = $this->pendingPath($submission->stored_name);
             if (File::exists($pendingPath)) {
                 File::delete($pendingPath);
             }
@@ -391,5 +392,15 @@ class FileSubmissionController extends Controller
         }
 
         return response()->download($path, $safe);
+    }
+
+    private function pendingPath(string $storedName): string
+    {
+        $safeName = basename($storedName);
+        $diskPath = Storage::disk('local')->path('pending/' . $safeName);
+
+        return File::exists($diskPath)
+            ? $diskPath
+            : storage_path('app/pending/' . $safeName);
     }
 }

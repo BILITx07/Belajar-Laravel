@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class FileSubmissionUploadTest extends TestCase
@@ -19,9 +20,11 @@ class FileSubmissionUploadTest extends TestCase
         $hadActivityLog = File::exists($activityLogPath);
         $originalActivityLog = $hadActivityLog ? File::get($activityLogPath) : null;
         $storedName = null;
+        Storage::fake('local');
 
         try {
             $user = User::factory()->create(['role' => 'admin']);
+            $superadmin = User::factory()->create(['role' => 'superadmin']);
             $response = $this->actingAs($user)->post(route('admin.submissions.store'), [
                 'file_geojson' => UploadedFile::fake()->createWithContent(
                     'sample.geojson',
@@ -41,14 +44,19 @@ class FileSubmissionUploadTest extends TestCase
             $storedName = $submission->stored_name;
 
             $this->assertSame('pending', $submission->status);
-            $this->assertFileExists(storage_path('app/pending/' . $storedName));
+            Storage::disk('local')->assertExists('pending/' . $storedName);
+            $this->assertDatabaseHas('notifications', [
+                'user_id' => $superadmin->id,
+                'submission_id' => $submission->id,
+                'type' => 'new_upload',
+            ]);
 
             $this->get(route('admin.submissions.index'))
                 ->assertOk()
                 ->assertSee('1 file berhasil dikirim dan menunggu verifikasi Superadmin.');
         } finally {
-            if ($storedName && File::exists(storage_path('app/pending/' . $storedName))) {
-                File::delete(storage_path('app/pending/' . $storedName));
+            if ($storedName) {
+                Storage::disk('local')->delete('pending/' . $storedName);
             }
 
             if ($hadActivityLog) {
