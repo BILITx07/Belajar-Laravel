@@ -69,12 +69,18 @@ class LoginController extends Controller
             $user = User::whereRaw('LOWER(username) = ?', [$identity])->first();
 
             if (!$user) {
-                $matchingNames = User::whereRaw('LOWER(name) = ?', [$identity])
+                $matchingUsersQuery = User::whereRaw('LOWER(name) = ?', [$identity]);
+
+                if (!strpbrk($identity, '%_\\')) {
+                    $matchingUsersQuery->orWhereRaw('LOWER(email) LIKE ?', [$identity . '@%']);
+                }
+
+                $matchingUsers = $matchingUsersQuery
                     ->limit(2)
                     ->get();
 
-                if ($matchingNames->count() === 1) {
-                    $user = $matchingNames->first();
+                if ($matchingUsers->count() === 1) {
+                    $user = $matchingUsers->first();
                 }
             }
         }

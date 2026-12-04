@@ -55,6 +55,7 @@ class ProfileTest extends TestCase
         $user = User::factory()->create([
             'email' => 'old@example.com',
             'password' => Hash::make('password123'),
+            'role' => 'admin',
         ]);
         $newEmail = 'new@example.com';
 

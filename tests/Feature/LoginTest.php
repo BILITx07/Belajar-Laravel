@@ -74,6 +74,23 @@ class LoginTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
+    public function test_user_can_log_in_with_unique_email_prefix_when_username_is_not_set(): void
+    {
+        $user = User::factory()->create([
+            'name' => 'Staff Admin',
+            'email' => 'staff@example.com',
+            'username' => null,
+            'password' => Hash::make('password123'),
+        ]);
+
+        $this->post('/login', [
+            'identity' => 'STAFF',
+            'password' => 'password123',
+        ])->assertRedirect('/dashboard');
+
+        $this->assertAuthenticatedAs($user);
+    }
+
     public function test_logout_ends_the_session_and_redirects_to_login(): void
     {
         $user = User::factory()->create();
