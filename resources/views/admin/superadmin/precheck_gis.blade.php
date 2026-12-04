@@ -121,13 +121,7 @@
                     <span class="font-weight-bold text-dark small">
                         <i class="fas fa-map-marked-alt text-success mr-1" aria-hidden="true"></i> Pratinjau Geometri di Peta
                     </span>
-                    <div class="d-flex align-items-center" style="gap:8px;">
-                        <div class="btn-group btn-group-sm" role="group" aria-label="Mode pratinjau peta">
-                            <button type="button" id="superadminPrecheckBefore" class="btn btn-outline-secondary">Sebelum Upload</button>
-                            <button type="button" id="superadminPrecheckAfter" class="btn btn-primary">Sesudah Upload</button>
-                        </div>
-                        <span id="superadminPrecheckMapBadge" class="badge badge-light border text-muted">Menunggu file...</span>
-                    </div>
+                    <span id="superadminPrecheckMapBadge" class="badge badge-light border text-muted">Menunggu file...</span>
                 </div>
                 <div id="superadminPrecheckMap" aria-label="Peta pratinjau berkas GIS"></div>
                 <div id="superadminPrecheckMapNote" class="small text-muted mt-2">

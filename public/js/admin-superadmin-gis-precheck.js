@@ -15,14 +15,10 @@
     var uploadStatus = document.getElementById('superadminPrecheckUploadStatus');
     var mapBadge = document.getElementById('superadminPrecheckMapBadge');
     var mapNote = document.getElementById('superadminPrecheckMapNote');
-    var beforeButton = document.getElementById('superadminPrecheckBefore');
-    var afterButton = document.getElementById('superadminPrecheckAfter');
 
     var parsedLayers = [];
     var map = null;
     var previewLayer = null;
-    var currentMode = 'after';
-    var uploadCompleted = false;
 
     if (typeof proj4 !== 'undefined') {
         proj4.defs('EPSG:32648', '+proj=utm +zone=48 +datum=WGS84 +units=m +no_defs');
@@ -262,9 +258,8 @@
     }
 
     function renderPreview() {
-        if (!previewLayer) return;
+        if (!previewLayer || !parsedLayers.length) return;
         previewLayer.clearLayers();
-        if (currentMode === 'before' || !parsedLayers.length) return;
 
         var style = categoryStyle();
         parsedLayers.forEach(function (layer) {
@@ -293,30 +288,10 @@
         if (bounds.isValid()) map.fitBounds(bounds, { padding: [24, 24], maxZoom: 15 });
     }
 
-    function setMapMode(mode) {
-        currentMode = mode;
-        beforeButton.className = mode === 'before' ? 'btn btn-primary' : 'btn btn-outline-secondary';
-        afterButton.className = mode === 'after' ? 'btn btn-primary' : 'btn btn-outline-secondary';
-        if (map) {
-            if (mode === 'before') {
-                map.setView([-0.15, 109.85], 7);
-                previewLayer.clearLayers();
-                mapNote.textContent = 'Kondisi peta sebelum berkas baru ditambahkan.';
-            } else {
-                renderPreview();
-                mapNote.textContent = uploadCompleted
-                    ? 'Berkas telah diunggah dan diaktifkan; pratinjau lokal tetap ditampilkan.'
-                    : 'Pratinjau lokal berkas yang akan diunggah. File belum aktif di server.';
-            }
-        }
-    }
-
     function initializeMap() {
         if (typeof L === 'undefined') {
             mapBadge.textContent = 'Peta tidak tersedia';
             mapNote.textContent = 'Pustaka peta gagal dimuat. Muat ulang halaman untuk mencoba kembali.';
-            beforeButton.disabled = true;
-            afterButton.disabled = true;
             return;
         }
         map = L.map('superadminPrecheckMap').setView([-0.15, 109.85], 7);
@@ -360,12 +335,10 @@
         hint.classList.add('d-none');
         uploadButton.disabled = false;
         uploadButton.innerHTML = '<i class="fas fa-cloud-upload-alt text-warning mr-1" aria-hidden="true"></i> Unggah Langsung ke Data Aktif';
-        setMapMode(currentMode);
     }
 
     async function handleFile(file) {
         parsedLayers = [];
-        uploadCompleted = false;
         uploadButton.disabled = true;
         selectedName.textContent = file.name;
         uploadStatus.textContent = '';
@@ -436,7 +409,6 @@
                 throw new Error(result.message || 'Server menolak file yang diunggah.');
             }
 
-            uploadCompleted = true;
             uploadButton.textContent = 'Berhasil Diunggah';
             setStatus(result.message || 'File berhasil diaktifkan pada peta.', 'success');
             if (result.uploaded && result.uploaded.length) {
@@ -446,7 +418,7 @@
                 link.textContent = 'Buka Peta Spasial';
                 uploadStatus.appendChild(link);
             }
-            setMapMode('after');
+            mapNote.textContent = 'Berkas telah diunggah dan diaktifkan; pratinjau lokal tetap ditampilkan.';
         } catch (error) {
             uploadButton.disabled = false;
             uploadButton.innerHTML = '<i class="fas fa-cloud-upload-alt text-warning mr-1" aria-hidden="true"></i> Coba Unggah Lagi';
@@ -479,8 +451,6 @@
     fileInput.addEventListener('change', function () {
         if (this.files && this.files[0]) handleFile(this.files[0]);
     });
-    beforeButton.addEventListener('click', function () { setMapMode('before'); });
-    afterButton.addEventListener('click', function () { setMapMode('after'); });
     categorySelect.addEventListener('change', function () {
         if (parsedLayers.length) renderPreview();
     });

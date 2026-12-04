@@ -48,8 +48,9 @@ class AdminPageHeadingTest extends TestCase
             ->assertOk()
             ->assertSee($precheckUrl, false)
             ->assertSee('Cek &amp; Uji File GIS (Pre-Check)', false)
-            ->assertSee('Sebelum Upload')
-            ->assertSee('Sesudah Upload')
+            ->assertSee('Pratinjau Geometri di Peta')
+            ->assertDontSee('Sebelum Upload')
+            ->assertDontSee('Sesudah Upload')
             ->assertSee(route('admin.upload'), false)
             ->assertSee(asset('js/admin-superadmin-gis-precheck.js'), false)
             ->assertSee('Unggah Langsung ke Data Aktif');
@@ -65,5 +66,18 @@ class AdminPageHeadingTest extends TestCase
 
         $this->get(route('admin.superadmin.precheck'))
             ->assertRedirect('/dashboard');
+    }
+
+    public function test_master_gis_upload_keeps_file_selection_without_the_minimap_controls(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'superadmin']));
+
+        $this->get(route('admin.kelola-gis'))
+            ->assertOk()
+            ->assertSee('formUploadKelolaGis', false)
+            ->assertSee('zipEntriesContainer', false)
+            ->assertDontSee('Mini Peta')
+            ->assertDontSee('miniMapPreviewContainer')
+            ->assertDontSee('tabBtnMiniMap');
     }
 }

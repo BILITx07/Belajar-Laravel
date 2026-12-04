@@ -478,7 +478,7 @@
                                 <label class="font-weight-bold text-dark mb-1 d-block" style="font-size:0.82rem;">
                                     <i class="fas fa-layer-group text-primary mr-1"></i> Kategori Lapisan Peta:
                                 </label>
-                                <select name="kategori" id="selectKategoriUpload" onchange="if (typeof renderPendingNewGeojsons === 'function' && miniMapMode === 'after') renderPendingNewGeojsons();" class="form-control" style="border-radius:8px;font-size:0.82rem;font-weight:600;border:1.5px solid #cbd5e1;height:40px;">
+                                <select name="kategori" id="selectKategoriUpload" class="form-control" style="border-radius:8px;font-size:0.82rem;font-weight:600;border:1.5px solid #cbd5e1;height:40px;">
                                     <option value="auto" selected>Otomatis (Sesuai nama file)</option>
                                     <option value="baku">Lahan Baku (DIR Baku)</option>
                                     <option value="fungsional">Lahan Fungsional (Aktif Teraliri)</option>
@@ -537,35 +537,24 @@
                         <div class="col-lg-7 col-md-7 d-flex flex-column">
                             <div class="card border-0 shadow-sm flex-fill d-flex flex-column" style="border-radius:12px; overflow:hidden; background:#ffffff; min-height:340px;">
                                 
-                                <!-- Header Card Pemilah + Tab Mini Peta Sebelum/Sesudah -->
+                                <!-- Header Daftar Berkas Spasial -->
                                 <div class="card-header bg-white py-2 px-3 border-bottom d-flex align-items-center justify-content-between flex-wrap" style="gap:6px;">
                                     <div style="min-width:0;">
                                         <div class="font-weight-bold text-dark d-flex align-items-center" style="font-size:0.86rem;">
                                             <i class="fas fa-layer-group text-primary mr-2"></i>
-                                            <span id="rightColTitle">Pemilah Berkas Spasial</span>
+                                            <span id="rightColTitle">Daftar Berkas Spasial</span>
                                         </div>
                                         <div class="text-muted small text-truncate" id="zipPickerSummary" style="font-size:0.73rem;">
                                             Pilih berkas .geojson atau .zip di sebelah kiri
                                         </div>
                                     </div>
-                                    <div class="d-flex align-items-center flex-wrap" style="gap:6px;">
-                                        <!-- Tab Pilihan: Daftar Berkas vs Mini Peta -->
-                                        <div class="btn-group btn-group-sm" id="uploadRightTabs">
-                                            <button type="button" id="tabBtnList" class="btn btn-primary btn-sm py-1 px-2 font-weight-bold" style="font-size:0.72rem;border-radius:6px 0 0 6px;" onclick="switchUploadRightTab('list')">
-                                                <i class="fas fa-list mr-1"></i> Berkas
-                                            </button>
-                                            <button type="button" id="tabBtnMiniMap" class="btn btn-outline-primary btn-sm py-1 px-2 font-weight-bold" style="font-size:0.72rem;border-radius:0 6px 6px 0;" onclick="switchUploadRightTab('map')">
-                                                <i class="fas fa-map-marked-alt mr-1"></i> Mini Peta
-                                            </button>
-                                        </div>
-                                        <div id="zipActionButtons" class="btn-group btn-group-sm" style="display:none;">
-                                            <button type="button" class="btn btn-outline-primary btn-sm py-1 px-2 font-weight-bold" style="font-size:0.72rem;border-radius:6px 0 0 6px;" onclick="toggleAllZipEntries(true)">
-                                                Pilih Semua
-                                            </button>
-                                            <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2 font-weight-bold" style="font-size:0.72rem;border-radius:0 6px 6px 0;" onclick="toggleAllZipEntries(false)">
-                                                Kosongkan
-                                            </button>
-                                        </div>
+                                    <div id="zipActionButtons" class="btn-group btn-group-sm" style="display:none;">
+                                        <button type="button" class="btn btn-outline-primary btn-sm py-1 px-2 font-weight-bold" style="font-size:0.72rem;border-radius:6px 0 0 6px;" onclick="toggleAllZipEntries(true)">
+                                            Pilih Semua
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2 font-weight-bold" style="font-size:0.72rem;border-radius:0 6px 6px 0;" onclick="toggleAllZipEntries(false)">
+                                            Kosongkan
+                                        </button>
                                     </div>
                                 </div>
 
@@ -590,30 +579,6 @@
                                         <p class="small text-muted mb-0" style="font-size:0.75rem;line-height:1.45;max-width:280px;">
                                             Pilih file <strong>.geojson</strong> satuan atau arsip <strong>.zip</strong> di sebelah kiri. Berkas di dalamnya akan langsung tampil di sini untuk Anda pilah.
                                         </p>
-                                    </div>
-                                </div>
-
-                                <!-- Kontainer Mini Peta Preview (Sebelum vs Sesudah Upload) -->
-                                <div id="miniMapPreviewContainer" class="p-2 bg-white flex-fill" style="display:none;">
-                                    <div class="d-flex align-items-center justify-content-between flex-wrap mb-2" style="gap:6px;">
-                                        <div class="btn-group btn-group-sm" role="group">
-                                            <button type="button" id="btnMiniBefore" onclick="setMiniMapMode('before')" class="btn btn-outline-secondary btn-sm font-weight-bold" style="font-size:0.72rem; border-radius:6px 0 0 6px;">
-                                                <i class="fas fa-history mr-1"></i> Sebelum Upload
-                                            </button>
-                                            <button type="button" id="btnMiniAfter" onclick="setMiniMapMode('after')" class="btn btn-primary btn-sm font-weight-bold" style="font-size:0.72rem; border-radius:0 6px 6px 0;">
-                                                <i class="fas fa-plus-circle mr-1"></i> Sesudah Upload
-                                            </button>
-                                        </div>
-                                        <div class="d-flex align-items-center" style="gap:6px;">
-                                            <button type="button" id="btnFocusNewData" onclick="zoomToNewUpload()" class="btn btn-outline-primary btn-sm font-weight-bold" style="font-size:0.7rem; padding:2px 8px; border-radius:6px; display:none;" title="Zoom ke lokasi data yang baru dipilih">
-                                                <i class="fas fa-crosshairs mr-1"></i> Fokus Data Baru
-                                            </button>
-                                            <span class="badge badge-light border" style="font-size:0.68rem;">Warna sesuai kategori peta</span>
-                                        </div>
-                                    </div>
-                                    <div id="uploadMiniMap" style="height:310px; width:100%; border-radius:8px; border:1px solid #cbd5e1; background:#f1f5f9;"></div>
-                                    <div id="miniMapStatusNote" class="text-muted mt-1" style="font-size:0.71rem;">
-                                        Menampilkan pratinjau perbandingan data lama dan data yang baru diunggah.
                                     </div>
                                 </div>
 
@@ -737,56 +702,7 @@
 @endsection
 
 @push('styles')
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
-    .mini-map-popup .leaflet-popup-content-wrapper {
-        padding: 0;
-        border-radius: 8px;
-        overflow: hidden;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
-    }
-    .mini-map-popup .leaflet-popup-content {
-        margin: 0;
-        min-width: 160px;
-        max-width: 200px;
-    }
-    .mini-popup-header {
-        background: #10143a;
-        color: #ffffff;
-        padding: 5px 9px;
-        font-size: 0.68rem;
-        font-weight: 700;
-        display: flex;
-        align-items: center;
-        gap: 5px;
-    }
-    .mini-popup-body {
-        padding: 5px 8px;
-        background: #ffffff;
-        font-size: 0.65rem;
-        color: #1e293b;
-        max-height: 75px;
-        overflow-y: auto;
-    }
-    .mini-popup-table {
-        width: 100%;
-        border-collapse: collapse;
-    }
-    .mini-popup-table td {
-        padding: 1.5px 3px;
-        border-bottom: 1px solid #f1f5f9;
-        vertical-align: top;
-        line-height: 1.25;
-    }
-    .mini-popup-key {
-        color: #64748b;
-        font-weight: 600;
-        width: 42%;
-    }
-    .mini-popup-val {
-        color: #0f172a;
-        font-weight: 700;
-    }
     .table-gis-row {
         transition: background-color 0.15s ease-in-out;
     }
@@ -888,353 +804,10 @@
 
 @push('scripts')
 <script src="{{ asset('js/gis-upload.js') }}"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.0/proj4.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
-    if (typeof proj4 !== 'undefined') {
-        proj4.defs('EPSG:32649', '+proj=utm +zone=49 +datum=WGS84 +units=m +no_defs');
-        proj4.defs('EPSG:32749', '+proj=utm +zone=49 +south +datum=WGS84 +units=m +no_defs');
-        proj4.defs('EPSG:32648', '+proj=utm +zone=48 +datum=WGS84 +units=m +no_defs');
-        proj4.defs('EPSG:32748', '+proj=utm +zone=48 +south +datum=WGS84 +units=m +no_defs');
-    }
-
-    function miniProjectCoord(x, y, wkid) {
-        if (typeof x !== 'number' || typeof y !== 'number' || isNaN(x) || isNaN(y)) return [x, y];
-        if (Math.abs(x) <= 180 && Math.abs(y) <= 90) return [x, y];
-        if (Math.abs(x) >= 5000000 && Math.abs(x) <= 20000000 && Math.abs(y) <= 2000000) {
-            var lon = (x / 6378137.0) * (180.0 / Math.PI);
-            var lat = (2.0 * Math.atan(Math.exp(y / 6378137.0)) - (Math.PI / 2.0)) * (180.0 / Math.PI);
-            return [lon, lat];
-        }
-        try {
-            var wkidStr = String(wkid || '');
-            if (wkid === 54034 || wkidStr.indexOf('54034') !== -1) {
-                return [(x / 6378137.0) * (180.0 / Math.PI), (2.0 * Math.atan(Math.exp(y / 6378137.0)) - (Math.PI / 2.0)) * (180.0 / Math.PI)];
-            }
-            if (typeof proj4 !== 'undefined') {
-                if (wkid === 3857 || wkidStr.indexOf('3857') !== -1) return proj4('EPSG:3857', 'EPSG:4326', [x, y]);
-                if (wkid === 32649 || wkidStr.indexOf('32649') !== -1) return proj4('EPSG:32649', 'EPSG:4326', [x, y]);
-                if (wkid === 32749 || wkidStr.indexOf('32749') !== -1) return proj4('EPSG:32749', 'EPSG:4326', [x, y]);
-                if (wkid && proj4.defs['EPSG:' + wkid]) return proj4('EPSG:' + wkid, 'EPSG:4326', [x, y]);
-                if (x > 100000 && x < 1000000) return proj4('EPSG:32649', 'EPSG:4326', [x, y]);
-            }
-        } catch (e) {}
-        return [x, y];
-    }
-
-    function miniTransformCoords(coords, geomType, wkid) {
-        if (!coords) return coords;
-        if (geomType === 'Point') return miniProjectCoord(coords[0], coords[1], wkid);
-        if (geomType === 'LineString' || geomType === 'MultiPoint') return coords.map(function(c) { return miniProjectCoord(c[0], c[1], wkid); });
-        if (geomType === 'Polygon' || geomType === 'MultiLineString') return coords.map(function(r) { return r.map(function(c) { return miniProjectCoord(c[0], c[1], wkid); }); });
-        if (geomType === 'MultiPolygon') return coords.map(function(p) { return p.map(function(r) { return r.map(function(c) { return miniProjectCoord(c[0], c[1], wkid); }); }); });
-        return coords;
-    }
-
-    function normalizeToStandardGeoJson(data) {
-        if (!data) return null;
-        var wkid = null;
-        if (data.crs && data.crs.properties && data.crs.properties.name) wkid = String(data.crs.properties.name);
-        else if (data.spatialReference) wkid = data.spatialReference.wkid || data.spatialReference.latestWkid;
-
-        if (data.type === 'FeatureCollection' && Array.isArray(data.features)) {
-            data.features.forEach(function(f) {
-                if (f.geometry && f.geometry.coordinates) {
-                    f.geometry.coordinates = miniTransformCoords(f.geometry.coordinates, f.geometry.type, wkid);
-                }
-            });
-            return data;
-        }
-        if (!data.features || !Array.isArray(data.features)) return null;
-
-        var geomType = data.geometryType;
-        var gj = { type: 'FeatureCollection', features: [] };
-        data.features.forEach(function(f, idx) {
-            if (!f.geometry) return;
-            var geom = null;
-            if (geomType === 'esriGeometryPoint' || (f.geometry.x !== undefined && f.geometry.y !== undefined)) {
-                var pt = miniProjectCoord(f.geometry.x, f.geometry.y, wkid);
-                geom = { type: 'Point', coordinates: [pt[0], pt[1]] };
-            } else if (geomType === 'esriGeometryPolyline' || f.geometry.paths) {
-                var paths = f.geometry.paths || [];
-                if (paths.length === 1) geom = { type: 'LineString', coordinates: paths[0].map(function(c) { return miniProjectCoord(c[0], c[1], wkid); }) };
-                else if (paths.length > 1) geom = { type: 'MultiLineString', coordinates: paths.map(function(p) { return p.map(function(c) { return miniProjectCoord(c[0], c[1], wkid); }); }) };
-            } else if (geomType === 'esriGeometryPolygon' || f.geometry.rings) {
-                var rings = f.geometry.rings || [];
-                if (rings.length > 0) geom = { type: 'Polygon', coordinates: rings.map(function(r) { return r.map(function(c) { return miniProjectCoord(c[0], c[1], wkid); }); }) };
-            }
-            if (geom) {
-                gj.features.push({
-                    type: 'Feature',
-                    id: (f.attributes && (f.attributes.FID || f.attributes.OBJECTID)) ? (f.attributes.FID || f.attributes.OBJECTID) : idx,
-                    geometry: geom,
-                    properties: f.attributes || {}
-                });
-            }
-        });
-        return gj;
-    }
     var activeZipInstance = null;
     var activeZipEntries = [];
-    var uploadMiniMap = null;
-    var miniNewLayerGroup = null;
-    var miniMapMode = 'after';
-    var pendingNewGeojsons = []; // Array of { name, data }
-    var firstFeatureForPopup = null;
-
-    function initUploadMiniMap() {
-        if (uploadMiniMap) {
-            setTimeout(function() { uploadMiniMap.invalidateSize(false); }, 120);
-            return;
-        }
-        var el = document.getElementById('uploadMiniMap');
-        if (!el || typeof L === 'undefined') return;
-
-        uploadMiniMap = L.map('uploadMiniMap', {
-            center: [-0.15, 109.85],
-            zoom: 7,
-            zoomControl: true
-        });
-        uploadMiniMap.createPane('newUploadPane');
-        uploadMiniMap.getPane('newUploadPane').style.zIndex = 650;
-
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: '&copy; OSM'
-        }).addTo(uploadMiniMap);
-
-        miniNewLayerGroup = L.layerGroup().addTo(uploadMiniMap);
-    }
-
-    function detectMiniMapCategory(fileName) {
-        var sel = document.getElementById('selectKategoriUpload');
-        if (sel && sel.value && sel.value !== 'auto') {
-            return sel.value;
-        }
-        var lower = (fileName || '').toLowerCase();
-        if (lower.includes('kapuas') || lower.startsWith('ws') || lower.includes('das')) return 'ws_kapuas';
-        if (lower.includes('fungsional')) return 'fungsional';
-        if (lower.includes('potensial')) return 'potensial';
-        if (lower.includes('saluran')) return 'saluran';
-        if (lower.includes('bangunan') || lower.includes('bendung')) return 'bangunan';
-        if (lower.includes('baku')) return 'baku';
-        return 'baku';
-    }
-
-    function getMiniMapCategoryStyle(category) {
-        switch (category) {
-            case 'baku':
-                return { color: '#059669', fillColor: '#10b981', fillOpacity: 0.45, opacity: 0.95, weight: 2.5 };
-            case 'fungsional':
-                return { color: '#1d4ed8', fillColor: '#3b82f6', fillOpacity: 0.45, opacity: 0.95, weight: 2.5 };
-            case 'potensial':
-                return { color: '#d97706', fillColor: '#f59e0b', fillOpacity: 0.45, opacity: 0.95, weight: 2.5 };
-            case 'saluran':
-                return { color: '#0284c7', opacity: 0.95, weight: 3.5 };
-            case 'bangunan':
-                return { color: '#dc2626', fillColor: '#f87171', fillOpacity: 0.95, opacity: 1, radius: 7, weight: 2 };
-            case 'ws_kapuas':
-                return { color: '#7c3aed', fillColor: '#8b5cf6', fillOpacity: 0.25, opacity: 0.95, weight: 2 };
-            default:
-                return { color: '#475569', fillColor: '#94a3b8', fillOpacity: 0.45, opacity: 0.95, weight: 2 };
-        }
-    }
-
-    function buildMiniPopupHtml(fileName, props) {
-        var html = '<div class="mini-popup-header"><i class="fas fa-layer-group text-warning"></i><span style="word-break:break-all;">' + fileName + '</span></div>';
-        html += '<div class="mini-popup-body"><table class="mini-popup-table">';
-        var shown = 0;
-        if (props) {
-            for (var key in props) {
-                if (!Object.prototype.hasOwnProperty.call(props, key)) continue;
-                var upperKey = key.toUpperCase();
-                if (upperKey === 'FID' || upperKey === 'ID' || upperKey === 'OBJECTID') continue;
-                var val = props[key];
-                if (val === null || val === undefined || String(val).trim() === '') continue;
-                html += '<tr><td class="mini-popup-key">' + key + '</td><td class="mini-popup-val">' + val + '</td></tr>';
-                shown++;
-                if (shown >= 3) break;
-            }
-        }
-        if (shown === 0) {
-            html += '<tr><td class="mini-popup-val">Berkas siap diunggah</td></tr>';
-        }
-        html += '</table></div>';
-        return html;
-    }
-
-    function switchUploadRightTab(tab) {
-        var listBox = document.getElementById('zipEntriesContainer');
-        var searchBox = document.getElementById('zipSearchContainer');
-        var mapBox = document.getElementById('miniMapPreviewContainer');
-        var btnList = document.getElementById('tabBtnList');
-        var btnMap = document.getElementById('tabBtnMiniMap');
-
-        if (tab === 'map') {
-            if (listBox) listBox.style.display = 'none';
-            if (searchBox) searchBox.style.display = 'none';
-            if (mapBox) mapBox.style.display = 'block';
-            if (btnList) { btnList.className = 'btn btn-outline-primary btn-sm py-1 px-2 font-weight-bold'; }
-            if (btnMap) { btnMap.className = 'btn btn-primary btn-sm py-1 px-2 font-weight-bold'; }
-            initUploadMiniMap();
-            setMiniMapMode(miniMapMode);
-        } else {
-            if (mapBox) mapBox.style.display = 'none';
-            if (listBox) listBox.style.display = 'block';
-            if (btnMap) { btnMap.className = 'btn btn-outline-primary btn-sm py-1 px-2 font-weight-bold'; }
-            if (btnList) { btnList.className = 'btn btn-primary btn-sm py-1 px-2 font-weight-bold'; }
-            if (activeZipEntries.length > 5 && searchBox) {
-                searchBox.style.display = 'block';
-            }
-        }
-    }
-
-    function setMiniMapMode(mode) {
-        miniMapMode = mode;
-        var btnBefore = document.getElementById('btnMiniBefore');
-        var btnAfter = document.getElementById('btnMiniAfter');
-        var note = document.getElementById('miniMapStatusNote');
-
-        if (mode === 'before') {
-            if (btnBefore) btnBefore.className = 'btn btn-primary btn-sm font-weight-bold';
-            if (btnAfter) btnAfter.className = 'btn btn-outline-secondary btn-sm font-weight-bold';
-            if (uploadMiniMap) {
-                uploadMiniMap.closePopup();
-                if (miniNewLayerGroup && uploadMiniMap.hasLayer(miniNewLayerGroup)) {
-                    uploadMiniMap.removeLayer(miniNewLayerGroup);
-                }
-                if (lastNewUploadBounds && lastNewUploadBounds.isValid()) {
-                    uploadMiniMap.invalidateSize(false);
-                    uploadMiniMap.fitBounds(lastNewUploadBounds, { padding: [26, 26], maxZoom: 13, animate: false });
-                }
-            }
-            if (note) note.innerHTML = '<i class="fas fa-map-marked text-secondary mr-1"></i> Menampilkan <b>Sebelum Upload</b> (peta kosong sebelum file diunggah).';
-        } else {
-            if (btnAfter) btnAfter.className = 'btn btn-primary btn-sm font-weight-bold';
-            if (btnBefore) btnBefore.className = 'btn btn-outline-secondary btn-sm font-weight-bold';
-            if (miniNewLayerGroup && uploadMiniMap && !uploadMiniMap.hasLayer(miniNewLayerGroup)) {
-                uploadMiniMap.addLayer(miniNewLayerGroup);
-            }
-            renderPendingNewGeojsons();
-            if (note) {
-                note.innerHTML = pendingNewGeojsons.length > 0
-                    ? '<i class="fas fa-check-circle text-success mr-1"></i> Menampilkan <b>Sesudah Upload</b>: <b>' + pendingNewGeojsons[0].name + '</b>.'
-                    : '<i class="fas fa-info-circle text-primary mr-1"></i> Pilih file .geojson / .zip untuk melihat pratinjau di sini.';
-            }
-        }
-    }
-
-    var lastNewUploadBounds = null;
-
-    function zoomToNewUpload() {
-        if (!uploadMiniMap || !lastNewUploadBounds || !lastNewUploadBounds.isValid()) return;
-        uploadMiniMap.invalidateSize(false);
-        uploadMiniMap.fitBounds(lastNewUploadBounds, { padding: [26, 26], maxZoom: 13, animate: false });
-        if (firstFeatureForPopup && miniMapMode === 'after') {
-            try {
-                firstFeatureForPopup.openPopup();
-            } catch (e) {}
-        }
-    }
-
-    function renderPendingNewGeojsons() {
-        if (!miniNewLayerGroup || !uploadMiniMap) return;
-        uploadMiniMap.invalidateSize(false);
-        miniNewLayerGroup.clearLayers();
-        firstFeatureForPopup = null;
-        var combinedBounds = null;
-        pendingNewGeojsons.forEach(function(item) {
-            try {
-                var stdData = normalizeToStandardGeoJson(item.data);
-                if (!stdData || !stdData.features || stdData.features.length === 0) return;
-                var cat = detectMiniMapCategory(item.name);
-                var st = getMiniMapCategoryStyle(cat);
-                var layer = L.geoJSON(stdData, {
-                    pane: 'newUploadPane',
-                    style: function() { return st; },
-                    pointToLayer: function(feat, latlng) {
-                        var ptStyle = Object.assign({}, st, { pane: 'newUploadPane' });
-                        return L.circleMarker(latlng, ptStyle);
-                    },
-                    onEachFeature: function(feat, fLayer) {
-                        var popupHtml = buildMiniPopupHtml(item.name, feat.properties || {});
-                        fLayer.bindPopup(popupHtml, { className: 'mini-map-popup', maxWidth: 200, minWidth: 160 });
-                        if (!firstFeatureForPopup) {
-                            firstFeatureForPopup = fLayer;
-                        }
-                    }
-                }).addTo(miniNewLayerGroup);
-                if (typeof layer.bringToFront === 'function') {
-                    layer.bringToFront();
-                }
-                var b = layer.getBounds();
-                if (b && b.isValid()) {
-                    combinedBounds = combinedBounds ? combinedBounds.extend(b) : b;
-                }
-            } catch (e) {
-                console.warn('Preview GeoJSON error:', e);
-            }
-        });
-        lastNewUploadBounds = combinedBounds;
-        var focusBtn = document.getElementById('btnFocusNewData');
-        if (focusBtn) {
-            focusBtn.style.display = (combinedBounds && combinedBounds.isValid()) ? 'inline-flex' : 'none';
-        }
-        if (combinedBounds && combinedBounds.isValid()) {
-            zoomToNewUpload();
-            setTimeout(zoomToNewUpload, 220);
-            setTimeout(zoomToNewUpload, 450);
-        }
-    }
-
-    async function extractPreviewGeojsons(files) {
-        pendingNewGeojsons = [];
-        for (var i = 0; i < files.length; i++) {
-            var f = files[i];
-            var lower = f.name.toLowerCase();
-            if (lower.endsWith('.geojson') || lower.endsWith('.json')) {
-                try {
-                    var txt = await f.text();
-                    var parsed = JSON.parse(txt);
-                    pendingNewGeojsons.push({ name: f.name, data: parsed });
-                } catch (e) {}
-            } else if (lower.endsWith('.zip')) {
-                var loadedFromZip = false;
-                if (typeof JSZip !== 'undefined') {
-                    try {
-                        var zip = await JSZip.loadAsync(f);
-                        var geoNames = Object.keys(zip.files).filter(function(n) {
-                            return !zip.files[n].dir && (n.toLowerCase().endsWith('.geojson') || n.toLowerCase().endsWith('.json'));
-                        });
-                        for (var gIdx = 0; gIdx < Math.min(geoNames.length, 15); gIdx++) {
-                            var entryName = geoNames[gIdx];
-                            var content = await zip.files[entryName].async('string');
-                            pendingNewGeojsons.push({ name: entryName.split('/').pop(), data: JSON.parse(content) });
-                            loadedFromZip = true;
-                        }
-                    } catch (e) {}
-                }
-                if (!loadedFromZip && typeof shp !== 'undefined') {
-                    try {
-                        var buf = await f.arrayBuffer();
-                        var geo = await shp(buf);
-                        if (Array.isArray(geo)) {
-                            geo.forEach(function(g, idx) {
-                                pendingNewGeojsons.push({ name: g.fileName || (f.name + '_' + (idx + 1)), data: g });
-                            });
-                        } else if (geo) {
-                            pendingNewGeojsons.push({ name: f.name, data: geo });
-                        }
-                    } catch (e) {}
-                }
-            }
-        }
-        if (pendingNewGeojsons.length > 0) {
-            switchUploadRightTab('map');
-            setMiniMapMode('after');
-        }
-    }
 
     async function handleFileChange(input) {
         var files = input.files;
@@ -1300,9 +873,6 @@
             if (container) container.innerHTML = list.innerHTML;
             updateSubmitButtonText(files.length);
         }
-
-        // Otomatis ekstrak & tampilkan Mini Peta Sebelum/Sesudah Upload
-        await extractPreviewGeojsons(files);
     }
 
     // Fungsi membaca & membedah isi file ZIP untuk dipilih satuan
@@ -1699,8 +1269,6 @@
                 var firstUploaded = uploadedList.length > 0 ? uploadedList[0] : '';
                 var previewUrl = '{{ route("admin.preview-peta") }}' + (firstUploaded ? ('?highlight=' + encodeURIComponent(firstUploaded)) : '');
 
-                switchUploadRightTab('map');
-                setMiniMapMode('after');
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = '<i class="fas fa-check mr-1"></i> Selesai &amp; Muat Ulang';
                 submitBtn.type = 'button';
