@@ -217,6 +217,16 @@ class AdminController extends Controller
     }
 
     /**
+     * Halaman pemeriksaan GIS khusus Super Admin sebelum unggah langsung.
+     */
+    public function superadminPrecheckGis()
+    {
+        return view('admin.superadmin.precheck_gis', [
+            'title' => 'Cek File GIS — SIPDIRA Spasial',
+        ]);
+    }
+
+    /**
      * Halaman Uji Coba & Pratinjau Peta Khusus Administrator (Laboratorium Spasial Admin)
      * Digunakan oleh Admin untuk memeriksa apakah file GIS yang baru diunggah nimbul/muncul di peta atau tidak.
      */

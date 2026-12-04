@@ -117,6 +117,7 @@ Route::middleware('auth')->group(function () {
         // Manajemen Master Data GIS Langsung & Fitur Berisiko Tinggi (KHUSUS SUPER ADMIN)
         // Role 'admin' mengajukan file baru melalui menu Verifikasi File (/admin/submissions)
         Route::middleware('role:superadmin')->group(function () {
+            Route::get('/superadmin/cek-file-gis', [AdminController::class, 'superadminPrecheckGis'])->name('superadmin.precheck');
             Route::get('/kelola-gis', [AdminController::class, 'kelolaGis'])->name('kelola-gis');
             Route::get('/data-gis', [AdminController::class, 'kelolaGis'])->name('data-gis');
             Route::post('/upload', [AdminController::class, 'upload'])->name('upload');

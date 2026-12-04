@@ -1317,7 +1317,7 @@
         $topbarPageLabel = match (true) {
             request()->routeIs('admin.dashboard', 'dashboard', 'admin.index') => 'Ringkasan Spasial',
             request()->routeIs('admin.preview-peta') => 'Peta Spasial',
-            request()->routeIs('admin.kelola-gis') && request()->boolean('open_upload') => 'Cek File GIS',
+            request()->routeIs('admin.superadmin.precheck') => 'Cek File GIS',
             request()->routeIs('admin.kelola-gis', 'admin.data-gis') => 'Master Data GIS',
             request()->routeIs('admin.review.*') => 'Verifikasi File',
             request()->routeIs('admin.submissions.*') => 'Upload & Status File',
@@ -1377,12 +1377,12 @@
 
                 <!-- Master Data GIS (Khusus Super Admin) -->
                 @if(Auth::check() && (Auth::user()->isSuperAdmin() || Auth::user()->role === 'superadmin'))
-                <a href="{{ route('admin.kelola-gis') }}" class="bws-sidebar-nav-item {{ request()->routeIs('admin.kelola-gis', 'admin.data-gis') && !request()->boolean('open_upload') ? 'active' : '' }}" data-tooltip="Master Data GIS">
+                <a href="{{ route('admin.kelola-gis') }}" class="bws-sidebar-nav-item {{ request()->routeIs('admin.kelola-gis', 'admin.data-gis') ? 'active' : '' }}" data-tooltip="Master Data GIS">
                     <div class="bws-sidebar-icon"><i class="fas fa-layer-group"></i></div>
                     <span class="bws-sidebar-label">Master Data GIS</span>
                 </a>
-                <a href="{{ route('admin.kelola-gis', ['open_upload' => 1]) }}"
-                   class="bws-sidebar-nav-item {{ request()->routeIs('admin.kelola-gis') && request()->boolean('open_upload') ? 'active' : '' }}"
+                <a href="{{ route('admin.superadmin.precheck') }}"
+                   class="bws-sidebar-nav-item {{ request()->routeIs('admin.superadmin.precheck') ? 'active' : '' }}"
                    data-tooltip="Cek File GIS">
                     <div class="bws-sidebar-icon"><i class="fas fa-vial"></i></div>
                     <span class="bws-sidebar-label">Cek File GIS</span>

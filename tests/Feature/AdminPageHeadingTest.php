@@ -39,29 +39,31 @@ class AdminPageHeadingTest extends TestCase
             ->assertSee('Panel Review');
     }
 
-    public function test_superadmin_sidebar_opens_the_gis_upload_preview(): void
+    public function test_superadmin_sidebar_opens_a_dedicated_gis_precheck_page(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'superadmin']));
-        $precheckUrl = route('admin.kelola-gis', ['open_upload' => 1]);
+        $precheckUrl = route('admin.superadmin.precheck');
 
         $this->get($precheckUrl)
             ->assertOk()
             ->assertSee($precheckUrl, false)
-            ->assertSee('Cek File GIS')
+            ->assertSee('Cek &amp; Uji File GIS (Pre-Check)', false)
             ->assertSee('Sebelum Upload')
             ->assertSee('Sesudah Upload')
-            ->assertSee("uploadModal.one('shown.bs.modal'", false);
+            ->assertSee(route('admin.upload'), false)
+            ->assertSee(asset('js/admin-superadmin-gis-precheck.js'), false)
+            ->assertSee('Unggah Langsung ke Data Aktif');
     }
 
-    public function test_staff_sidebar_does_not_show_the_superadmin_gis_upload_shortcut(): void
+    public function test_staff_sidebar_does_not_show_or_access_superadmin_gis_precheck(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'admin']));
 
         $this->get(route('admin.staff.precheck'))
             ->assertOk()
-            ->assertDontSee(route('admin.kelola-gis', ['open_upload' => 1]), false);
+            ->assertDontSee(route('admin.superadmin.precheck'), false);
 
-        $this->get(route('admin.kelola-gis', ['open_upload' => 1]))
+        $this->get(route('admin.superadmin.precheck'))
             ->assertRedirect('/dashboard');
     }
 }
