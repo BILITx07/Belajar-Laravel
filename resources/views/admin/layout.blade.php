@@ -1237,6 +1237,9 @@
             request()->routeIs('admin.kelola-gis', 'admin.data-gis') => 'Master Data GIS',
             request()->routeIs('admin.review.*') => 'Verifikasi File',
             request()->routeIs('admin.submissions.*') => 'Upload & Status File',
+            request()->routeIs('admin.staff.precheck') => 'Cek File GIS',
+            request()->routeIs('admin.staff.converter') => 'Konverter Koordinat',
+            request()->routeIs('admin.staff.activities') => 'Aktivitas Saya',
             request()->routeIs('users.*') => 'Manajemen Pengguna',
             request()->routeIs('admin.activity-logs*') => 'Log Aktivitas',
             request()->routeIs('admin.notifications.*') => 'Notifikasi',
@@ -1312,6 +1315,30 @@
                     <span class="bws-sidebar-badge-count">{{ $pendingCount }}</span>
                     @endif
                 </a>
+
+                @if(!$isSA)
+                <!-- Alat Bantu & Riwayat Khusus Staff Admin -->
+                <a href="{{ route('admin.staff.precheck') }}"
+                   class="bws-sidebar-nav-item {{ request()->routeIs('admin.staff.precheck') ? 'active' : '' }}"
+                   data-tooltip="Cek File GIS">
+                    <div class="bws-sidebar-icon"><i class="fas fa-vial"></i></div>
+                    <span class="bws-sidebar-label">Cek File GIS</span>
+                </a>
+
+                <a href="{{ route('admin.staff.converter') }}"
+                   class="bws-sidebar-nav-item {{ request()->routeIs('admin.staff.converter') ? 'active' : '' }}"
+                   data-tooltip="Konverter Koordinat">
+                    <div class="bws-sidebar-icon"><i class="fas fa-exchange-alt"></i></div>
+                    <span class="bws-sidebar-label">Konverter Koordinat</span>
+                </a>
+
+                <a href="{{ route('admin.staff.activities') }}"
+                   class="bws-sidebar-nav-item {{ request()->routeIs('admin.staff.activities') ? 'active' : '' }}"
+                   data-tooltip="Aktivitas Saya">
+                    <div class="bws-sidebar-icon"><i class="fas fa-history"></i></div>
+                    <span class="bws-sidebar-label">Aktivitas Saya</span>
+                </a>
+                @endif
 
                 <!-- 3. ADMINISTRASI & SISTEM (SUPER ADMIN) -->
                 @if(Auth::check() && (Auth::user()->isSuperAdmin() || Auth::user()->role === 'superadmin'))

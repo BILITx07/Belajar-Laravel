@@ -12,6 +12,7 @@ use App\Http\Controllers\CaptchaController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\FileSubmissionController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\StaffToolsController;
 use App\Models\User;
 
 /*
@@ -146,6 +147,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/submissions', [FileSubmissionController::class, 'store'])->name('submissions.store');
         Route::delete('/submissions/{submission}', [FileSubmissionController::class, 'destroy'])->name('submissions.destroy');
         Route::get('/submissions/download-active/{filename}', [FileSubmissionController::class, 'downloadActive'])->name('submissions.download-active');
+
+        // Alat Bantu Staff Admin (Cek File GIS, Konverter Koordinat, Aktivitas Saya)
+        Route::get('/cek-file-gis', [StaffToolsController::class, 'precheckGis'])->name('staff.precheck');
+        Route::get('/konverter-gis', [StaffToolsController::class, 'converterGis'])->name('staff.converter');
+        Route::get('/aktivitas-saya', [StaffToolsController::class, 'myActivities'])->name('staff.activities');
 
         // Notifikasi
         Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
