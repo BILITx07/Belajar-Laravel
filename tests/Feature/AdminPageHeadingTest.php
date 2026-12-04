@@ -38,4 +38,30 @@ class AdminPageHeadingTest extends TestCase
             ->assertSee('Verifikasi Upload File')
             ->assertSee('Panel Review');
     }
+
+    public function test_superadmin_sidebar_opens_the_gis_upload_preview(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'superadmin']));
+        $precheckUrl = route('admin.kelola-gis', ['open_upload' => 1]);
+
+        $this->get($precheckUrl)
+            ->assertOk()
+            ->assertSee($precheckUrl, false)
+            ->assertSee('Cek File GIS')
+            ->assertSee('Sebelum Upload')
+            ->assertSee('Sesudah Upload')
+            ->assertSee("uploadModal.one('shown.bs.modal'", false);
+    }
+
+    public function test_staff_sidebar_does_not_show_the_superadmin_gis_upload_shortcut(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+
+        $this->get(route('admin.staff.precheck'))
+            ->assertOk()
+            ->assertDontSee(route('admin.kelola-gis', ['open_upload' => 1]), false);
+
+        $this->get(route('admin.kelola-gis', ['open_upload' => 1]))
+            ->assertRedirect('/dashboard');
+    }
 }

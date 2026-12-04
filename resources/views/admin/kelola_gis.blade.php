@@ -1,11 +1,11 @@
 @extends('admin.layout')
 
-@section('title', 'Manajemen Data GIS — WebGIS BWS Kalimantan I')
+@section('title', request()->boolean('open_upload') ? 'Cek File GIS — SIPDIRA Spasial' : 'Manajemen Data GIS — WebGIS BWS Kalimantan I')
 
 @section('breadcrumb')
     <a href="{{ route('admin.dashboard') }}" class="text-decoration-none">Admin</a>
     <span class="mx-2 text-muted">/</span>
-    <span class="text-dark font-weight-bold">Manajemen Data GIS</span>
+    <span class="text-dark font-weight-bold">{{ request()->boolean('open_upload') ? 'Cek File GIS' : 'Manajemen Data GIS' }}</span>
 @endsection
 
 @section('content')
@@ -1728,4 +1728,20 @@
         }
     }
 </script>
+@if(request()->boolean('open_upload'))
+<script>
+    $(function() {
+        var uploadModal = $('#modalUpload');
+        uploadModal.one('shown.bs.modal', function() {
+            switchUploadRightTab('map');
+            if (uploadMiniMap) {
+                setTimeout(function() {
+                    uploadMiniMap.invalidateSize(false);
+                }, 120);
+            }
+        });
+        uploadModal.modal('show');
+    });
+</script>
+@endif
 @endpush
