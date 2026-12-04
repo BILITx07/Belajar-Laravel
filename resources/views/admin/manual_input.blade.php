@@ -188,6 +188,100 @@
         background: #1c2262;
         color: #fad605;
     }
+    .map-search-wrap {
+        position: relative;
+        margin-bottom: 12px;
+    }
+    .map-search-box {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .map-search-input-group {
+        position: relative;
+        flex: 1;
+    }
+    .map-search-input-group i.search-ico {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #64748b;
+        font-size: 0.85rem;
+        pointer-events: none;
+    }
+    #mapLocationSearch {
+        padding-left: 34px;
+        padding-right: 30px;
+        border-radius: 10px;
+        border: 1.5px solid #cbd5e1;
+        font-size: 0.85rem;
+        height: 38px;
+    }
+    #mapLocationSearch:focus {
+        border-color: #10143a;
+        box-shadow: 0 0 0 3px rgba(16, 20, 58, 0.1);
+    }
+    #btnClearMapSearch {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        border: none;
+        background: transparent;
+        color: #94a3b8;
+        cursor: pointer;
+        display: none;
+        padding: 2px 5px;
+    }
+    #btnClearMapSearch:hover {
+        color: #ef4444;
+    }
+    .map-search-results {
+        position: absolute;
+        top: 42px;
+        left: 0;
+        right: 0;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+        z-index: 1000;
+        max-height: 240px;
+        overflow-y: auto;
+        display: none;
+    }
+    .map-search-item {
+        padding: 9px 12px;
+        cursor: pointer;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 0.82rem;
+    }
+    .map-search-item:last-child {
+        border-bottom: none;
+    }
+    .map-search-item:hover {
+        background: #f8fafc;
+    }
+    .map-search-badge {
+        font-size: 0.68rem;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 999px;
+        flex-shrink: 0;
+    }
+    .map-search-badge.dir {
+        background: #dcfce7;
+        color: #166534;
+    }
+    .map-search-badge.area {
+        background: #dbeafe;
+        color: #1e40af;
+    }
     .geom-status-pill {
         display: inline-flex;
         align-items: center;
@@ -645,6 +739,22 @@
                         </div>
                     </div>
                     <div class="manual-card-body">
+                        <div class="map-search-wrap" id="mapSearchWrap">
+                            <div class="map-search-box">
+                                <div class="map-search-input-group">
+                                    <i class="fas fa-search search-ico"></i>
+                                    <input type="text" id="mapLocationSearch" class="form-control"
+                                           placeholder="Cari desa, kecamatan, kabupaten, atau nama DIR (mis. Pal Sembilan, Sebubus)..."
+                                           autocomplete="off">
+                                    <button type="button" id="btnClearMapSearch" title="Hapus pencarian">&times;</button>
+                                </div>
+                                <button type="button" id="btnRunMapSearch" class="btn btn-sm font-weight-bold"
+                                        style="background:#10143a;color:#fff;border-radius:10px;height:38px;padding:0 14px;">
+                                    Cari
+                                </button>
+                            </div>
+                            <div class="map-search-results" id="mapSearchResults"></div>
+                        </div>
                         <div class="map-wrap-rel">
                             <div id="manualDrawMap"></div>
                             <div class="map-center-crosshair" title="Titik Pusat Peta"></div>
@@ -1239,6 +1349,169 @@
         drawnItems.clearLayers();
         geomInput.value = '';
         setStatus(false, '');
+    });
+
+    // ── FITUR PENCARIAN LOKASI DI PETA (DIR TERDAFTAR + WILAYAH KALBAR) ──
+    var searchInput = document.getElementById('mapLocationSearch');
+    var searchBtn = document.getElementById('btnRunMapSearch');
+    var clearSearchBtn = document.getElementById('btnClearMapSearch');
+    var searchResultsEl = document.getElementById('mapSearchResults');
+    var searchTimer = null;
+
+    function closeSearchDropdown() {
+        if (searchResultsEl) searchResultsEl.style.display = 'none';
+    }
+
+    function applySelectedSearchLocation(item) {
+        closeSearchDropdown();
+        if (!item) return;
+        if (searchInput) searchInput.value = item.label;
+        if (clearSearchBtn) clearSearchBtn.style.display = 'block';
+
+        if (item.kind === 'dir') {
+            if (modeType === 'bangunan' || modeType === 'saluran') {
+                var dtInput = document.getElementById('dirTerkaitInput');
+                if (dtInput) dtInput.value = item.dirName;
+            }
+            loadReferenceDir(item.dirName, modeType === 'bangunan');
+            return;
+        }
+
+        var lat = item.lat;
+        var lng = item.lng;
+        if (isNaN(lat) || isNaN(lng)) return;
+
+        if (modeType === 'dir') {
+            var luasHa = parseFloat((document.getElementById('dirLuasInput') || {}).value) || 0;
+            plotBoxPolygonFromCenter(lat, lng, luasHa, 'Lokasi ' + item.shortLabel, true);
+        } else if (modeType === 'bangunan') {
+            var latEl = document.getElementById('manualLatInput');
+            var lngEl = document.getElementById('manualLngInput');
+            if (latEl) latEl.value = lat.toFixed(6);
+            if (lngEl) lngEl.value = lng.toFixed(6);
+            setBangunanPoint(lat, lng, true);
+        } else {
+            map.flyTo([lat, lng], 15, { duration: 0.7 });
+        }
+    }
+
+    function renderSearchDropdown(items) {
+        if (!searchResultsEl) return;
+        if (!items || items.length === 0) {
+            searchResultsEl.innerHTML = '<div class="map-search-item text-muted">Lokasi tidak ditemukan di Kalimantan Barat.</div>';
+            searchResultsEl.style.display = 'block';
+            return;
+        }
+        searchResultsEl.innerHTML = '';
+        items.forEach(function(item) {
+            var row = document.createElement('div');
+            row.className = 'map-search-item';
+            var left = document.createElement('div');
+            left.style.minWidth = '0';
+            left.innerHTML = '<div class="font-weight-bold text-truncate" style="color:#0f172a;">' + item.shortLabel + '</div>' +
+                             (item.subLabel ? '<div class="text-muted text-truncate" style="font-size:0.73rem;">' + item.subLabel + '</div>' : '');
+            var badge = document.createElement('span');
+            badge.className = 'map-search-badge ' + (item.kind === 'dir' ? 'dir' : 'area');
+            badge.textContent = item.kind === 'dir' ? 'DIR Terdaftar' : 'Wilayah';
+            row.appendChild(left);
+            row.appendChild(badge);
+            row.addEventListener('click', function() { applySelectedSearchLocation(item); });
+            searchResultsEl.appendChild(row);
+        });
+        searchResultsEl.style.display = 'block';
+    }
+
+    function runLocationSearch() {
+        if (!searchInput) return;
+        var q = searchInput.value.trim();
+        if (clearSearchBtn) clearSearchBtn.style.display = q ? 'block' : 'none';
+        if (q.length < 2) {
+            closeSearchDropdown();
+            return;
+        }
+
+        var qUpper = q.toUpperCase();
+        var items = [];
+
+        // 1. Cocokkan dengan DIR terdaftar di website
+        Object.keys(dirFileMap).forEach(function(dirName) {
+            if (dirName.toUpperCase().indexOf(qUpper) !== -1 && items.length < 4) {
+                items.push({
+                    kind: 'dir',
+                    dirName: dirName,
+                    shortLabel: dirName,
+                    subLabel: 'Data poligon DIR di website',
+                    label: dirName
+                });
+            }
+        });
+
+        // 2. Cocokkan cepat dengan daftar Kabupaten Kalbar
+        Object.keys(KALBAR_COORDS).forEach(function(kab) {
+            if (kab.indexOf(qUpper) !== -1 && items.length < 6) {
+                items.push({
+                    kind: 'area',
+                    lat: KALBAR_COORDS[kab][0],
+                    lng: KALBAR_COORDS[kab][1],
+                    shortLabel: kab,
+                    subLabel: 'Kabupaten/Kota, Kalimantan Barat',
+                    label: kab
+                });
+            }
+        });
+
+        renderSearchDropdown(items);
+
+        // 3. Cari desa/kecamatan/sungai via Nominatim (dibatasi Kalimantan Barat)
+        fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&q=' + encodeURIComponent(q + ', Kalimantan Barat, Indonesia'))
+            .then(function(r) { return r.ok ? r.json() : []; })
+            .then(function(res) {
+                if (!Array.isArray(res) || res.length === 0) return;
+                res.forEach(function(r) {
+                    var lat = parseFloat(r.lat);
+                    var lng = parseFloat(r.lon);
+                    if (isNaN(lat) || isNaN(lng)) return;
+                    var parts = String(r.display_name || '').split(',');
+                    var shortName = parts.slice(0, 2).join(',').trim() || q;
+                    var subName = parts.slice(2, 4).join(',').trim();
+                    items.push({
+                        kind: 'area',
+                        lat: lat,
+                        lng: lng,
+                        shortLabel: shortName,
+                        subLabel: subName || 'Kalimantan Barat',
+                        label: shortName
+                    });
+                });
+                renderSearchDropdown(items.slice(0, 8));
+            })
+            .catch(function() {});
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(runLocationSearch, 350);
+        });
+        searchInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                clearTimeout(searchTimer);
+                runLocationSearch();
+            }
+        });
+    }
+    if (searchBtn) searchBtn.addEventListener('click', runLocationSearch);
+    if (clearSearchBtn) {
+        clearSearchBtn.addEventListener('click', function() {
+            if (searchInput) searchInput.value = '';
+            clearSearchBtn.style.display = 'none';
+            closeSearchDropdown();
+        });
+    }
+    document.addEventListener('click', function(e) {
+        var wrap = document.getElementById('mapSearchWrap');
+        if (wrap && !wrap.contains(e.target)) closeSearchDropdown();
     });
 
     document.getElementById('manualInputForm').addEventListener('submit', function(e) {
