@@ -378,9 +378,6 @@
     .swatch-fungsional { background: #3b82f6; border: 1.5px solid #1d4ed8; }
     .swatch-potensial  { background: #f59e0b; border: 1.5px solid #d97706; }
     .swatch-saluran    { height: 4px; background: #0284c7; border-radius: 2px; width: 14px; }
-    .swatch-saluran-primer { height: 4px; background: #10143a; border-radius: 2px; width: 18px; }
-    .swatch-saluran-sekunder { height: 3px; background: #0879bc; border-radius: 2px; width: 18px; }
-    .swatch-saluran-tersier { height: 2px; background: #55a8df; border-radius: 2px; width: 18px; }
     .swatch-bangunan   { width: 11px; height: 11px; border-radius: 50%; background: #dc2626; border: 1.5px solid #991b1b; }
 
     .leaflet-legend-box {
@@ -1329,11 +1326,6 @@
                         '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatSaluran" onchange="toggleCategoryLayer(\'saluran\',this.checked)"> <span class="layer-swatch swatch-saluran"></span> Jaringan Saluran</label>' +
                         '<label class="layer-panel-check-row"><input type="checkbox" id="chkCatBangunan" onchange="toggleCategoryLayer(\'bangunan\',this.checked)"> <span class="layer-swatch swatch-bangunan"></span> Bangunan Air</label>' +
                     '</div>' +
-                '</div>' +
-                '<div class="layer-panel-section">' +
-                    '<div class="layer-panel-section-title">Gaya jaringan saluran</div>' +
-                    '<label class="layer-panel-radio-row"><input type="radio" name="adminSaluranStyleMode" value="hierarchy" checked onchange="setAdminSaluranStyleMode(this.value)"> Hierarki warna &amp; ketebalan</label>' +
-                    '<label class="layer-panel-radio-row"><input type="radio" name="adminSaluranStyleMode" value="classic" onchange="setAdminSaluranStyleMode(this.value)"> Gaya lama (biru)</label>' +
                 '</div>';
 
             // Stop propagasi klik agar tidak mengganggu peta
@@ -1393,12 +1385,7 @@
                     '<div class="legend-row"><span class="layer-swatch swatch-baku"></span> Lahan Baku</div>' +
                     '<div class="legend-row"><span class="layer-swatch swatch-fungsional"></span> Lahan Fungsional</div>' +
                     '<div class="legend-row"><span class="layer-swatch swatch-potensial"></span> Lahan Potensial</div>' +
-                    '<div id="legendSaluranHierarchy">' +
-                        '<div class="legend-row"><span class="layer-swatch swatch-saluran-primer"></span> Saluran primer</div>' +
-                        '<div class="legend-row"><span class="layer-swatch swatch-saluran-sekunder"></span> Saluran sekunder</div>' +
-                        '<div class="legend-row"><span class="layer-swatch swatch-saluran-tersier"></span> Saluran tersier</div>' +
-                    '</div>' +
-                    '<div class="legend-row" id="legendSaluranClassic" style="display:none;"><span class="layer-swatch swatch-saluran"></span> Jaringan saluran (gaya lama)</div>' +
+                    '<div class="legend-row"><span class="layer-swatch swatch-saluran"></span> Jaringan Saluran</div>' +
                     '<div class="legend-row"><span class="layer-swatch swatch-bangunan"></span> Bangunan Air</div>' +
                 '</div>';
             L.DomEvent.disableClickPropagation(container);
@@ -1523,22 +1510,7 @@
     window._pendingHighlightFile = new URLSearchParams(window.location.search).get('highlight');
 
     // Palet Warna Kategori (Adaptif sesuai level Zoom agar peta dasar tetap terbaca rapi saat zoom in)
-    var adminSaluranStyleMode = 'hierarchy';
-
-    function classifySaluranLevel(feature) {
-        var properties = feature && feature.properties || {};
-        var values = Object.keys(properties).filter(function(key) {
-            return /(jenis|tingkat|hirarki|fungsi|jns_sal|namobj)/i.test(key);
-        }).map(function(key) { return properties[key]; }).filter(function(value) {
-            return value !== null && value !== undefined;
-        }).join(' ').toLowerCase();
-        if (/primer|induk|utama/.test(values)) return 'primer';
-        if (/tersier|petak|kwarter|kuarter/.test(values)) return 'tersier';
-        if (/sekunder|cabang/.test(values)) return 'sekunder';
-        return 'sekunder';
-    }
-
-    function getCategoryStyle(category, zoom, feature) {
+    function getCategoryStyle(category, zoom) {
         var z = (typeof zoom === 'number') ? zoom : (adminMap ? adminMap.getZoom() : 8);
         var polyFillOpacity = (z >= 15) ? 0.08 : (z >= 13) ? 0.14 : (z >= 11) ? 0.24 : 0.35;
         var polyWeight      = (z >= 15) ? 2.5  : (z >= 13) ? 2.2  : (z >= 11) ? 2.0  : 1.5;
@@ -1555,19 +1527,7 @@
             case 'potensial':
                 return { color: '#d97706', fillColor: '#f59e0b', fillOpacity: polyFillOpacity, weight: polyWeight };
             case 'saluran':
-                if (adminSaluranStyleMode === 'classic') {
-                    return { color: '#0284c7', weight: saluranWeight, opacity: saluranOpacity };
-                }
-                var level = classifySaluranLevel(feature);
-                var lineStyles = {
-                    primer: { color: '#10143a', weight: z >= 15 ? 5 : z >= 12 ? 4 : 3.2 },
-                    sekunder: { color: '#0879bc', weight: z >= 15 ? 4 : z >= 12 ? 3 : 2.4 },
-                    tersier: { color: '#55a8df', weight: z >= 15 ? 3 : z >= 12 ? 2.3 : 1.7 }
-                };
-                var lineStyle = lineStyles[level] || lineStyles.sekunder;
-                var geometryType = feature && feature.geometry && feature.geometry.type || '';
-                var polygonSaluran = geometryType === 'Polygon' || geometryType === 'MultiPolygon';
-                return { color: lineStyle.color, weight: lineStyle.weight, opacity: 0.96, fillColor: lineStyle.color, fillOpacity: polygonSaluran ? 0.12 : 0 };
+                return { color: '#0284c7', weight: saluranWeight, opacity: saluranOpacity };
             case 'bangunan':
                 return { color: '#dc2626', fillColor: '#f87171', fillOpacity: 0.9, radius: bangunanRadius, weight: bangunanWeight };
             case 'ws_kapuas':
@@ -1577,35 +1537,15 @@
         }
     }
 
-    function applyPreviewLayerStyles(layer, category, zoom) {
-        if (!layer || !layer.eachLayer) return;
-        layer.eachLayer(function(subLayer) {
-            if (typeof subLayer.setStyle === 'function') {
-                subLayer.setStyle(getCategoryStyle(category, zoom, subLayer.feature));
-            }
-        });
-    }
-
-    window.setAdminSaluranStyleMode = function(mode) {
-        if (mode !== 'classic' && mode !== 'hierarchy') return;
-        adminSaluranStyleMode = mode;
-        Object.keys(layerCollection).forEach(function(fileName) {
-            var item = layerCollection[fileName];
-            if (item && item.category === 'saluran') applyPreviewLayerStyles(item.layer, item.category, adminMap.getZoom());
-        });
-        var hierarchyLegend = document.getElementById('legendSaluranHierarchy');
-        var classicLegend = document.getElementById('legendSaluranClassic');
-        if (hierarchyLegend) hierarchyLegend.style.display = mode === 'hierarchy' ? 'block' : 'none';
-        if (classicLegend) classicLegend.style.display = mode === 'classic' ? 'block' : 'none';
-    };
-
     function updateAllLayerStylesByZoom() {
         var z = adminMap.getZoom();
         Object.keys(layerCollection).forEach(function(fname) {
             var item = layerCollection[fname];
             if (!item || !item.layer || !adminMap.hasLayer(item.layer)) return;
             var st = getCategoryStyle(item.category, z);
-            applyPreviewLayerStyles(item.layer, item.category, z);
+            if (typeof item.layer.setStyle === 'function') {
+                item.layer.setStyle(st);
+            }
             if (item.category === 'bangunan' && typeof item.layer.eachLayer === 'function') {
                 item.layer.eachLayer(function(sub) {
                     if (typeof sub.setRadius === 'function') sub.setRadius(st.radius || 6);
@@ -1723,12 +1663,13 @@
                     return;
                 }
 
+                var style = getCategoryStyle(category);
                 var firstFeatureLayer = null;
                 var samplePopupHtml = '';
                 var geoLayer = L.geoJSON(data, {
-                    style: function(feature) { return getCategoryStyle(category, adminMap.getZoom(), feature); },
+                    style: function() { return style; },
                     pointToLayer: function(feature, latlng) {
-                        return L.circleMarker(latlng, getCategoryStyle(category, adminMap.getZoom(), feature));
+                        return L.circleMarker(latlng, style);
                     },
                     onEachFeature: function(feature, layer) {
                         var props = feature.properties || {};
@@ -1817,13 +1758,13 @@
                         // Hover effect
                         layer.on('mouseover', function() {
                             if (typeof layer.setStyle === 'function') {
-                                var curStyle = getCategoryStyle(category, adminMap.getZoom(), feature);
+                                var curStyle = getCategoryStyle(category, adminMap.getZoom());
                                 layer.setStyle({ weight: (curStyle.weight || 2) + 1.5, fillOpacity: Math.min(0.45, (curStyle.fillOpacity || 0.15) + 0.12) });
                             }
                         });
                         layer.on('mouseout', function() {
                             if (typeof layer.setStyle === 'function') {
-                                layer.setStyle(getCategoryStyle(category, adminMap.getZoom(), feature));
+                                layer.setStyle(getCategoryStyle(category, adminMap.getZoom()));
                             }
                         });
                     }
@@ -1926,7 +1867,9 @@
         }
 
         // 3. Pastikan warna layer langsung sesuai kategorinya (mis. biru untuk saluran, tanpa kedip kuning)
-        if (entry.layer) applyPreviewLayerStyles(entry.layer, entry.category || 'baku', adminMap.getZoom());
+        if (entry.layer && typeof entry.layer.setStyle === 'function') {
+            entry.layer.setStyle(getCategoryStyle(entry.category || 'baku'));
+        }
 
         // 4. Arahkan peta langsung ke koordinat file tersebut secara proporsional & akurat
         if (entry.bounds && entry.bounds.isValid()) {

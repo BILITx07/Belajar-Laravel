@@ -897,22 +897,6 @@
                                 </label>
                             </div>
                         </div>
-
-                        <div class="bws-floating-layer-divider"></div>
-                        <div class="bws-layer-sec-item">
-                            <div class="bws-layer-sec-header"><span>Gaya Jaringan Saluran</span></div>
-                            <div class="bws-layer-sec-list">
-                                <label class="bws-layer-item-row">
-                                    <input type="radio" name="saluranStyleMode" class="bws-custom-radio" value="hierarchy" checked onchange="setSaluranStyleMode(this.value)">
-                                    <span class="bws-layer-item-label">Hierarki warna &amp; ketebalan</span>
-                                </label>
-                                <label class="bws-layer-item-row">
-                                    <input type="radio" name="saluranStyleMode" class="bws-custom-radio" value="classic" onchange="setSaluranStyleMode(this.value)">
-                                    <span class="bws-layer-item-label">Gaya lama (biru)</span>
-                                </label>
-                                <small class="text-muted" style="font-size:10px;line-height:1.4;">Primer, sekunder, dan tersier dibedakan berdasarkan atribut data.</small>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>
