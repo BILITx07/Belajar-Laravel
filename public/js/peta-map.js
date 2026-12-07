@@ -469,38 +469,26 @@ function createModernPopupHtml(title, categoryName, categoryType, fileName, lat,
     else if (categoryType === 'fungsional') { badgeBg = '#2563eb'; iconClass = 'fas fa-water'; }
     else if (categoryType === 'ws_kapuas')  { badgeBg = '#0891b2'; iconClass = 'fas fa-tint'; }
 
-    // Rangkai baris detail spesifik sesuai jenis aset SDA agar informatif & akurat
-    var tableRows = '';
+    // Rangkai baris detail standar sesuai permintaan: FID, DIR, Luas (Ha), Kewenangan, Kabupaten, Provinsi, Titik Koordinat
+    var fidVal = (p.FID !== undefined && p.FID !== null && String(p.FID).trim() !== '') ? p.FID : '-';
+    var dirVal = String(p.D_I_R || p.NAMOBJ || p.Name || p.Nomenklatu || p.Nm_Dat_Das || title || '').trim() || '-';
+    var rawLuas = (p.LUAS_HA !== undefined ? p.LUAS_HA : (p.Luas_Ha !== undefined ? p.Luas_Ha : (p.LUAS_BAKU !== undefined ? p.LUAS_BAKU : (p.Luas_Baku !== undefined ? p.Luas_Baku : (p.LUAS !== undefined ? p.LUAS : p.LUASAN)))));
+    var luasVal = (rawLuas !== undefined && rawLuas !== null && String(rawLuas).trim() !== '' && !isNaN(Number(rawLuas)))
+        ? Number(rawLuas).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' Ha'
+        : '-';
+    var kewenanganVal = String(p.KEWENANGAN || p.Kewenangan || p.Kewenagan || '').trim() || '-';
+    var kabupatenVal = String(p.KABUPATEN || p.Kabupaten || kab || '').trim() || '-';
+    var provinsiVal = String(p.PROVINSI || p.Provinsi || '').trim() || '-';
+    var coordVal = (latStr !== '-' && lngStr !== '-') ? (latStr + ', ' + lngStr) : '-';
 
-    if (categoryType === 'bangunan') {
-        var statusKet = p.Ket || 'Pemeliharaan Rutin';
-        tableRows += '<tr><th>Fungsi</th><td>Pintu Air / Pengatur</td></tr>';
-        tableRows += '<tr><th>Status O&P</th><td><span class="badge badge-light border text-dark font-weight-bold px-2 py-1" style="font-size:11px;">' + statusKet + '</span></td></tr>';
-        tableRows += '<tr><th>Titik Lokasi</th><td><code style="color:#0f172a; font-size:11px;">' + latStr + ', ' + lngStr + '</code></td></tr>';
-    } else if (categoryType === 'saluran') {
-        var jenisSal = p.Jenis ? ('Saluran ' + p.Jenis) : 'Saluran Irigasi';
-        var pjg = p.PJG || (p.Panjang ? (Math.round(p.Panjang).toLocaleString('id-ID') + ' m') : 'Tercatat di Skema');
-        var statusKet = p.Ket || 'Pemeliharaan Rutin';
-        tableRows += '<tr><th>Hierarki</th><td>' + jenisSal + '</td></tr>';
-        tableRows += '<tr><th>Panjang Saluran</th><td><b>' + pjg + '</b></td></tr>';
-        tableRows += '<tr><th>Status O&P</th><td>' + statusKet + '</td></tr>';
-    } else {
-        // Daerah Irigasi (Baku / Fungsional / Potensial)
-        var luas = '';
-        if (p.Luas_Ha) luas = Number(p.Luas_Ha).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' Ha';
-        else if (p.LUAS_BAKU || p.Luas_Baku) luas = (p.LUAS_BAKU || p.Luas_Baku) + ' Ha';
-        else if (p.LUAS) luas = p.LUAS + ' Ha';
-        else luas = 'Tersedia di Buku DIR';
-
-        var kewenangan = p.KEWENANGAN || p.Kewenagan || 'Pusat (Kemen PU)';
-        var wsDas = (p.Nama_WS || p.Nama_DAS)
-            ? ((p.Nama_WS ? 'WS ' + p.Nama_WS : '') + (p.Nama_DAS ? ' / DAS ' + p.Nama_DAS : ''))
-            : (p.PROVINSI ? 'Kalimantan Barat' : 'BWS Kalimantan I');
-
-        tableRows += '<tr><th>Luas Area</th><td><b>' + luas + '</b></td></tr>';
-        tableRows += '<tr><th>Kewenangan</th><td>' + kewenangan + '</td></tr>';
-        tableRows += '<tr><th>Wilayah Sungai</th><td>' + wsDas + '</td></tr>';
-    }
+    var tableRows = '' +
+        '<tr><th>FID</th><td>' + fidVal + '</td></tr>' +
+        '<tr><th>DIR</th><td><b>' + dirVal + '</b></td></tr>' +
+        '<tr><th>Luas (Ha)</th><td>' + luasVal + '</td></tr>' +
+        '<tr><th>Kewenangan</th><td>' + kewenanganVal + '</td></tr>' +
+        '<tr><th>Kabupaten</th><td>' + kabupatenVal + '</td></tr>' +
+        '<tr><th>Provinsi</th><td>' + provinsiVal + '</td></tr>' +
+        '<tr><th>Titik Koordinat</th><td><code style="color:#0f172a; font-size:11px;">' + coordVal + '</code></td></tr>';
 
     return '<div class="bws-popup-card">' +
         '<div class="bws-popup-header">' +
