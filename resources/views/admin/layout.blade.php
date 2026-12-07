@@ -1457,8 +1457,10 @@
                     <div class="bws-sidebar-icon"><i class="fas fa-cog"></i></div>
                     <span class="bws-sidebar-label">Pengaturan Akun</span>
                 </a>
-                <a href="{{ route('logout') }}"
+                <a href="#logoutConfirmModal"
                    class="bws-sidebar-nav-item"
+                   data-toggle="modal"
+                   data-target="#logoutConfirmModal"
                    data-tooltip="Keluar (Logout)">
                     <div class="bws-sidebar-icon"><i class="fas fa-sign-out-alt"></i></div>
                     <span class="bws-sidebar-label">Keluar</span>
@@ -1739,6 +1741,33 @@
             </main>
         </div>
     </div>
+
+    @if(Auth::check())
+    <div class="modal fade" id="logoutConfirmModal" tabindex="-1" role="dialog" aria-labelledby="logoutConfirmTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content" style="border:0;border-radius:14px;overflow:hidden;">
+                <div class="modal-header" style="border-bottom:1px solid #e2e8f0;">
+                    <h5 class="modal-title font-weight-bold text-dark" id="logoutConfirmTitle">
+                        <i class="fas fa-sign-out-alt text-warning mr-2" aria-hidden="true"></i>Konfirmasi Logout
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Tutup">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body text-muted">
+                    Apakah Anda yakin ingin keluar dari SIPDIRA Spasial?
+                </div>
+                <div class="modal-footer" style="border-top:1px solid #e2e8f0;">
+                    <button type="button" class="btn btn-light border font-weight-bold" data-dismiss="modal">Tidak</button>
+                    <form action="{{ route('logout') }}" method="POST" class="m-0">
+                        @csrf
+                        <button type="submit" class="btn text-white font-weight-bold" style="background:#10143a;">Ya, Logout</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
 
     <!-- Scripts -->
     <script src="{{ asset('sbadmin/vendor/jquery/jquery.min.js') }}"></script>
