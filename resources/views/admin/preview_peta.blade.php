@@ -14,6 +14,35 @@
 <!-- Leaflet CSS -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
+    .map-page-heading {
+        background: linear-gradient(115deg, #10143a 0%, #171d50 62%, #202b68 100%);
+        border-color: rgba(255, 255, 255, .12);
+        box-shadow: 0 10px 26px rgba(16, 20, 58, .15);
+        isolation: isolate;
+    }
+    .map-page-heading::before {
+        background: linear-gradient(180deg, #fad605, #f59e0b);
+        width: 5px;
+    }
+    .map-page-heading::after {
+        position: absolute;
+        z-index: -1;
+        top: -94px;
+        right: 8%;
+        width: 250px;
+        height: 250px;
+        border: 1px solid rgba(255, 255, 255, .08);
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(59, 130, 246, .16), rgba(59, 130, 246, 0) 68%);
+        content: "";
+        pointer-events: none;
+    }
+    .map-page-heading .admin-page-heading-main,
+    .map-page-heading .admin-page-heading-copy { position: relative; z-index: 1; }
+    .map-page-heading .admin-page-heading-eyebrow { color: #fbbf24; }
+    .map-page-heading .admin-page-heading-title { color: #fff; }
+    .map-page-heading .admin-page-heading-description { color: #dbe4f4; }
+
     .studio-workspace {
         display: grid;
         grid-template-columns: 285px minmax(0, 1fr);
@@ -821,7 +850,7 @@
 @endphp
 <div class="anim-fade-in">
 
-    <section class="admin-page-heading" aria-labelledby="adminPageTitle">
+    <section class="admin-page-heading map-page-heading" aria-labelledby="adminPageTitle">
         <div class="admin-page-heading-main">
             <div class="admin-page-heading-copy">
                 <div class="admin-page-heading-eyebrow">Peta Interaktif</div>
