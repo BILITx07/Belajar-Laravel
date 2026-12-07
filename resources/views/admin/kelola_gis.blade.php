@@ -340,7 +340,7 @@
                                         </div>
                                         <div style="min-width:0;">
                                             <div class="font-weight-bold text-dark" style="word-break:break-word;overflow-wrap:anywhere;line-height:1.4;" title="{{ $file['name'] }}">
-                                                {{ $file['name'] }}
+                                                {{ strtolower($file['extension']) === 'json' ? pathinfo($file['name'], PATHINFO_FILENAME) : $file['name'] }}
                                             </div>
                                             <div class="d-flex align-items-center mt-1" style="gap:6px;">
                                                 <span class="badge badge-light border text-muted" style="font-size:0.68rem;padding:2px 6px;border-radius:4px;">
