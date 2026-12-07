@@ -1599,45 +1599,56 @@
                     },
                     onEachFeature: function(feature, layer) {
                         var props = feature.properties || {};
-                        var fidVal = (props.FID !== undefined && props.FID !== null && String(props.FID).trim() !== '') ? props.FID : '-';
-                        var dirVal = String(props.D_I_R || props.NAMOBJ || props.Name || props.Nomenklatu || props.Nm_Dat_Das || '').trim();
-                        if (!dirVal) {
-                            dirVal = String(fileName || '').replace(/\.(json|geojson)$/i, '').replace(/^(Baku|Fungsional|Potensial|Bangunan|Saluran|WS)_/i, '').replace(/_/g, ' ').trim() || '-';
-                        }
-                        var rawLuas = props.LUAS_HA ?? props.Luas_Ha ?? props.LUAS_BAKU ?? props.Luas_Baku ?? props.LUAS ?? props.LUASAN;
-                        var luasVal = (rawLuas !== undefined && rawLuas !== null && String(rawLuas).trim() !== '' && !isNaN(Number(rawLuas)))
-                            ? Number(rawLuas).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' Ha'
-                            : '-';
-                        var kewenanganVal = String(props.KEWENANGAN || props.Kewenangan || props.Kewenagan || '').trim() || '-';
-                        var kabupatenVal = String(props.KABUPATEN || props.Kabupaten || '').trim() || '-';
-                        var provinsiVal = String(props.PROVINSI || props.Provinsi || '').trim() || '-';
-
-                        var coordVal = '-';
-                        var centerPt = null;
-                        if (typeof layer.getLatLng === 'function') {
-                            centerPt = layer.getLatLng();
-                        } else if (typeof layer.getBounds === 'function') {
-                            var lb = layer.getBounds();
-                            if (lb && lb.isValid && lb.isValid()) centerPt = lb.getCenter();
-                        }
-                        if (centerPt && !isNaN(centerPt.lat) && !isNaN(centerPt.lng)) {
-                            coordVal = centerPt.lat.toFixed(5) + ', ' + centerPt.lng.toFixed(5);
-                        } else if (props.Koord_Y && props.Koord_X) {
-                            coordVal = props.Koord_Y + ', ' + props.Koord_X;
-                        } else if (props.Y && props.X) {
-                            coordVal = props.Y + ', ' + props.X;
-                        }
-
                         var popupHtml = '<div class="popup-header"><i class="fas fa-layer-group"></i> <span>' + fileName + '</span></div>';
-                        popupHtml += '<div class="popup-body"><table class="popup-table">' +
-                            '<tr><td class="popup-key">FID</td><td class="popup-val">' + fidVal + '</td></tr>' +
-                            '<tr><td class="popup-key">DIR</td><td class="popup-val"><b>' + dirVal + '</b></td></tr>' +
-                            '<tr><td class="popup-key">Luas (Ha)</td><td class="popup-val">' + luasVal + '</td></tr>' +
-                            '<tr><td class="popup-key">Kewenangan</td><td class="popup-val">' + kewenanganVal + '</td></tr>' +
-                            '<tr><td class="popup-key">Kabupaten</td><td class="popup-val">' + kabupatenVal + '</td></tr>' +
-                            '<tr><td class="popup-key">Provinsi</td><td class="popup-val">' + provinsiVal + '</td></tr>' +
-                            '<tr><td class="popup-key">Titik Koordinat</td><td class="popup-val"><code>' + coordVal + '</code></td></tr>' +
-                            '</table></div>';
+                        popupHtml += '<div class="popup-body"><table class="popup-table">';
+
+                        if (category === 'saluran' || category === 'bangunan') {
+                            for (var key in props) {
+                                if (props.hasOwnProperty(key)) {
+                                    popupHtml += '<tr><td class="popup-key">' + key + '</td><td class="popup-val">' + props[key] + '</td></tr>';
+                                }
+                            }
+                        } else {
+                            var fidVal = (props.FID !== undefined && props.FID !== null && String(props.FID).trim() !== '') ? props.FID : '-';
+                            var dirVal = String(props.D_I_R || props.NAMOBJ || props.Name || props.Nomenklatu || props.Nm_Dat_Das || '').trim();
+                            if (!dirVal) {
+                                dirVal = String(fileName || '').replace(/\.(json|geojson)$/i, '').replace(/^(Baku|Fungsional|Potensial|Bangunan|Saluran|WS)_/i, '').replace(/_/g, ' ').trim() || '-';
+                            }
+                            var rawLuas = props.LUAS_HA ?? props.Luas_Ha ?? props.LUAS_BAKU ?? props.Luas_Baku ?? props.LUAS ?? props.LUASAN;
+                            var luasVal = (rawLuas !== undefined && rawLuas !== null && String(rawLuas).trim() !== '' && !isNaN(Number(rawLuas)))
+                                ? Number(rawLuas).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' Ha'
+                                : '-';
+                            var kewenanganVal = String(props.KEWENANGAN || props.Kewenangan || props.Kewenagan || '').trim() || '-';
+                            var kabupatenVal = String(props.KABUPATEN || props.Kabupaten || '').trim() || '-';
+                            var provinsiVal = String(props.PROVINSI || props.Provinsi || '').trim() || '-';
+
+                            var coordVal = '-';
+                            var centerPt = null;
+                            if (typeof layer.getLatLng === 'function') {
+                                centerPt = layer.getLatLng();
+                            } else if (typeof layer.getBounds === 'function') {
+                                var lb = layer.getBounds();
+                                if (lb && lb.isValid && lb.isValid()) centerPt = lb.getCenter();
+                            }
+                            if (centerPt && !isNaN(centerPt.lat) && !isNaN(centerPt.lng)) {
+                                coordVal = centerPt.lat.toFixed(5) + ', ' + centerPt.lng.toFixed(5);
+                            } else if (props.Koord_Y && props.Koord_X) {
+                                coordVal = props.Koord_Y + ', ' + props.Koord_X;
+                            } else if (props.Y && props.X) {
+                                coordVal = props.Y + ', ' + props.X;
+                            }
+
+                            popupHtml +=
+                                '<tr><td class="popup-key">FID</td><td class="popup-val">' + fidVal + '</td></tr>' +
+                                '<tr><td class="popup-key">DIR</td><td class="popup-val"><b>' + dirVal + '</b></td></tr>' +
+                                '<tr><td class="popup-key">Luas (Ha)</td><td class="popup-val">' + luasVal + '</td></tr>' +
+                                '<tr><td class="popup-key">Kewenangan</td><td class="popup-val">' + kewenanganVal + '</td></tr>' +
+                                '<tr><td class="popup-key">Kabupaten</td><td class="popup-val">' + kabupatenVal + '</td></tr>' +
+                                '<tr><td class="popup-key">Provinsi</td><td class="popup-val">' + provinsiVal + '</td></tr>' +
+                                '<tr><td class="popup-key">Titik Koordinat</td><td class="popup-val"><code>' + coordVal + '</code></td></tr>';
+                        }
+
+                        popupHtml += '</table></div>';
                         layer.bindPopup(popupHtml, { maxWidth: 320, minWidth: 250 });
 
                         if (!firstFeatureLayer) {
