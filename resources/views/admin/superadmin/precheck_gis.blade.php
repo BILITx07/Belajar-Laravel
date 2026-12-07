@@ -88,6 +88,7 @@
                         <option value="auto" selected>Otomatis dari metadata file</option>
                         <option value="4326">WGS84 (EPSG:4326)</option>
                         <option value="3857">Web Mercator (EPSG:3857)</option>
+                        <option value="54034">World Cylindrical Equal Area (ESRI:54034)</option>
                         <option value="32648">UTM Zona 48N (EPSG:32648)</option>
                         <option value="32748">UTM Zona 48S (EPSG:32748)</option>
                         <option value="32649">UTM Zona 49N (EPSG:32649)</option>

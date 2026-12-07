@@ -116,6 +116,8 @@
         proj4.defs('EPSG:32749', '+proj=utm +zone=49 +south +datum=WGS84 +units=m +no_defs');
         proj4.defs('EPSG:32648', '+proj=utm +zone=48 +datum=WGS84 +units=m +no_defs');
         proj4.defs('EPSG:32748', '+proj=utm +zone=48 +south +datum=WGS84 +units=m +no_defs');
+        proj4.defs('EPSG:3857', '+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +wktext +no_defs');
+        proj4.defs('EPSG:54034', '+proj=cea +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs');
     }
 
     var map = L.map('precheckMap').setView([0.05, 110.2], 7);
@@ -151,8 +153,22 @@
         var x = coord[0], y = coord[1];
         if (Math.abs(x) <= 180 && Math.abs(y) <= 90) return [x, y];
         if (typeof proj4 === 'undefined') return [x, y];
-        var epsg = (wkid == 32749) ? 'EPSG:32749' : (wkid == 32648) ? 'EPSG:32648' : (wkid == 32748) ? 'EPSG:32748' : 'EPSG:32649';
+        var epsg = (wkid == 54034) ? 'EPSG:54034' : (wkid == 3857) ? 'EPSG:3857' :
+            (wkid == 32749) ? 'EPSG:32749' : (wkid == 32648) ? 'EPSG:32648' :
+            (wkid == 32748) ? 'EPSG:32748' : 'EPSG:32649';
         try { return proj4(epsg, 'EPSG:4326', [x, y]); } catch (e) { return [x, y]; }
+    }
+
+    function readWkid(raw) {
+        var ref = raw && (raw.spatialReference || (raw.geometry && raw.geometry.spatialReference));
+        if (ref) {
+            var code = ref.latestWkid || ref.wkid;
+            if (code) return Number(code) === 102100 || Number(code) === 102113 || Number(code) === 900913 ? 3857 : Number(code);
+        }
+        var name = raw && raw.crs && raw.crs.properties && (raw.crs.properties.name || raw.crs.properties.href);
+        if (/crs:?84/i.test(String(name || ''))) return 4326;
+        var match = name ? String(name).match(/(\d{4,6})(?:\D*)$/) : null;
+        return match ? Number(match[1]) : 32649;
     }
 
     function transformCoords(coords, wkid) {
@@ -163,7 +179,7 @@
 
     function normalizeData(raw) {
         var detectedUtm = false;
-        var wkid = (raw && raw.spatialReference && raw.spatialReference.wkid) || 32649;
+        var wkid = readWkid(raw);
         if (raw && raw.type === 'FeatureCollection' && Array.isArray(raw.features)) {
             var fc = {
                 type: 'FeatureCollection',

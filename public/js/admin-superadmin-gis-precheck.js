@@ -29,6 +29,7 @@
         proj4.defs('EPSG:32649', '+proj=utm +zone=49 +datum=WGS84 +units=m +no_defs');
         proj4.defs('EPSG:32749', '+proj=utm +zone=49 +south +datum=WGS84 +units=m +no_defs');
         proj4.defs('EPSG:3857', '+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +wktext +no_defs');
+        proj4.defs('EPSG:54034', '+proj=cea +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs');
     }
 
     function setStatus(message, type) {
@@ -604,7 +605,9 @@
         var utmDetected = layers.some(function (layer) { return layer.utm; });
         addCheckRow('Jumlah & Tipe Geometri', features.length + ' fitur (' + Object.keys(geometryTypes).join(', ') + ')', 'ok');
         var sourceCodes = Array.from(new Set(layers.map(function (layer) { return layer.wkid; }).filter(Boolean)));
-        var crsDescription = sourceCodes.length ? sourceCodes.map(function (code) { return 'EPSG:' + code; }).join(', ') : 'WGS84';
+        var crsDescription = sourceCodes.length ? sourceCodes.map(function (code) {
+            return code === 54034 ? 'ESRI:54034' : 'EPSG:' + code;
+        }).join(', ') : 'WGS84';
         addCheckRow('Sistem Koordinat', utmDetected ? crsDescription + ' dikonversi ke WGS84' : crsDescription, 'ok');
 
         var point = representativePoint(layers);

@@ -322,29 +322,29 @@ if (typeof proj4 !== 'undefined') {
     proj4.defs('EPSG:32749', '+proj=utm +zone=49 +south +datum=WGS84 +units=m +no_defs');
     proj4.defs('EPSG:32648', '+proj=utm +zone=48 +datum=WGS84 +units=m +no_defs');
     proj4.defs('EPSG:32748', '+proj=utm +zone=48 +south +datum=WGS84 +units=m +no_defs');
+    proj4.defs('EPSG:54034', '+proj=cea +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs');
 }
 
 function projectCoordinate(x, y, wkid) {
     if (typeof x !== 'number' || typeof y !== 'number' || isNaN(x) || isNaN(y)) return [x, y];
     if (Math.abs(x) <= 180 && Math.abs(y) <= 90) return [x, y];
 
-    if (Math.abs(x) >= 5000000 && Math.abs(x) <= 20000000 && Math.abs(y) <= 2000000) {
-        var lon = (x / 6378137.0) * (180.0 / Math.PI);
-        var lat = (2.0 * Math.atan(Math.exp(y / 6378137.0)) - (Math.PI / 2.0)) * (180.0 / Math.PI);
-        return [lon, lat];
-    }
     try {
         var wkidStr = String(wkid || '');
         if (wkid === 54034 || wkidStr.indexOf('54034') !== -1) {
-            var lonEqc = (x / 6378137.0) * (180.0 / Math.PI);
-            var latEqc = (2.0 * Math.atan(Math.exp(y / 6378137.0)) - (Math.PI / 2.0)) * (180.0 / Math.PI);
-            return [lonEqc, latEqc];
+            return proj4('EPSG:54034', 'EPSG:4326', [x, y]);
         }
         if (wkid === 3857 || wkidStr.indexOf('3857') !== -1)  return proj4('EPSG:3857',  'EPSG:4326', [x, y]);
         if (wkid === 32649 || wkidStr.indexOf('32649') !== -1) return proj4('EPSG:32649', 'EPSG:4326', [x, y]);
         if (wkid === 32749 || wkidStr.indexOf('32749') !== -1) return proj4('EPSG:32749', 'EPSG:4326', [x, y]);
         if (wkid && proj4.defs['EPSG:' + wkid]) return proj4('EPSG:' + wkid, 'EPSG:4326', [x, y]);
     } catch(e) {}
+
+    if (Math.abs(x) >= 5000000 && Math.abs(x) <= 20000000 && Math.abs(y) <= 2000000) {
+        var lon = (x / 6378137.0) * (180.0 / Math.PI);
+        var lat = (2.0 * Math.atan(Math.exp(y / 6378137.0)) - (Math.PI / 2.0)) * (180.0 / Math.PI);
+        return [lon, lat];
+    }
 
     if (x > 100000 && x < 1000000) {
         try { return proj4('EPSG:32649', 'EPSG:4326', [x, y]); } catch(e){}
