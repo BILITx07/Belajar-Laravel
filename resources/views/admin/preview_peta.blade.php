@@ -36,7 +36,7 @@
     }
 
     .studio-sidebar {
-        height: clamp(460px, calc(100vh - 330px), 680px);
+        height: clamp(540px, calc(100vh - 245px), 760px);
         display: flex;
         flex-direction: column;
         background: #ffffff;
@@ -181,7 +181,7 @@
     .cat-custom     { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
 
     .studio-map-area {
-        height: clamp(460px, calc(100vh - 330px), 680px);
+        height: clamp(540px, calc(100vh - 245px), 760px);
         display: flex;
         flex-direction: column;
         position: relative;
@@ -360,23 +360,23 @@
         box-shadow: 0 4px 18px rgba(15, 23, 42, 0.12);
         font-family: 'Plus Jakarta Sans', sans-serif;
         overflow: hidden;
-        margin-bottom: 24px !important;
-        margin-left: 12px !important;
-        font-size: 11px;
+        margin-bottom: 18px !important;
+        margin-left: 10px !important;
+        font-size: 10.5px;
         color: #334155;
     }
     .leaflet-legend-header {
         background: #f8fafc;
         border-bottom: 1px solid #f1f5f9;
-        padding: 6px 12px;
+        padding: 5px 10px;
         font-weight: 700;
-        font-size: 11.5px;
+        font-size: 10.5px;
         color: #0f172a;
         cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 14px;
+        gap: 10px;
         user-select: none;
         transition: background 0.15s ease;
     }
@@ -384,16 +384,16 @@
         background: #f1f5f9;
     }
     .leaflet-legend-body {
-        padding: 7px 12px 8px;
+        padding: 5px 10px 6px;
         display: flex;
         flex-direction: column;
-        gap: 5px;
+        gap: 4px;
     }
     .legend-row {
         display: flex;
         align-items: center;
-        gap: 8px;
-        font-size: 11px;
+        gap: 7px;
+        font-size: 10.5px;
         font-weight: 600;
         color: #334155;
     }
@@ -616,13 +616,14 @@
         color: #1d4ed8 !important;
     }
 
-    /* ── PANEL PILIHAN LAYER (Gambar 3 Reference) ── */
+    /* ── PANEL PILIHAN LAYER (Proporsional & Ramping) ── */
     .leaflet-layer-panel {
-        background: #ffffff;
-        border-radius: 14px;
-        box-shadow: 0 8px 32px rgba(15,23,42,0.14), 0 2px 8px rgba(15,23,42,0.07);
+        background: rgba(255, 255, 255, 0.97);
+        border-radius: 12px;
+        box-shadow: 0 6px 22px rgba(15,23,42,0.12), 0 2px 6px rgba(15,23,42,0.06);
         padding: 0;
-        min-width: 240px;
+        min-width: 192px;
+        max-width: 210px;
         font-family: 'Plus Jakarta Sans', sans-serif;
         overflow: hidden;
         border: 1px solid #e2e8f0;
@@ -631,27 +632,27 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 13px 16px 11px;
+        padding: 8px 11px 7px;
         border-bottom: 1px solid #f1f5f9;
     }
     .layer-panel-header h6 {
         margin: 0;
-        font-size: 0.9rem;
+        font-size: 0.78rem;
         font-weight: 700;
         color: #1e293b;
         letter-spacing: -0.1px;
     }
     .layer-panel-hide-btn {
-        font-size: 0.75rem;
+        font-size: 0.68rem;
         font-weight: 700;
         color: #059669;
         background: #ecfdf5;
-        border: 1.5px solid #a7f3d0;
+        border: 1px solid #a7f3d0;
         border-radius: 20px;
-        padding: 3px 12px;
+        padding: 2px 9px;
         cursor: pointer;
         transition: all 0.15s ease;
-        line-height: 1.4;
+        line-height: 1.35;
     }
     .layer-panel-hide-btn:hover {
         background: #059669;
@@ -659,19 +660,19 @@
         border-color: #059669;
     }
     .layer-panel-section {
-        padding: 11px 16px 9px;
+        padding: 7px 11px 6px;
         border-bottom: 1px solid #f1f5f9;
     }
     .layer-panel-section:last-child {
         border-bottom: none;
-        padding-bottom: 13px;
+        padding-bottom: 8px;
     }
     .layer-panel-section-title {
-        font-size: 0.8rem;
+        font-size: 0.72rem;
         font-weight: 800;
         letter-spacing: 0.1px;
         color: #059669;
-        margin-bottom: 9px;
+        margin-bottom: 5px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -679,7 +680,7 @@
         user-select: none;
     }
     .layer-panel-section-title .toggle-arrow {
-        font-size: 0.6rem;
+        font-size: 0.55rem;
         transition: transform 0.2s ease;
         color: #94a3b8;
     }
@@ -693,12 +694,12 @@
     .layer-panel-check-row {
         display: flex;
         align-items: center;
-        gap: 9px;
-        padding: 5px 4px;
-        border-radius: 7px;
+        gap: 7px;
+        padding: 2.5px 3px;
+        border-radius: 6px;
         cursor: pointer;
         transition: background 0.12s ease;
-        font-size: 0.84rem;
+        font-size: 0.74rem;
         color: #334155;
         font-weight: 500;
         margin-bottom: 1px;
@@ -710,15 +711,15 @@
     }
     .layer-panel-radio-row input[type="radio"] {
         accent-color: #059669;
-        width: 16px;
-        height: 16px;
+        width: 13px;
+        height: 13px;
         cursor: pointer;
         flex-shrink: 0;
     }
     .layer-panel-check-row input[type="checkbox"] {
         accent-color: #059669;
-        width: 16px;
-        height: 16px;
+        width: 13px;
+        height: 13px;
         cursor: pointer;
         flex-shrink: 0;
         border-radius: 4px;
@@ -728,16 +729,16 @@
     .leaflet-layer-btn-toggle {
         background: #ffffff;
         border: 1px solid rgba(226, 232, 240, 0.9);
-        border-radius: 12px;
-        height: 38px;
-        padding: 0 16px 0 14px;
+        border-radius: 10px;
+        height: 32px;
+        padding: 0 12px 0 10px;
         display: inline-flex;
         align-items: center;
-        gap: 8px;
+        gap: 6px;
         box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
         cursor: pointer;
         transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-        font-size: 0.86rem;
+        font-size: 0.78rem;
         font-weight: 700;
         color: #059669;
         white-space: nowrap;
