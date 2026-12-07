@@ -21,7 +21,6 @@
     var parsedLayers = [];
     var map = null;
     var previewLayer = null;
-    var locationLayer = null;
     var currentFile = null;
     var parseRunId = 0;
 
@@ -506,7 +505,6 @@
         if (!parsedLayers.length) return;
         map.invalidateSize({ pan: false });
         previewLayer.clearLayers();
-        if (locationLayer) locationLayer.clearLayers();
 
         parsedLayers.forEach(function (layer) {
             var style = categoryStyle(categoryForLayer(layer));
@@ -533,18 +531,6 @@
 
         var bounds = previewLayer.getBounds();
         var point = representativePoint(parsedLayers);
-        if (point && locationLayer) {
-            var marker = L.circleMarker([point.lat, point.lng], {
-                radius: 7,
-                color: '#ffffff',
-                fillColor: '#10143a',
-                fillOpacity: 1,
-                weight: 2
-            }).addTo(locationLayer);
-            var popup = document.createElement('span');
-            popup.textContent = 'Titik representatif data: ' + point.lat.toFixed(6) + ', ' + point.lng.toFixed(6);
-            marker.bindPopup(popup);
-        }
         if (bounds.isValid()) {
             if (point) bounds.extend([point.lat, point.lng]);
             map.fitBounds(bounds, { padding: [24, 24], maxZoom: 15 });
@@ -564,7 +550,6 @@
                 attribution: '&copy; OpenStreetMap'
             }).addTo(map);
             previewLayer = L.featureGroup().addTo(map);
-            locationLayer = L.featureGroup().addTo(map);
             map.whenReady(function () {
                 window.requestAnimationFrame(function () {
                     if (map) map.invalidateSize({ pan: false });
@@ -577,7 +562,6 @@
             console.error('GIS preview map initialization failed:', error);
             map = null;
             previewLayer = null;
-            locationLayer = null;
             mapBadge.textContent = 'Peta gagal dimuat';
             mapNote.textContent = 'Peta tidak dapat diinisialisasi. Muat ulang halaman atau periksa koneksi pustaka peta.';
         }
@@ -635,7 +619,6 @@
         hint.classList.add('d-none');
         mapBadge.textContent = 'Memeriksa file...';
         if (previewLayer) previewLayer.clearLayers();
-        if (locationLayer) locationLayer.clearLayers();
         addCheckRow('Pemeriksaan File', 'Membaca file dan memeriksa struktur geometri...', 'warning');
 
         try {
@@ -693,7 +676,6 @@
         uploadButton.innerHTML = '<i class="fas fa-cloud-upload-alt text-warning mr-1" aria-hidden="true"></i> Unggah Langsung ke Data Aktif';
         setStatus('', null);
         if (previewLayer) previewLayer.clearLayers();
-        if (locationLayer) locationLayer.clearLayers();
         mapBadge.textContent = 'Menunggu file...';
         mapNote.textContent = 'Pratinjau lokal. File belum aktif sampai proses unggah berhasil.';
         if (map) map.setView([-0.15, 109.85], 7);
