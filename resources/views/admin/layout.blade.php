@@ -72,19 +72,22 @@
         .logout-confirm-title { margin: 0; color: #1e293b; font-size: 15px; font-weight: 700; }
         .logout-confirm-close {
             display: grid;
-            width: 28px;
-            height: 28px;
-            flex: 0 0 28px;
-            margin-left: auto;
+            width: 32px;
+            height: 32px;
+            flex: 0 0 32px;
+            margin: 0 0 0 auto;
             padding: 0;
             place-items: center;
             border: 0 !important;
             border-radius: 7px;
             background: transparent !important;
             color: #64748b !important;
+            font-size: 14px;
+            line-height: 1;
             opacity: 1;
             text-shadow: none !important;
         }
+        .logout-confirm-close i { display: block; line-height: 1; }
         .logout-confirm-close:hover { background: #f1f5f9 !important; color: #334155 !important; }
         .logout-confirm-body { padding: 18px; color: #475569; }
         .logout-confirm-message { margin: 0; font-size: 13px; font-weight: 500; line-height: 1.55; }
@@ -1826,7 +1829,7 @@
                     <div class="logout-confirm-copy">
                         <h5 class="logout-confirm-title" id="logoutConfirmTitle">Konfirmasi Logout</h5>
                     </div>
-                    <button type="button" class="close logout-confirm-close" data-dismiss="modal" aria-label="Tutup dialog">
+                    <button type="button" class="logout-confirm-close" data-dismiss="modal" aria-label="Tutup dialog">
                         <i class="fas fa-times" aria-hidden="true"></i>
                     </button>
                 </div>
