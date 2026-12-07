@@ -138,5 +138,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.0/proj4.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://unpkg.com/shpjs@4.0.4/dist/shp.min.js"></script>
-<script src="{{ asset('js/admin-superadmin-gis-precheck.js') }}"></script>
+<script src="{{ asset('js/admin-superadmin-gis-precheck.js') }}?v={{ filemtime(public_path('js/admin-superadmin-gis-precheck.js')) }}"
+        onerror="document.getElementById('superadminPrecheckMapBadge').textContent='Skrip peta gagal dimuat';document.getElementById('superadminPrecheckMapNote').textContent='Muat ulang halaman. Jika tetap gagal, periksa koneksi ke server.'"></script>
 @endpush

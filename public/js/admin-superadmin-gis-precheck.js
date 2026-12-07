@@ -16,28 +16,6 @@
     var mapBadge = document.getElementById('superadminPrecheckMapBadge');
     var mapNote = document.getElementById('superadminPrecheckMapNote');
 
-    // Fail clearly if a cached/mismatched Blade view is paired with this script.
-    var requiredElements = {
-        dropzone: dropzone,
-        fileInput: fileInput,
-        selectedName: selectedName,
-        categorySelect: categorySelect,
-        results: results,
-        resultsList: resultsList,
-        hint: hint,
-        uploadButton: uploadButton,
-        uploadStatus: uploadStatus,
-        mapBadge: mapBadge,
-        mapNote: mapNote
-    };
-    var missingElement = Object.keys(requiredElements).find(function (name) {
-        return !requiredElements[name];
-    });
-    if (missingElement) {
-        console.error('GIS pre-check markup is incomplete; missing element:', missingElement);
-        return;
-    }
-
     var parsedLayers = [];
     var map = null;
     var previewLayer = null;
@@ -484,6 +462,32 @@
         }
     }
 
+    // Start the preview independently of the upload form bindings.
+    initializeMap();
+
+    var requiredElements = {
+        dropzone: dropzone,
+        fileInput: fileInput,
+        selectedName: selectedName,
+        categorySelect: categorySelect,
+        results: results,
+        resultsList: resultsList,
+        hint: hint,
+        uploadButton: uploadButton,
+        uploadStatus: uploadStatus,
+        mapBadge: mapBadge,
+        mapNote: mapNote
+    };
+    var missingElement = Object.keys(requiredElements).find(function (name) {
+        return !requiredElements[name];
+    });
+    if (missingElement) {
+        console.error('GIS pre-check markup is incomplete; missing element:', missingElement);
+        if (mapBadge) mapBadge.textContent = 'Form tidak lengkap';
+        if (mapNote) mapNote.textContent = 'Muat ulang halaman. Jika masalah berlanjut, bersihkan cache halaman.';
+        return;
+    }
+
     dropzone.addEventListener('click', function () { fileInput.click(); });
     dropzone.addEventListener('keydown', function (event) {
         if (event.key === 'Enter' || event.key === ' ') {
@@ -523,5 +527,4 @@
     });
     uploadButton.addEventListener('click', uploadParsedLayers);
 
-    initializeMap();
 })();
