@@ -562,6 +562,27 @@
         transform: scale(0.97);
     }
 
+    /* Inset panel dan tombol layer dari tepi kanvas pada ukuran peta apa pun. */
+    .bws-leaflet-card .bws-floating-layer-panel,
+    .bws-leaflet-card .bws-layer-toggle-btn {
+        top: clamp(16px, 2vh, 28px);
+        right: clamp(16px, 1.6vw, 28px);
+    }
+    .bws-leaflet-card .bws-floating-layer-panel {
+        max-height: calc(100% - 56px);
+    }
+    @media (max-width: 767.98px) {
+        .bws-leaflet-card .bws-floating-layer-panel,
+        .bws-leaflet-card .bws-layer-toggle-btn {
+            top: 14px;
+            right: 14px;
+        }
+        .bws-leaflet-card .bws-floating-layer-panel {
+            width: min(228px, calc(100% - 28px));
+            max-height: calc(100% - 28px);
+        }
+    }
+
     /* Status Pill di Header Topbar */
     .bws-topbar-status-badge {
         font-size: 11.5px;

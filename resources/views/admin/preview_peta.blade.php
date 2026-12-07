@@ -360,8 +360,8 @@
         box-shadow: 0 4px 18px rgba(15, 23, 42, 0.12);
         font-family: 'Plus Jakarta Sans', sans-serif;
         overflow: hidden;
-        margin-bottom: 18px !important;
-        margin-left: 10px !important;
+        margin-bottom: clamp(18px, 2vh, 30px) !important;
+        margin-left: clamp(16px, 1.6vw, 28px) !important;
         font-size: 10.5px;
         color: #334155;
     }
@@ -627,6 +627,21 @@
         font-family: 'Plus Jakarta Sans', sans-serif;
         overflow: hidden;
         border: 1px solid #e2e8f0;
+    }
+    /* Inset custom Leaflet controls so they stay clear of the map frame. */
+    .leaflet-top.leaflet-right .leaflet-control {
+        margin-top: clamp(16px, 2vh, 28px) !important;
+        margin-right: clamp(16px, 1.6vw, 28px) !important;
+    }
+    @media (max-width: 575.98px) {
+        .leaflet-top.leaflet-right .leaflet-control {
+            margin-top: 14px !important;
+            margin-right: 14px !important;
+        }
+        .leaflet-legend-box {
+            margin-bottom: 16px !important;
+            margin-left: 14px !important;
+        }
     }
     .layer-panel-header {
         display: flex;
