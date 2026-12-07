@@ -41,6 +41,106 @@
             --bws-text-dark: #1e293b;
         }
 
+        .logout-confirm-dialog { max-width: 460px; }
+        .logout-confirm-content {
+            overflow: hidden;
+            border: 1px solid rgba(226, 232, 240, .9);
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: 0 24px 70px rgba(15, 23, 42, .24);
+        }
+        .logout-confirm-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 20px 22px;
+            border: 0;
+            background: linear-gradient(120deg, #10143a 0%, #1a2259 100%);
+            color: #fff;
+        }
+        .logout-confirm-icon {
+            display: grid;
+            width: 46px;
+            height: 46px;
+            flex: 0 0 46px;
+            place-items: center;
+            border: 1px solid rgba(250, 214, 5, .42);
+            border-radius: 14px;
+            background: rgba(250, 214, 5, .12);
+            color: #fad605;
+            font-size: 19px;
+        }
+        .logout-confirm-copy { min-width: 0; }
+        .logout-confirm-eyebrow {
+            display: block;
+            margin-bottom: 3px;
+            color: #fcd34d;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+        }
+        .logout-confirm-title { margin: 0; color: #fff; font-size: 17px; font-weight: 800; }
+        .logout-confirm-close {
+            display: grid;
+            width: 32px;
+            height: 32px;
+            flex: 0 0 32px;
+            margin-left: auto;
+            padding: 0;
+            place-items: center;
+            border: 1px solid rgba(255, 255, 255, .2) !important;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, .08) !important;
+            color: #fff !important;
+            opacity: .9;
+            text-shadow: none !important;
+        }
+        .logout-confirm-close:hover { background: rgba(255, 255, 255, .16) !important; opacity: 1; }
+        .logout-confirm-body { padding: 22px; color: #334155; }
+        .logout-confirm-message { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.55; }
+        .logout-confirm-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            margin-top: 14px;
+            padding: 11px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+        .logout-confirm-note i { margin-top: 2px; color: #3158dc; }
+        .logout-confirm-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 9px;
+            padding: 14px 22px 20px;
+            border: 0;
+        }
+        .logout-confirm-btn {
+            min-height: 40px;
+            padding: 8px 15px;
+            border: 1px solid #dbe3ee;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+        }
+        .logout-confirm-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15, 23, 42, .1); }
+        .logout-confirm-stay { background: #fff; color: #334155; }
+        .logout-confirm-stay:hover { background: #f8fafc; }
+        .logout-confirm-submit { border-color: #10143a; background: #10143a; color: #fff; }
+        .logout-confirm-submit:hover { border-color: #1a2259; background: #1a2259; color: #fff; }
+        @media (max-width: 575.98px) {
+            .logout-confirm-dialog { margin: 16px; }
+            .logout-confirm-header { padding: 17px; }
+            .logout-confirm-body { padding: 18px 17px; }
+            .logout-confirm-footer { padding: 8px 17px 17px; }
+        }
+
         body {
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: var(--bws-bg-page);
@@ -1744,24 +1844,30 @@
 
     @if(Auth::check())
     <div class="modal fade" id="logoutConfirmModal" tabindex="-1" role="dialog" aria-labelledby="logoutConfirmTitle" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered" role="document">
-            <div class="modal-content" style="border:0;border-radius:14px;overflow:hidden;">
-                <div class="modal-header" style="border-bottom:1px solid #e2e8f0;">
-                    <h5 class="modal-title font-weight-bold text-dark" id="logoutConfirmTitle">
-                        <i class="fas fa-sign-out-alt text-warning mr-2" aria-hidden="true"></i>Konfirmasi Logout
-                    </h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Tutup">
-                        <span aria-hidden="true">&times;</span>
+        <div class="modal-dialog modal-dialog-centered logout-confirm-dialog" role="document">
+            <div class="modal-content logout-confirm-content">
+                <div class="modal-header logout-confirm-header">
+                    <span class="logout-confirm-icon" aria-hidden="true"><i class="fas fa-sign-out-alt"></i></span>
+                    <div class="logout-confirm-copy">
+                        <span class="logout-confirm-eyebrow">Konfirmasi keamanan</span>
+                        <h5 class="logout-confirm-title" id="logoutConfirmTitle">Keluar dari akun?</h5>
+                    </div>
+                    <button type="button" class="close logout-confirm-close" data-dismiss="modal" aria-label="Tutup dialog">
+                        <i class="fas fa-times" aria-hidden="true"></i>
                     </button>
                 </div>
-                <div class="modal-body text-muted">
-                    Apakah Anda yakin ingin keluar dari SIPDIRA Spasial?
+                <div class="modal-body logout-confirm-body" id="logoutConfirmDescription">
+                    <p class="logout-confirm-message">Apakah Anda yakin ingin keluar dari SIPDIRA Spasial?</p>
+                    <div class="logout-confirm-note">
+                        <i class="fas fa-info-circle" aria-hidden="true"></i>
+                        <span>Sesi Anda akan diakhiri. Anda dapat masuk kembali kapan saja dengan akun Anda.</span>
+                    </div>
                 </div>
-                <div class="modal-footer" style="border-top:1px solid #e2e8f0;">
-                    <button type="button" class="btn btn-light border font-weight-bold" data-dismiss="modal">Tidak</button>
+                <div class="modal-footer logout-confirm-footer">
+                    <button type="button" class="btn logout-confirm-btn logout-confirm-stay" data-dismiss="modal">Tetap di sini</button>
                     <form action="{{ route('logout') }}" method="POST" class="m-0">
                         @csrf
-                        <button type="submit" class="btn text-white font-weight-bold" style="background:#10143a;">Ya, Logout</button>
+                        <button type="submit" class="btn logout-confirm-btn logout-confirm-submit"><i class="fas fa-sign-out-alt mr-2" aria-hidden="true"></i>Ya, keluar</button>
                     </form>
                 </div>
             </div>
