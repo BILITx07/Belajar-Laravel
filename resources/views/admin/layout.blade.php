@@ -342,7 +342,7 @@
             align-items: center;
             justify-content: center;
             background: linear-gradient(135deg, #10143a 0%, #1e40af 100%);
-            border: 2px solid #fad605;
+            border: 2px solid #e2e8f0;
             box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
             color: #ffffff;
             font-weight: 800;
