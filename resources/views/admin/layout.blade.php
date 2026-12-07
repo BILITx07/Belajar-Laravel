@@ -41,104 +41,80 @@
             --bws-text-dark: #1e293b;
         }
 
-        .logout-confirm-dialog { max-width: 460px; }
+        .logout-confirm-dialog { max-width: 420px; }
         .logout-confirm-content {
             overflow: hidden;
-            border: 1px solid rgba(226, 232, 240, .9);
-            border-radius: 18px;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
             background: #fff;
-            box-shadow: 0 24px 70px rgba(15, 23, 42, .24);
+            box-shadow: 0 20px 56px rgba(15, 23, 42, .2);
         }
         .logout-confirm-header {
             display: flex;
             align-items: center;
-            gap: 14px;
-            padding: 20px 22px;
-            border: 0;
-            background: linear-gradient(120deg, #10143a 0%, #1a2259 100%);
-            color: #fff;
+            gap: 12px;
+            padding: 17px 20px;
+            border-bottom: 1px solid #e2e8f0;
+            background: #fff;
         }
         .logout-confirm-icon {
             display: grid;
-            width: 46px;
-            height: 46px;
-            flex: 0 0 46px;
+            width: 40px;
+            height: 40px;
+            flex: 0 0 40px;
             place-items: center;
-            border: 1px solid rgba(250, 214, 5, .42);
-            border-radius: 14px;
-            background: rgba(250, 214, 5, .12);
-            color: #fad605;
-            font-size: 19px;
+            border: 1px solid #fecaca;
+            border-radius: 11px;
+            background: #fef2f2;
+            color: #dc2626;
+            font-size: 16px;
         }
         .logout-confirm-copy { min-width: 0; }
-        .logout-confirm-eyebrow {
-            display: block;
-            margin-bottom: 3px;
-            color: #fcd34d;
-            font-size: 9px;
-            font-weight: 800;
-            letter-spacing: .1em;
-            text-transform: uppercase;
-        }
-        .logout-confirm-title { margin: 0; color: #fff; font-size: 17px; font-weight: 800; }
+        .logout-confirm-title { margin: 0; color: #0f172a; font-size: 16px; font-weight: 800; }
         .logout-confirm-close {
             display: grid;
-            width: 32px;
-            height: 32px;
-            flex: 0 0 32px;
+            width: 30px;
+            height: 30px;
+            flex: 0 0 30px;
             margin-left: auto;
             padding: 0;
             place-items: center;
-            border: 1px solid rgba(255, 255, 255, .2) !important;
-            border-radius: 10px;
-            background: rgba(255, 255, 255, .08) !important;
-            color: #fff !important;
-            opacity: .9;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 8px;
+            background: #fff !important;
+            color: #64748b !important;
+            opacity: 1;
             text-shadow: none !important;
         }
-        .logout-confirm-close:hover { background: rgba(255, 255, 255, .16) !important; opacity: 1; }
-        .logout-confirm-body { padding: 22px; color: #334155; }
-        .logout-confirm-message { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.55; }
-        .logout-confirm-note {
-            display: flex;
-            align-items: flex-start;
-            gap: 9px;
-            margin-top: 14px;
-            padding: 11px 12px;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            background: #f8fafc;
-            color: #64748b;
-            font-size: 11px;
-            line-height: 1.5;
-        }
-        .logout-confirm-note i { margin-top: 2px; color: #3158dc; }
+        .logout-confirm-close:hover { background: #f8fafc !important; color: #334155 !important; }
+        .logout-confirm-body { padding: 19px 20px 17px; color: #334155; }
+        .logout-confirm-message { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.5; }
         .logout-confirm-footer {
             display: flex;
             justify-content: flex-end;
-            gap: 9px;
-            padding: 14px 22px 20px;
+            gap: 8px;
+            padding: 0 20px 18px;
             border: 0;
         }
         .logout-confirm-btn {
-            min-height: 40px;
-            padding: 8px 15px;
+            min-height: 36px;
+            padding: 7px 13px;
             border: 1px solid #dbe3ee;
-            border-radius: 9px;
-            font-size: 12px;
+            border-radius: 8px;
+            font-size: 11px;
             font-weight: 700;
             transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
         }
         .logout-confirm-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15, 23, 42, .1); }
         .logout-confirm-stay { background: #fff; color: #334155; }
         .logout-confirm-stay:hover { background: #f8fafc; }
-        .logout-confirm-submit { border-color: #10143a; background: #10143a; color: #fff; }
-        .logout-confirm-submit:hover { border-color: #1a2259; background: #1a2259; color: #fff; }
+        .logout-confirm-submit { border-color: #dc2626; background: #dc2626; color: #fff; }
+        .logout-confirm-submit:hover { border-color: #b91c1c; background: #b91c1c; color: #fff; }
         @media (max-width: 575.98px) {
             .logout-confirm-dialog { margin: 16px; }
-            .logout-confirm-header { padding: 17px; }
-            .logout-confirm-body { padding: 18px 17px; }
-            .logout-confirm-footer { padding: 8px 17px 17px; }
+            .logout-confirm-header { padding: 15px 16px; }
+            .logout-confirm-body { padding: 17px 16px 15px; }
+            .logout-confirm-footer { padding: 0 16px 16px; }
         }
 
         body {
@@ -1849,8 +1825,7 @@
                 <div class="modal-header logout-confirm-header">
                     <span class="logout-confirm-icon" aria-hidden="true"><i class="fas fa-sign-out-alt"></i></span>
                     <div class="logout-confirm-copy">
-                        <span class="logout-confirm-eyebrow">Konfirmasi keamanan</span>
-                        <h5 class="logout-confirm-title" id="logoutConfirmTitle">Keluar dari akun?</h5>
+                        <h5 class="logout-confirm-title" id="logoutConfirmTitle">Konfirmasi logout</h5>
                     </div>
                     <button type="button" class="close logout-confirm-close" data-dismiss="modal" aria-label="Tutup dialog">
                         <i class="fas fa-times" aria-hidden="true"></i>
@@ -1858,16 +1833,12 @@
                 </div>
                 <div class="modal-body logout-confirm-body" id="logoutConfirmDescription">
                     <p class="logout-confirm-message">Apakah Anda yakin ingin keluar dari SIPDIRA Spasial?</p>
-                    <div class="logout-confirm-note">
-                        <i class="fas fa-info-circle" aria-hidden="true"></i>
-                        <span>Sesi Anda akan diakhiri. Anda dapat masuk kembali kapan saja dengan akun Anda.</span>
-                    </div>
                 </div>
                 <div class="modal-footer logout-confirm-footer">
-                    <button type="button" class="btn logout-confirm-btn logout-confirm-stay" data-dismiss="modal">Tetap di sini</button>
+                    <button type="button" class="btn logout-confirm-btn logout-confirm-stay" data-dismiss="modal">Batal</button>
                     <form action="{{ route('logout') }}" method="POST" class="m-0">
                         @csrf
-                        <button type="submit" class="btn logout-confirm-btn logout-confirm-submit"><i class="fas fa-sign-out-alt mr-2" aria-hidden="true"></i>Ya, keluar</button>
+                        <button type="submit" class="btn logout-confirm-btn logout-confirm-submit"><i class="fas fa-sign-out-alt mr-2" aria-hidden="true"></i>Ya, logout</button>
                     </form>
                 </div>
             </div>
