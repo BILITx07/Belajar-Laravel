@@ -245,17 +245,49 @@
         return [{ name: file.name, data: normalized.data, utm: normalized.utm }];
     }
 
-    function categoryStyle() {
+    function detectCategory(value) {
+        var name = String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ');
+        if (/\b(baku|baku dir|lahan baku)\b/.test(name)) return 'baku';
+        if (/\b(fungsional|fungsi|lahan fungsional)\b/.test(name)) return 'fungsional';
+        if (/\b(potensial|potensi|lahan potensial)\b/.test(name)) return 'potensial';
+        if (/\b(saluran|jaringan saluran|irigasi)\b/.test(name)) return 'saluran';
+        if (/\b(bangunan|bangunan air)\b/.test(name)) return 'bangunan';
+        if (/\b(ws|das|kapuas|wilayah sungai)\b/.test(name)) return 'ws_kapuas';
+        return null;
+    }
+
+    function categoryForLayer(layer) {
+        if (categorySelect.value !== 'auto') return categorySelect.value;
+
+        var fromName = detectCategory(layer.name);
+        if (fromName) return fromName;
+
+        var propertyKeys = ['kategori', 'category', 'jenis', 'tipe', 'nama_layer', 'namobj', 'nomenklatu'];
+        var features = layer.data && Array.isArray(layer.data.features) ? layer.data.features : [];
+        for (var i = 0; i < features.length; i++) {
+            var properties = features[i].properties || {};
+            for (var j = 0; j < propertyKeys.length; j++) {
+                var value = properties[propertyKeys[j]];
+                if (value) {
+                    var fromProperty = detectCategory(value);
+                    if (fromProperty) return fromProperty;
+                }
+            }
+        }
+        return 'custom';
+    }
+
+    function categoryStyle(category) {
         var styles = {
             baku: { color: '#059669', fillColor: '#10b981', fillOpacity: 0.3, weight: 2 },
             fungsional: { color: '#1d4ed8', fillColor: '#3b82f6', fillOpacity: 0.3, weight: 2 },
             potensial: { color: '#d97706', fillColor: '#f59e0b', fillOpacity: 0.3, weight: 2 },
-            saluran: { color: '#0284c7', weight: 3 },
-            bangunan: { color: '#dc2626', fillColor: '#f87171', fillOpacity: 0.7, weight: 2 },
-            ws_kapuas: { color: '#7c3aed', fillColor: '#8b5cf6', fillOpacity: 0.2, weight: 2 },
+            saluran: { color: '#0284c7', fillColor: '#38bdf8', fillOpacity: 0, weight: 3 },
+            bangunan: { color: '#b45309', fillColor: '#f59e0b', fillOpacity: 0.9, weight: 2 },
+            ws_kapuas: { color: '#0891b2', fillColor: '#06b6d4', fillOpacity: 0.2, weight: 2 },
             custom: { color: '#475569', fillColor: '#94a3b8', fillOpacity: 0.3, weight: 2 }
         };
-        return styles[categorySelect.value] || styles.baku;
+        return styles[category] || styles.custom;
     }
 
     function renderPreview() {
@@ -266,8 +298,8 @@
         map.invalidateSize({ pan: false });
         previewLayer.clearLayers();
 
-        var style = categoryStyle();
         parsedLayers.forEach(function (layer) {
+            var style = categoryStyle(categoryForLayer(layer));
             L.geoJSON(layer.data, {
                 style: style,
                 pointToLayer: function (feature, latlng) {
