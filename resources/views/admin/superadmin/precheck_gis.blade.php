@@ -5,26 +5,85 @@
 @push('styles')
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
+    #superadminGisPrecheck {
+        --precheck-navy: #10143a;
+        --precheck-muted: #64748b;
+        --precheck-line: #e2e8f0;
+        --precheck-paper: #f8fafc;
+    }
+    .precheck-workspace {
+        display: grid;
+        grid-template-columns: 285px minmax(0, 1fr);
+        gap: 18px;
+        align-items: stretch;
+    }
     .superadmin-precheck-card {
+        min-width: 0;
         background: #fff;
-        border: 1px solid #e2e8f0;
-        border-radius: 16px;
+        border: 1px solid var(--precheck-line);
+        border-radius: 14px;
         box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
     }
+    .precheck-sidebar { padding: 20px; }
+    .precheck-map-panel { padding: 18px; }
+    .precheck-label {
+        display: block;
+        margin-bottom: 7px;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 700;
+    }
+    .precheck-sidebar .form-control {
+        min-height: 42px;
+        border-color: #cbd5e1;
+        border-radius: 8px;
+        color: #0f172a;
+        font-size: 13px;
+    }
     .superadmin-precheck-dropzone {
-        padding: 28px 18px;
-        border: 2px dashed #cbd5e1;
-        border-radius: 14px;
-        background: #f8fafc;
+        padding: 22px 14px;
+        border: 1.5px dashed #94a3b8;
+        border-radius: 12px;
+        background: var(--precheck-paper);
         text-align: center;
         cursor: pointer;
-        transition: border-color .2s ease, background .2s ease;
+        transition: border-color .2s ease, background .2s ease, transform .2s ease;
     }
     .superadmin-precheck-dropzone:hover,
     .superadmin-precheck-dropzone.dragover {
         border-color: #10143a;
         background: #eff6ff;
     }
+    .superadmin-precheck-dropzone.dragover { transform: translateY(-1px); }
+    .precheck-selected-file {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 9px 10px;
+        margin: -3px 0 16px;
+        border: 1px solid var(--precheck-line);
+        border-radius: 9px;
+        background: #fff;
+    }
+    .precheck-selected-name {
+        overflow: hidden;
+        color: #334155;
+        font-size: 12px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .precheck-cancel-file {
+        flex: 0 0 auto;
+        border: 0;
+        padding: 4px 7px;
+        border-radius: 6px;
+        background: #fff1f2;
+        color: #be123c;
+        font-size: 11px;
+        font-weight: 700;
+    }
+    .precheck-cancel-file:hover { background: #ffe4e6; }
     .superadmin-precheck-row {
         display: flex;
         justify-content: space-between;
@@ -38,14 +97,28 @@
     }
     #superadminPrecheckMap {
         width: 100%;
-        height: clamp(360px, 58vh, 620px);
-        border: 1px solid #cbd5e1;
-        border-radius: 12px;
+        height: clamp(540px, 62vh, 800px);
+        border: 1px solid var(--precheck-line);
+        border-radius: 10px;
         z-index: 1;
     }
+    .precheck-map-heading { color: #334155; font-size: 14px; font-weight: 700; }
+    .precheck-map-note { color: var(--precheck-muted); font-size: 12px; }
+    .precheck-upload-button {
+        min-height: 43px;
+        border: 1px solid var(--precheck-navy);
+        border-radius: 8px;
+        background: var(--precheck-navy);
+        font-size: 13px;
+    }
+    .superadmin-precheck-row { font-size: 12px; }
+    .superadmin-precheck-row .badge { flex: 0 0 auto; align-self: flex-start; }
     @media (max-width: 767.98px) {
+        .precheck-workspace { grid-template-columns: minmax(0, 1fr); }
+        .precheck-sidebar, .precheck-map-panel { padding: 16px; }
         #superadminPrecheckMap {
-            height: 420px;
+            height: min(65vh, 620px);
+            min-height: 380px;
         }
     }
 </style>
@@ -65,11 +138,10 @@
         </div>
     </section>
 
-    <div class="row">
-        <div class="col-lg-5 mb-4">
-            <div class="superadmin-precheck-card p-3 p-md-4 h-100">
-                <div class="form-group">
-                    <label for="superadminGisCategory" class="font-weight-bold text-dark small">Kategori Lapisan</label>
+    <div class="precheck-workspace">
+        <section class="superadmin-precheck-card precheck-sidebar" aria-label="Pemilihan dan pemeriksaan berkas">
+                <div class="form-group mb-3">
+                    <label for="superadminGisCategory" class="precheck-label">Kategori Lapisan</label>
                     <select id="superadminGisCategory" class="form-control">
                         <option value="auto">Otomatis dari nama file</option>
                         <option value="baku">Lahan Baku</option>
@@ -82,27 +154,15 @@
                     </select>
                 </div>
 
-                <div class="form-group">
-                    <label for="superadminGisCrs" class="font-weight-bold text-dark small">Sistem Koordinat</label>
-                    <select id="superadminGisCrs" class="form-control">
-                        <option value="auto" selected>Otomatis dari metadata file</option>
-                        <option value="4326">WGS84 (EPSG:4326)</option>
-                        <option value="3857">Web Mercator (EPSG:3857)</option>
-                        <option value="54034">World Cylindrical Equal Area (ESRI:54034)</option>
-                        <option value="32648">UTM Zona 48N (EPSG:32648)</option>
-                        <option value="32748">UTM Zona 48S (EPSG:32748)</option>
-                        <option value="32649">UTM Zona 49N (EPSG:32649)</option>
-                        <option value="32749">UTM Zona 49S (EPSG:32749)</option>
-                    </select>
-                    <small class="form-text text-muted">Otomatis memakai metadata CRS file. Jika metadata salah/tidak ada atau koordinat UTM ambigu, pilih CRS sumber yang benar.</small>
-                </div>
-
-                <div class="superadmin-precheck-dropzone mb-3" id="superadminPrecheckDropzone" role="button" tabindex="0">
+                <div class="superadmin-precheck-dropzone mb-3" id="superadminPrecheckDropzone" role="button" tabindex="0" aria-describedby="precheckFileFormats">
                     <input type="file" id="superadminPrecheckFileInput" accept=".geojson,.json,.zip" class="d-none">
                     <i class="fas fa-file-code fa-2x text-primary mb-2" aria-hidden="true"></i>
-                    <div class="font-weight-bold text-dark">Pilih atau Tarik File Spasial ke Sini</div>
-                    <div class="text-muted small mt-1">Mendukung <code>.geojson</code>, <code>.json</code> (GeoJSON / Esri JSON), dan <code>.zip</code> (GeoJSON atau Shapefile)</div>
-                    <div class="small text-muted mt-2" id="superadminPrecheckSelectedName"></div>
+                    <div class="font-weight-bold text-dark">Pilih atau tarik file GIS</div>
+                    <div class="text-muted small mt-1" id="precheckFileFormats">GeoJSON, Esri JSON, atau ZIP berisi Shapefile</div>
+                </div>
+                <div class="precheck-selected-file d-none" id="superadminPrecheckSelectedFile">
+                    <span class="precheck-selected-name" id="superadminPrecheckSelectedName"></span>
+                    <button type="button" id="superadminPrecheckCancelFile" class="precheck-cancel-file" aria-label="Batalkan file terpilih">Batalkan</button>
                 </div>
 
                 <div id="superadminPrecheckResults" class="d-none">
@@ -110,8 +170,7 @@
                         <i class="fas fa-clipboard-check mr-1 text-success" aria-hidden="true"></i> Hasil Pemeriksaan
                     </h6>
                     <div id="superadminPrecheckResultsList"></div>
-                    <button type="button" id="superadminPrecheckUploadButton" class="btn btn-block font-weight-bold text-white mt-3"
-                            style="background:#10143a;border-radius:9px;" disabled>
+                    <button type="button" id="superadminPrecheckUploadButton" class="btn btn-block font-weight-bold text-white mt-3 precheck-upload-button" disabled>
                         <i class="fas fa-cloud-upload-alt text-warning mr-1" aria-hidden="true"></i> Unggah Langsung ke Data Aktif
                     </button>
                     <div id="superadminPrecheckUploadStatus" class="small mt-2" role="status" aria-live="polite"></div>
@@ -127,23 +186,20 @@
                         Berkas yang berhasil diunggah langsung aktif pada peta dan tidak masuk antrean verifikasi.
                     </div>
                 </div>
-            </div>
-        </div>
+        </section>
 
-        <div class="col-lg-7 mb-4">
-            <div class="superadmin-precheck-card p-3">
+        <section class="superadmin-precheck-card precheck-map-panel" aria-label="Pratinjau peta">
                 <div class="d-flex align-items-center justify-content-between flex-wrap mb-2" style="gap:8px;">
-                    <span class="font-weight-bold text-dark small">
+                    <span class="precheck-map-heading">
                         <i class="fas fa-map-marked-alt text-success mr-1" aria-hidden="true"></i> Pratinjau Geometri di Peta
                     </span>
                     <span id="superadminPrecheckMapBadge" class="badge badge-light border text-muted">Menunggu file...</span>
                 </div>
                 <div id="superadminPrecheckMap" aria-label="Peta pratinjau berkas GIS"></div>
-                <div id="superadminPrecheckMapNote" class="small text-muted mt-2">
+                <div id="superadminPrecheckMapNote" class="precheck-map-note mt-2">
                     Pratinjau lokal. File belum aktif sampai proses unggah berhasil.
                 </div>
-            </div>
-        </div>
+        </section>
     </div>
 </div>
 @endsection

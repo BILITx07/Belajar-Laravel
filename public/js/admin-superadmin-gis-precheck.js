@@ -7,8 +7,9 @@
     var dropzone = document.getElementById('superadminPrecheckDropzone');
     var fileInput = document.getElementById('superadminPrecheckFileInput');
     var selectedName = document.getElementById('superadminPrecheckSelectedName');
+    var selectedFile = document.getElementById('superadminPrecheckSelectedFile');
+    var cancelFileButton = document.getElementById('superadminPrecheckCancelFile');
     var categorySelect = document.getElementById('superadminGisCategory');
-    var crsSelect = document.getElementById('superadminGisCrs');
     var results = document.getElementById('superadminPrecheckResults');
     var resultsList = document.getElementById('superadminPrecheckResultsList');
     var hint = document.getElementById('superadminPrecheckHint');
@@ -22,6 +23,7 @@
     var previewLayer = null;
     var locationLayer = null;
     var currentFile = null;
+    var parseRunId = 0;
 
     if (typeof proj4 !== 'undefined') {
         proj4.defs('EPSG:32648', '+proj=utm +zone=48 +datum=WGS84 +units=m +no_defs');
@@ -127,13 +129,9 @@
         });
         if (candidates.length === 1) return candidates[0];
         if (candidates.length > 1) {
-            throw new Error('Zona UTM file ambigu. Pilih EPSG Zona 48 atau 49 pada Sistem Koordinat agar posisi tidak bergeser.');
+            throw new Error('Zona UTM file ambigu. Sertakan metadata CRS yang benar pada file, lalu pilih file kembali.');
         }
-        throw new Error('CRS tidak tercantum dan koordinat tidak dapat dikenali otomatis. Pilih Sistem Koordinat sumber file.');
-    }
-
-    function selectedWkid() {
-        return crsSelect && crsSelect.value !== 'auto' ? normalizeWkid(crsSelect.value) : null;
+        throw new Error('Sistem koordinat tidak tercantum dan tidak dapat dikenali otomatis. Sertakan metadata CRS pada file.');
     }
 
     function projectCoordinate(coord, wkid) {
@@ -155,13 +153,13 @@
         }
 
         var code = normalizeWkid(wkid);
-        if (!code) throw new Error('Sistem koordinat file tidak diketahui. Pilih CRS file pada bagian Sistem Koordinat.');
-        if (code === 4326) throw new Error('Koordinat berada di luar rentang WGS84. Pilih CRS sumber yang benar.');
+        if (!code) throw new Error('Sistem koordinat file tidak diketahui. Sertakan metadata CRS yang benar pada file.');
+        if (code === 4326) throw new Error('Koordinat berada di luar rentang WGS84. Periksa metadata CRS dan urutan koordinat file.');
         var projected;
         try {
             projected = proj4('EPSG:' + code, 'EPSG:4326', [x, y]);
         } catch (error) {
-            throw new Error('EPSG:' + code + ' tidak didukung atau koordinatnya tidak valid. Pilih CRS sumber yang benar.');
+            throw new Error('EPSG:' + code + ' tidak didukung atau koordinatnya tidak valid. Periksa metadata CRS file.');
         }
         if (!projected || !Number.isFinite(projected[0]) || !Number.isFinite(projected[1]) ||
             Math.abs(projected[0]) > 180 || Math.abs(projected[1]) > 90) {
@@ -212,7 +210,7 @@
         }
 
         var detected = { value: false };
-        var wkid = selectedWkid() || readWkid(raw);
+        var wkid = readWkid(raw);
         if (!wkid) wkid = inferWkid(findFirstCoordinate(raw));
         var features = [];
         var invalidFeature = false;
@@ -625,10 +623,12 @@
     }
 
     async function handleFile(file) {
+        var runId = ++parseRunId;
         currentFile = file;
         parsedLayers = [];
         uploadButton.disabled = true;
         selectedName.textContent = file.name;
+        selectedFile.classList.remove('d-none');
         uploadStatus.textContent = '';
         resultsList.replaceChildren();
         results.classList.remove('d-none');
@@ -640,6 +640,7 @@
 
         try {
             var layers = await parseFile(file);
+            if (runId !== parseRunId) return;
             if (!layers.length) throw new Error('Tidak ditemukan layer spasial di dalam berkas.');
             parsedLayers = layers.map(function (layer) {
                 return {
@@ -665,6 +666,7 @@
                 setStatus('Berkas terbaca, tetapi peta gagal menampilkan geometri. Periksa pustaka peta atau sistem koordinat.', 'danger');
             }
         } catch (error) {
+            if (runId !== parseRunId) return;
             parsedLayers = [];
             resultsList.replaceChildren();
             var message = error && error.message ? error.message : 'File tidak dapat dibaca.';
@@ -677,9 +679,30 @@
         }
     }
 
+    function cancelSelectedFile() {
+        parseRunId++;
+        currentFile = null;
+        parsedLayers = [];
+        fileInput.value = '';
+        selectedName.textContent = '';
+        selectedFile.classList.add('d-none');
+        results.classList.add('d-none');
+        resultsList.replaceChildren();
+        hint.classList.remove('d-none');
+        uploadButton.disabled = true;
+        uploadButton.innerHTML = '<i class="fas fa-cloud-upload-alt text-warning mr-1" aria-hidden="true"></i> Unggah Langsung ke Data Aktif';
+        setStatus('', null);
+        if (previewLayer) previewLayer.clearLayers();
+        if (locationLayer) locationLayer.clearLayers();
+        mapBadge.textContent = 'Menunggu file...';
+        mapNote.textContent = 'Pratinjau lokal. File belum aktif sampai proses unggah berhasil.';
+        if (map) map.setView([-0.15, 109.85], 7);
+    }
+
     async function uploadParsedLayers() {
         if (!parsedLayers.length || uploadButton.disabled) return;
         uploadButton.disabled = true;
+        cancelFileButton.disabled = true;
         uploadButton.textContent = 'Mengunggah file...';
         setStatus('Mengirim file ke data aktif Super Admin...', 'primary');
 
@@ -715,6 +738,7 @@
             }
 
             uploadButton.textContent = 'Berhasil Diunggah';
+            cancelFileButton.disabled = false;
             setStatus(result.message || 'File berhasil diaktifkan pada peta.', 'success');
             if (result.uploaded && result.uploaded.length) {
                 var link = document.createElement('a');
@@ -726,6 +750,7 @@
             mapNote.textContent = 'Berkas telah diunggah dan diaktifkan; pratinjau lokal tetap ditampilkan.';
         } catch (error) {
             uploadButton.disabled = false;
+            cancelFileButton.disabled = false;
             uploadButton.innerHTML = '<i class="fas fa-cloud-upload-alt text-warning mr-1" aria-hidden="true"></i> Coba Unggah Lagi';
             setStatus(error.message || 'Terjadi kesalahan saat mengunggah file.', 'danger');
         }
@@ -738,8 +763,9 @@
         dropzone: dropzone,
         fileInput: fileInput,
         selectedName: selectedName,
+        selectedFile: selectedFile,
+        cancelFileButton: cancelFileButton,
         categorySelect: categorySelect,
-        crsSelect: crsSelect,
         results: results,
         resultsList: resultsList,
         hint: hint,
@@ -783,6 +809,7 @@
     fileInput.addEventListener('change', function () {
         if (this.files && this.files[0]) handleFile(this.files[0]);
     });
+    cancelFileButton.addEventListener('click', cancelSelectedFile);
     categorySelect.addEventListener('change', function () {
         if (!parsedLayers.length) return;
         try {
@@ -794,9 +821,6 @@
             uploadButton.disabled = true;
             setStatus('Peta gagal menampilkan file. Periksa pustaka peta atau sistem koordinat.', 'danger');
         }
-    });
-    crsSelect.addEventListener('change', function () {
-        if (currentFile) handleFile(currentFile);
     });
     uploadButton.addEventListener('click', uploadParsedLayers);
 
