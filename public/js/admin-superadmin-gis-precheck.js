@@ -16,6 +16,28 @@
     var mapBadge = document.getElementById('superadminPrecheckMapBadge');
     var mapNote = document.getElementById('superadminPrecheckMapNote');
 
+    // Fail clearly if a cached/mismatched Blade view is paired with this script.
+    var requiredElements = {
+        dropzone: dropzone,
+        fileInput: fileInput,
+        selectedName: selectedName,
+        categorySelect: categorySelect,
+        results: results,
+        resultsList: resultsList,
+        hint: hint,
+        uploadButton: uploadButton,
+        uploadStatus: uploadStatus,
+        mapBadge: mapBadge,
+        mapNote: mapNote
+    };
+    var missingElement = Object.keys(requiredElements).find(function (name) {
+        return !requiredElements[name];
+    });
+    if (missingElement) {
+        console.error('GIS pre-check markup is incomplete; missing element:', missingElement);
+        return;
+    }
+
     var parsedLayers = [];
     var map = null;
     var previewLayer = null;
@@ -28,6 +50,7 @@
     }
 
     function setStatus(message, type) {
+        if (!uploadStatus) return;
         uploadStatus.className = 'small mt-2';
         if (type) uploadStatus.classList.add('text-' + type);
         uploadStatus.textContent = message || '';
@@ -343,7 +366,7 @@
         addCheckRow('Jumlah & Tipe Geometri', features.length + ' fitur (' + Object.keys(geometryTypes).join(', ') + ')', 'ok');
         addCheckRow('Sistem Koordinat', utmDetected ? 'UTM terdeteksi dan dikonversi ke WGS84' : 'Koordinat WGS84', 'ok');
 
-        if (map && previewLayer.getBounds().isValid()) {
+        if (map && previewLayer && previewLayer.getBounds().isValid()) {
             var center = previewLayer.getBounds().getCenter();
             var inKalbar = center.lat >= -3.6 && center.lat <= 2.6 && center.lng >= 107.8 && center.lng <= 114.6;
             var position = center.lat.toFixed(4) + ', ' + center.lng.toFixed(4);
@@ -397,7 +420,9 @@
         } catch (error) {
             parsedLayers = [];
             resultsList.replaceChildren();
-            addCheckRow('Pemeriksaan File', error.message || 'File tidak dapat dibaca.', 'error');
+            var message = error && error.message ? error.message : 'File tidak dapat dibaca.';
+            console.error('GIS file pre-check failed:', error);
+            addCheckRow('Pemeriksaan File', message, 'error');
             mapBadge.textContent = 'File tidak valid';
             mapNote.textContent = 'Perbaiki format atau koordinat file, lalu pilih kembali.';
             uploadButton.disabled = true;
