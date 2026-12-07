@@ -462,10 +462,10 @@ function createModernPopupHtml(title, categoryName, categoryType, fileName, lat,
 
     var badgeBg = '#2563eb';
     var iconClass = 'fas fa-map-marker-alt';
-    if (categoryType === 'baku')            { badgeBg = '#10b981'; iconClass = 'fas fa-seedling'; }
-    else if (categoryType === 'potensial')  { badgeBg = '#f59e0b'; iconClass = 'fas fa-drafting-compass'; }
+    if (categoryType === 'baku')            { badgeBg = '#059669'; iconClass = 'fas fa-seedling'; }
+    else if (categoryType === 'potensial')  { badgeBg = '#d97706'; iconClass = 'fas fa-drafting-compass'; }
     else if (categoryType === 'saluran')    { badgeBg = '#0284c7'; iconClass = 'fas fa-route'; }
-    else if (categoryType === 'bangunan')   { badgeBg = '#d97706'; iconClass = 'fas fa-archway'; }
+    else if (categoryType === 'bangunan')   { badgeBg = '#dc2626'; iconClass = 'fas fa-archway'; }
     else if (categoryType === 'fungsional') { badgeBg = '#2563eb'; iconClass = 'fas fa-water'; }
     else if (categoryType === 'ws_kapuas')  { badgeBg = '#0891b2'; iconClass = 'fas fa-tint'; }
 
@@ -485,28 +485,27 @@ function createModernPopupHtml(title, categoryName, categoryType, fileName, lat,
         tableRows += '<tr><th>Panjang Saluran</th><td><b>' + pjg + '</b></td></tr>';
         tableRows += '<tr><th>Status O&P</th><td>' + statusKet + '</td></tr>';
     } else {
-        var fidVal = (p.FID !== undefined && p.FID !== null && String(p.FID).trim() !== '') ? p.FID : '-';
-        var dirVal = String(p.D_I_R || p.NAMOBJ || p.Name || p.Nomenklatu || p.Nm_Dat_Das || title || '').trim() || '-';
+        var fidVal = (p.FID !== undefined && p.FID !== null && String(p.FID).trim() !== '') ? String(p.FID).trim() : '';
+        var dirVal = String(p.D_I_R || p.NAMOBJ || p.Name || p.Nomenklatu || p.Nm_Dat_Das || title || '').trim();
         var rawLuas = (p.LUAS_HA !== undefined ? p.LUAS_HA : (p.Luas_Ha !== undefined ? p.Luas_Ha : (p.LUAS_BAKU !== undefined ? p.LUAS_BAKU : (p.Luas_Baku !== undefined ? p.Luas_Baku : (p.LUAS !== undefined ? p.LUAS : p.LUASAN)))));
         var luasVal = (rawLuas !== undefined && rawLuas !== null && String(rawLuas).trim() !== '' && !isNaN(Number(rawLuas)))
             ? Number(rawLuas).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' Ha'
-            : '-';
-        var kewenanganVal = String(p.KEWENANGAN || p.Kewenangan || p.Kewenagan || '').trim() || '-';
-        var kabupatenVal = String(p.KABUPATEN || p.Kabupaten || kab || '').trim() || '-';
-        var provinsiVal = String(p.PROVINSI || p.Provinsi || '').trim() || '-';
-        var coordVal = (latStr !== '-' && lngStr !== '-') ? (latStr + ', ' + lngStr) : '-';
+            : '';
+        var kewenanganVal = String(p.KEWENANGAN || p.Kewenangan || p.Kewenagan || '').trim();
+        var kabupatenVal = String(p.KABUPATEN || p.Kabupaten || kab || '').trim();
+        var provinsiVal = String(p.PROVINSI || p.Provinsi || '').trim();
+        var coordVal = (latStr !== '-' && lngStr !== '-') ? (latStr + ', ' + lngStr) : '';
 
-        tableRows += '' +
-            '<tr><th>FID</th><td>' + fidVal + '</td></tr>' +
-            '<tr><th>DIR</th><td><b>' + dirVal + '</b></td></tr>' +
-            '<tr><th>Luas (Ha)</th><td>' + luasVal + '</td></tr>' +
-            '<tr><th>Kewenangan</th><td>' + kewenanganVal + '</td></tr>' +
-            '<tr><th>Kabupaten</th><td>' + kabupatenVal + '</td></tr>' +
-            '<tr><th>Provinsi</th><td>' + provinsiVal + '</td></tr>' +
-            '<tr><th>Titik Koordinat</th><td><code style="color:#0f172a; font-size:11px;">' + coordVal + '</code></td></tr>';
+        if (fidVal)        tableRows += '<tr><th>FID</th><td>' + fidVal + '</td></tr>';
+        if (dirVal)        tableRows += '<tr><th>DIR</th><td><b>' + dirVal + '</b></td></tr>';
+        if (luasVal)       tableRows += '<tr><th>Luas (Ha)</th><td>' + luasVal + '</td></tr>';
+        if (kewenanganVal) tableRows += '<tr><th>Kewenangan</th><td>' + kewenanganVal + '</td></tr>';
+        if (kabupatenVal)  tableRows += '<tr><th>Kabupaten</th><td>' + kabupatenVal + '</td></tr>';
+        if (provinsiVal)   tableRows += '<tr><th>Provinsi</th><td>' + provinsiVal + '</td></tr>';
+        if (coordVal)      tableRows += '<tr><th>Titik Koordinat</th><td><code style="color:#0f172a; font-size:11px;">' + coordVal + '</code></td></tr>';
     }
 
-    return '<div class="bws-popup-card">' +
+    return '<div class="bws-popup-card" style="border-top:4px solid ' + badgeBg + ';">' +
         '<div class="bws-popup-header">' +
             '<div class="d-flex align-items-center justify-content-between mb-1">' +
                 '<span class="bws-popup-badge" style="background:' + badgeBg + '; color:#fff;"><i class="' + iconClass + ' mr-1"></i>' + categoryName + '</span>' +

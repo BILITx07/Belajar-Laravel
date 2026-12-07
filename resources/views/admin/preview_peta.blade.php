@@ -1599,30 +1599,55 @@
                     },
                     onEachFeature: function(feature, layer) {
                         var props = feature.properties || {};
-                        var popupHtml = '<div class="popup-header"><i class="fas fa-layer-group"></i> <span>' + fileName + '</span></div>';
+                        var catThemes = {
+                            baku:       { bg: '#059669', label: 'LAHAN BAKU', icon: 'fa-seedling' },
+                            fungsional: { bg: '#2563eb', label: 'LAHAN FUNGSIONAL', icon: 'fa-water' },
+                            potensial:  { bg: '#d97706', label: 'LAHAN POTENSIAL', icon: 'fa-drafting-compass' },
+                            saluran:    { bg: '#0284c7', label: 'JARINGAN SALURAN', icon: 'fa-route' },
+                            bangunan:   { bg: '#dc2626', label: 'BANGUNAN AIR', icon: 'fa-archway' },
+                            ws_kapuas:  { bg: '#0891b2', label: 'WS KAPUAS', icon: 'fa-tint' }
+                        };
+                        var theme = catThemes[category] || { bg: '#10143a', label: 'LAYER SPASIAL', icon: 'fa-layer-group' };
+
+                        var rawCleanName = String(fileName || '')
+                            .replace(/\.(json|geojson)$/i, '')
+                            .replace(/^(Baku|Fungsional|Potensial|Bangunan|Saluran|WS)_/i, '')
+                            .replace(/_+OVERLAP.*$/i, '')
+                            .replace(/_/g, ' ')
+                            .replace(/\s+/g, ' ')
+                            .trim();
+                        var dirVal = String(props.D_I_R || props.NAMOBJ || props.Name || props.Nomenklatu || props.Nm_Dat_Das || '').trim();
+                        var cardTitle = dirVal || rawCleanName || fileName;
+
+                        var popupHtml = '<div class="popup-header" style="background:' + theme.bg + ';display:block;padding:10px 14px;">' +
+                            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">' +
+                                '<span style="font-size:0.65rem;font-weight:800;letter-spacing:0.6px;background:rgba(255,255,255,0.22);padding:2px 8px;border-radius:999px;color:#fff;"><i class="fas ' + theme.icon + '" style="margin-right:4px;"></i>' + theme.label + '</span>' +
+                            '</div>' +
+                            '<div style="font-size:0.9rem;font-weight:800;color:#fff;line-height:1.25;">' + cardTitle + '</div>' +
+                            '<div style="font-size:0.68rem;color:rgba(255,255,255,0.78);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="' + fileName + '">' + fileName + '</div>' +
+                        '</div>';
                         popupHtml += '<div class="popup-body"><table class="popup-table">';
 
                         if (category === 'saluran' || category === 'bangunan') {
                             for (var key in props) {
                                 if (props.hasOwnProperty(key)) {
-                                    popupHtml += '<tr><td class="popup-key">' + key + '</td><td class="popup-val">' + props[key] + '</td></tr>';
+                                    var val = props[key];
+                                    if (val !== undefined && val !== null && String(val).trim() !== '') {
+                                        popupHtml += '<tr><td class="popup-key">' + key + '</td><td class="popup-val">' + val + '</td></tr>';
+                                    }
                                 }
                             }
                         } else {
-                            var fidVal = (props.FID !== undefined && props.FID !== null && String(props.FID).trim() !== '') ? props.FID : '-';
-                            var dirVal = String(props.D_I_R || props.NAMOBJ || props.Name || props.Nomenklatu || props.Nm_Dat_Das || '').trim();
-                            if (!dirVal) {
-                                dirVal = String(fileName || '').replace(/\.(json|geojson)$/i, '').replace(/^(Baku|Fungsional|Potensial|Bangunan|Saluran|WS)_/i, '').replace(/_/g, ' ').trim() || '-';
-                            }
+                            var fidVal = (props.FID !== undefined && props.FID !== null && String(props.FID).trim() !== '') ? String(props.FID).trim() : '';
                             var rawLuas = props.LUAS_HA ?? props.Luas_Ha ?? props.LUAS_BAKU ?? props.Luas_Baku ?? props.LUAS ?? props.LUASAN;
                             var luasVal = (rawLuas !== undefined && rawLuas !== null && String(rawLuas).trim() !== '' && !isNaN(Number(rawLuas)))
                                 ? Number(rawLuas).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' Ha'
-                                : '-';
-                            var kewenanganVal = String(props.KEWENANGAN || props.Kewenangan || props.Kewenagan || '').trim() || '-';
-                            var kabupatenVal = String(props.KABUPATEN || props.Kabupaten || '').trim() || '-';
-                            var provinsiVal = String(props.PROVINSI || props.Provinsi || '').trim() || '-';
+                                : '';
+                            var kewenanganVal = String(props.KEWENANGAN || props.Kewenangan || props.Kewenagan || '').trim();
+                            var kabupatenVal = String(props.KABUPATEN || props.Kabupaten || '').trim();
+                            var provinsiVal = String(props.PROVINSI || props.Provinsi || '').trim();
 
-                            var coordVal = '-';
+                            var coordVal = '';
                             var centerPt = null;
                             if (typeof layer.getLatLng === 'function') {
                                 centerPt = layer.getLatLng();
@@ -1638,14 +1663,14 @@
                                 coordVal = props.Y + ', ' + props.X;
                             }
 
-                            popupHtml +=
-                                '<tr><td class="popup-key">FID</td><td class="popup-val">' + fidVal + '</td></tr>' +
-                                '<tr><td class="popup-key">DIR</td><td class="popup-val"><b>' + dirVal + '</b></td></tr>' +
-                                '<tr><td class="popup-key">Luas (Ha)</td><td class="popup-val">' + luasVal + '</td></tr>' +
-                                '<tr><td class="popup-key">Kewenangan</td><td class="popup-val">' + kewenanganVal + '</td></tr>' +
-                                '<tr><td class="popup-key">Kabupaten</td><td class="popup-val">' + kabupatenVal + '</td></tr>' +
-                                '<tr><td class="popup-key">Provinsi</td><td class="popup-val">' + provinsiVal + '</td></tr>' +
-                                '<tr><td class="popup-key">Titik Koordinat</td><td class="popup-val"><code>' + coordVal + '</code></td></tr>';
+                            var dirDisplay = dirVal || rawCleanName;
+                            if (fidVal)        popupHtml += '<tr><td class="popup-key">FID</td><td class="popup-val">' + fidVal + '</td></tr>';
+                            if (dirDisplay)    popupHtml += '<tr><td class="popup-key">DIR</td><td class="popup-val"><b>' + dirDisplay + '</b></td></tr>';
+                            if (luasVal)       popupHtml += '<tr><td class="popup-key">Luas (Ha)</td><td class="popup-val">' + luasVal + '</td></tr>';
+                            if (kewenanganVal) popupHtml += '<tr><td class="popup-key">Kewenangan</td><td class="popup-val">' + kewenanganVal + '</td></tr>';
+                            if (kabupatenVal)  popupHtml += '<tr><td class="popup-key">Kabupaten</td><td class="popup-val">' + kabupatenVal + '</td></tr>';
+                            if (provinsiVal)   popupHtml += '<tr><td class="popup-key">Provinsi</td><td class="popup-val">' + provinsiVal + '</td></tr>';
+                            if (coordVal)      popupHtml += '<tr><td class="popup-key">Titik Koordinat</td><td class="popup-val"><code>' + coordVal + '</code></td></tr>';
                         }
 
                         popupHtml += '</table></div>';
