@@ -1398,7 +1398,10 @@
     }
 
     adminMap.on('zoom', updatePopupScale);
-    adminMap.on('zoomend', updatePopupScale);
+    adminMap.on('zoomend', function() {
+        updatePopupScale();
+        updateAllLayerStylesByZoom();
+    });
     adminMap.on('popupopen', function() {
         setTimeout(updatePopupScale, 20);
     });
@@ -1461,24 +1464,49 @@
     var nimbulCount = 0;
     window._pendingHighlightFile = new URLSearchParams(window.location.search).get('highlight');
 
-    // Palet Warna Kategori
-    function getCategoryStyle(category) {
+    // Palet Warna Kategori (Adaptif sesuai level Zoom agar peta dasar tetap terbaca rapi saat zoom in)
+    function getCategoryStyle(category, zoom) {
+        var z = (typeof zoom === 'number') ? zoom : (adminMap ? adminMap.getZoom() : 8);
+        var polyFillOpacity = (z >= 15) ? 0.08 : (z >= 13) ? 0.14 : (z >= 11) ? 0.24 : 0.35;
+        var polyWeight      = (z >= 15) ? 2.5  : (z >= 13) ? 2.2  : (z >= 11) ? 2.0  : 1.5;
+        var saluranWeight   = (z >= 15) ? 4.0  : (z >= 12) ? 2.8  : 1.8;
+        var saluranOpacity  = (z >= 15) ? 0.95 : (z >= 12) ? 0.88 : 0.75;
+        var bangunanRadius  = (z >= 15) ? 8    : (z >= 12) ? 6    : 4;
+        var bangunanWeight  = (z >= 15) ? 2.5  : (z >= 12) ? 2.0  : 1.5;
+
         switch(category) {
             case 'baku':
-                return { color: '#059669', fillColor: '#10b981', fillOpacity: 0.45, weight: 2 };
+                return { color: '#059669', fillColor: '#10b981', fillOpacity: polyFillOpacity, weight: polyWeight };
             case 'fungsional':
-                return { color: '#1d4ed8', fillColor: '#3b82f6', fillOpacity: 0.45, weight: 2 };
+                return { color: '#1d4ed8', fillColor: '#3b82f6', fillOpacity: polyFillOpacity, weight: polyWeight };
             case 'potensial':
-                return { color: '#d97706', fillColor: '#f59e0b', fillOpacity: 0.45, weight: 2 };
+                return { color: '#d97706', fillColor: '#f59e0b', fillOpacity: polyFillOpacity, weight: polyWeight };
             case 'saluran':
-                return { color: '#0284c7', weight: 3, opacity: 0.85 };
+                return { color: '#0284c7', weight: saluranWeight, opacity: saluranOpacity };
             case 'bangunan':
-                return { color: '#dc2626', fillColor: '#f87171', fillOpacity: 0.9, radius: 6, weight: 2 };
+                return { color: '#dc2626', fillColor: '#f87171', fillOpacity: 0.9, radius: bangunanRadius, weight: bangunanWeight };
             case 'ws_kapuas':
-                return { color: '#7c3aed', fillColor: '#8b5cf6', fillOpacity: 0.2, weight: 1.5 };
+                return { color: '#7c3aed', fillColor: '#8b5cf6', fillOpacity: Math.min(0.18, polyFillOpacity), weight: 1.5 };
             default:
-                return { color: '#475569', fillColor: '#94a3b8', fillOpacity: 0.4, weight: 2 };
+                return { color: '#475569', fillColor: '#94a3b8', fillOpacity: polyFillOpacity, weight: polyWeight };
         }
+    }
+
+    function updateAllLayerStylesByZoom() {
+        var z = adminMap.getZoom();
+        Object.keys(layerCollection).forEach(function(fname) {
+            var item = layerCollection[fname];
+            if (!item || !item.layer || !adminMap.hasLayer(item.layer)) return;
+            var st = getCategoryStyle(item.category, z);
+            if (typeof item.layer.setStyle === 'function') {
+                item.layer.setStyle(st);
+            }
+            if (item.category === 'bangunan' && typeof item.layer.eachLayer === 'function') {
+                item.layer.eachLayer(function(sub) {
+                    if (typeof sub.setRadius === 'function') sub.setRadius(st.radius || 6);
+                });
+            }
+        });
     }
 
     if (typeof proj4 !== 'undefined') {
@@ -1684,12 +1712,13 @@
                         // Hover effect
                         layer.on('mouseover', function() {
                             if (typeof layer.setStyle === 'function') {
-                                layer.setStyle({ weight: (style.weight || 2) + 2, fillOpacity: 0.7 });
+                                var curStyle = getCategoryStyle(category, adminMap.getZoom());
+                                layer.setStyle({ weight: (curStyle.weight || 2) + 1.5, fillOpacity: Math.min(0.45, (curStyle.fillOpacity || 0.15) + 0.12) });
                             }
                         });
                         layer.on('mouseout', function() {
                             if (typeof layer.setStyle === 'function') {
-                                layer.setStyle(style);
+                                layer.setStyle(getCategoryStyle(category, adminMap.getZoom()));
                             }
                         });
                     }
