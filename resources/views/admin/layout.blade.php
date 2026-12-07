@@ -41,59 +41,83 @@
             --bws-text-dark: #1e293b;
         }
 
-        .logout-confirm-dialog { max-width: 420px; }
+        .logout-confirm-dialog { max-width: 460px; }
         .logout-confirm-content {
             overflow: hidden;
             border: 1px solid #e2e8f0;
-            border-radius: 14px;
+            border-radius: 16px;
             background: #fff;
             box-shadow: 0 20px 56px rgba(15, 23, 42, .2);
         }
         .logout-confirm-header {
             display: flex;
             align-items: center;
-            gap: 12px;
-            padding: 17px 20px;
-            border-bottom: 1px solid #e2e8f0;
-            background: #fff;
+            gap: 13px;
+            min-height: 82px;
+            padding: 15px 20px;
+            border: 0;
+            background: linear-gradient(120deg, #10143a 0%, #1a2259 100%);
         }
         .logout-confirm-icon {
             display: grid;
-            width: 40px;
-            height: 40px;
-            flex: 0 0 40px;
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
             place-items: center;
-            border: 1px solid #fecaca;
-            border-radius: 11px;
-            background: #fef2f2;
-            color: #dc2626;
-            font-size: 16px;
+            border: 1px solid rgba(250, 214, 5, .45);
+            border-radius: 12px;
+            background: rgba(250, 214, 5, .12);
+            color: #fad605;
+            font-size: 18px;
         }
         .logout-confirm-copy { min-width: 0; }
-        .logout-confirm-title { margin: 0; color: #0f172a; font-size: 16px; font-weight: 800; }
+        .logout-confirm-eyebrow {
+            display: block;
+            margin-bottom: 3px;
+            color: #fcd34d;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+        .logout-confirm-title { margin: 0; color: #fff; font-size: 17px; font-weight: 800; }
         .logout-confirm-close {
             display: grid;
-            width: 30px;
-            height: 30px;
-            flex: 0 0 30px;
+            width: 32px;
+            height: 32px;
+            flex: 0 0 32px;
             margin-left: auto;
             padding: 0;
             place-items: center;
-            border: 1px solid #e2e8f0 !important;
-            border-radius: 8px;
-            background: #fff !important;
-            color: #64748b !important;
+            border: 1px solid rgba(255, 255, 255, .22) !important;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, .08) !important;
+            color: #fff !important;
             opacity: 1;
             text-shadow: none !important;
         }
-        .logout-confirm-close:hover { background: #f8fafc !important; color: #334155 !important; }
-        .logout-confirm-body { padding: 19px 20px 17px; color: #334155; }
-        .logout-confirm-message { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.5; }
+        .logout-confirm-close:hover { background: rgba(255, 255, 255, .16) !important; }
+        .logout-confirm-body { padding: 18px 20px 15px; color: #334155; }
+        .logout-confirm-message { margin: 0; font-size: 13px; font-weight: 700; line-height: 1.5; }
+        .logout-confirm-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            margin-top: 12px;
+            padding: 10px 11px;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 10.5px;
+            line-height: 1.45;
+        }
+        .logout-confirm-note i { margin-top: 2px; color: #3158dc; }
         .logout-confirm-footer {
             display: flex;
             justify-content: flex-end;
             gap: 8px;
-            padding: 0 20px 18px;
+            padding: 0 20px 17px;
             border: 0;
         }
         .logout-confirm-btn {
@@ -113,7 +137,7 @@
         @media (max-width: 575.98px) {
             .logout-confirm-dialog { margin: 16px; }
             .logout-confirm-header { padding: 15px 16px; }
-            .logout-confirm-body { padding: 17px 16px 15px; }
+            .logout-confirm-body { padding: 17px 16px 14px; }
             .logout-confirm-footer { padding: 0 16px 16px; }
         }
 
@@ -1825,7 +1849,8 @@
                 <div class="modal-header logout-confirm-header">
                     <span class="logout-confirm-icon" aria-hidden="true"><i class="fas fa-sign-out-alt"></i></span>
                     <div class="logout-confirm-copy">
-                        <h5 class="logout-confirm-title" id="logoutConfirmTitle">Konfirmasi logout</h5>
+                        <span class="logout-confirm-eyebrow">Konfirmasi keamanan</span>
+                        <h5 class="logout-confirm-title" id="logoutConfirmTitle">Keluar dari akun?</h5>
                     </div>
                     <button type="button" class="close logout-confirm-close" data-dismiss="modal" aria-label="Tutup dialog">
                         <i class="fas fa-times" aria-hidden="true"></i>
@@ -1833,12 +1858,16 @@
                 </div>
                 <div class="modal-body logout-confirm-body" id="logoutConfirmDescription">
                     <p class="logout-confirm-message">Apakah Anda yakin ingin keluar dari SIPDIRA Spasial?</p>
+                    <div class="logout-confirm-note">
+                        <i class="fas fa-info-circle" aria-hidden="true"></i>
+                        <span>Sesi Anda akan diakhiri. Anda dapat masuk kembali kapan saja dengan akun Anda.</span>
+                    </div>
                 </div>
                 <div class="modal-footer logout-confirm-footer">
-                    <button type="button" class="btn logout-confirm-btn logout-confirm-stay" data-dismiss="modal">Batal</button>
+                    <button type="button" class="btn logout-confirm-btn logout-confirm-stay" data-dismiss="modal">Tetap di sini</button>
                     <form action="{{ route('logout') }}" method="POST" class="m-0">
                         @csrf
-                        <button type="submit" class="btn logout-confirm-btn logout-confirm-submit"><i class="fas fa-sign-out-alt mr-2" aria-hidden="true"></i>Ya, logout</button>
+                        <button type="submit" class="btn logout-confirm-btn logout-confirm-submit"><i class="fas fa-sign-out-alt mr-2" aria-hidden="true"></i>Ya, keluar</button>
                     </form>
                 </div>
             </div>
