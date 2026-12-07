@@ -73,6 +73,55 @@ function getSaluranOpacity(z) {
     return 0.95;
 }
 
+var saluranStyleMode = 'hierarchy';
+
+function getSaluranHierarchy(properties) {
+    properties = properties || {};
+    var value = ['Jenis', 'JENIS', 'Jenis_Saluran', 'JNS_SAL', 'Tingkat', 'Hirarki', 'Fungsi', 'Nama', 'NAMOBJ', 'Name']
+        .map(function(key) { return properties[key]; })
+        .filter(function(item) { return item !== undefined && item !== null; })
+        .join(' ').toLowerCase();
+    if (/primer|induk|utama/.test(value)) return 'primer';
+    if (/tersier|petak|kwarter|kuarter/.test(value)) return 'tersier';
+    if (/sekunder|cabang/.test(value)) return 'sekunder';
+    return 'sekunder';
+}
+
+function getSaluranStyle(feature, zoom) {
+    var z = typeof zoom === 'number' ? zoom : map.getZoom();
+    if (saluranStyleMode === 'classic') {
+        return { color: '#0284c7', weight: getSaluranWeight(z), opacity: getSaluranOpacity(z), fillOpacity: 0 };
+    }
+
+    var level = getSaluranHierarchy(feature && feature.properties);
+    var styles = {
+        primer:   { color: '#10143a', width: z >= 15 ? 5 : z >= 12 ? 4 : 3.2 },
+        sekunder: { color: '#0879bc', width: z >= 15 ? 4 : z >= 12 ? 3 : 2.4 },
+        tersier:  { color: '#55a8df', width: z >= 15 ? 3 : z >= 12 ? 2.3 : 1.7 }
+    };
+    var style = styles[level] || styles.sekunder;
+    var geometryType = feature && feature.geometry && feature.geometry.type || '';
+    var isPolygon = geometryType === 'Polygon' || geometryType === 'MultiPolygon';
+    return {
+        color: style.color,
+        weight: style.width,
+        opacity: 0.96,
+        fillColor: style.color,
+        fillOpacity: isPolygon ? 0.12 : 0
+    };
+}
+
+window.setSaluranStyleMode = function(mode) {
+    if (mode !== 'classic' && mode !== 'hierarchy') return;
+    saluranStyleMode = mode;
+    layerSaluran.eachLayer(function(fileLayer) {
+        if (!fileLayer.eachLayer) return;
+        fileLayer.eachLayer(function(featureLayer) {
+            if (featureLayer.setStyle) featureLayer.setStyle(getSaluranStyle(featureLayer.feature, map.getZoom()));
+        });
+    });
+};
+
 function getBangunanRadius(z) {
     if (z <= 8) return 1.8;
     if (z <= 10) return 2.8;
@@ -118,15 +167,13 @@ function syncMapZoomState() {
 /* Update Dinamis Gaya Spasial Saluran & Bangunan saat Zoom Berubah */
 function updateDynamicLayerStyles() {
     var z = map.getZoom();
-    var sw = getSaluranWeight(z);
-    var so = getSaluranOpacity(z);
     var br = getBangunanRadius(z);
     var bw = getBangunanWeight(z);
 
     layerSaluran.eachLayer(function(gj) {
-        if (gj.setStyle) {
-            gj.setStyle({ weight: sw, opacity: so });
-        }
+        if (gj.eachLayer) gj.eachLayer(function(featureLayer) {
+            if (featureLayer.setStyle) featureLayer.setStyle(getSaluranStyle(featureLayer.feature, z));
+        });
     });
 
     layerBangunan.eachLayer(function(gj) {
@@ -607,13 +654,14 @@ if (initialFilesToLoad.length > 0) {
                 var isWs       = (categoryType === 'ws_kapuas');
 
                 var gjLayer = L.geoJSON(gj, {
-                    style: function() {
+                    style: function(feature) {
                         var currentZoom = map.getZoom();
+                        if (isSaluran) return getSaluranStyle(feature, currentZoom);
                         return {
                             color: strokeColor,
-                            weight: isSaluran ? getSaluranWeight(currentZoom) : 1.5,
-                            opacity: isSaluran ? getSaluranOpacity(currentZoom) : 0.85,
-                            fillOpacity: isSaluran ? 0 : (isWs ? 0.05 : 0.22),
+                            weight: 1.5,
+                            opacity: 0.85,
+                            fillOpacity: isWs ? 0.05 : 0.22,
                             fillColor: fillColor
                         };
                     },
