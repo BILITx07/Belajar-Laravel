@@ -82,6 +82,20 @@
                     </select>
                 </div>
 
+                <div class="form-group">
+                    <label for="superadminGisCrs" class="font-weight-bold text-dark small">Sistem Koordinat</label>
+                    <select id="superadminGisCrs" class="form-control">
+                        <option value="auto" selected>Otomatis dari metadata file</option>
+                        <option value="4326">WGS84 (EPSG:4326)</option>
+                        <option value="3857">Web Mercator (EPSG:3857)</option>
+                        <option value="32648">UTM Zona 48N (EPSG:32648)</option>
+                        <option value="32748">UTM Zona 48S (EPSG:32748)</option>
+                        <option value="32649">UTM Zona 49N (EPSG:32649)</option>
+                        <option value="32749">UTM Zona 49S (EPSG:32749)</option>
+                    </select>
+                    <small class="form-text text-muted">Otomatis memakai metadata CRS file. Jika metadata salah/tidak ada atau koordinat UTM ambigu, pilih CRS sumber yang benar.</small>
+                </div>
+
                 <div class="superadmin-precheck-dropzone mb-3" id="superadminPrecheckDropzone" role="button" tabindex="0">
                     <input type="file" id="superadminPrecheckFileInput" accept=".geojson,.json,.zip" class="d-none">
                     <i class="fas fa-file-code fa-2x text-primary mb-2" aria-hidden="true"></i>

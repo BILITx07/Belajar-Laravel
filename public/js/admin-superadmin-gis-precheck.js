@@ -8,6 +8,7 @@
     var fileInput = document.getElementById('superadminPrecheckFileInput');
     var selectedName = document.getElementById('superadminPrecheckSelectedName');
     var categorySelect = document.getElementById('superadminGisCategory');
+    var crsSelect = document.getElementById('superadminGisCrs');
     var results = document.getElementById('superadminPrecheckResults');
     var resultsList = document.getElementById('superadminPrecheckResultsList');
     var hint = document.getElementById('superadminPrecheckHint');
@@ -19,12 +20,15 @@
     var parsedLayers = [];
     var map = null;
     var previewLayer = null;
+    var locationLayer = null;
+    var currentFile = null;
 
     if (typeof proj4 !== 'undefined') {
         proj4.defs('EPSG:32648', '+proj=utm +zone=48 +datum=WGS84 +units=m +no_defs');
         proj4.defs('EPSG:32748', '+proj=utm +zone=48 +south +datum=WGS84 +units=m +no_defs');
         proj4.defs('EPSG:32649', '+proj=utm +zone=49 +datum=WGS84 +units=m +no_defs');
         proj4.defs('EPSG:32749', '+proj=utm +zone=49 +south +datum=WGS84 +units=m +no_defs');
+        proj4.defs('EPSG:3857', '+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +wktext +no_defs');
     }
 
     function setStatus(message, type) {
@@ -56,13 +60,79 @@
         resultsList.appendChild(row);
     }
 
+    function normalizeWkid(value) {
+        var code = Number(value);
+        if (code === 102100 || code === 102113 || code === 900913) return 3857;
+        return Number.isFinite(code) && code > 0 ? code : null;
+    }
+
     function readWkid(raw) {
-        if (raw && raw.spatialReference) {
-            return raw.spatialReference.latestWkid || raw.spatialReference.wkid || null;
+        var spatialReference = raw && raw.spatialReference;
+        if (!spatialReference && raw && raw.geometry) spatialReference = raw.geometry.spatialReference;
+        if (!spatialReference && raw && Array.isArray(raw.features)) {
+            for (var i = 0; i < raw.features.length && !spatialReference; i++) {
+                spatialReference = raw.features[i] && raw.features[i].geometry && raw.features[i].geometry.spatialReference;
+            }
         }
-        var crsName = raw && raw.crs && raw.crs.properties && raw.crs.properties.name;
-        var match = crsName ? String(crsName).match(/(\d{4,6})$/) : null;
-        return match ? Number(match[1]) : null;
+        if (spatialReference) {
+            var spatialCode = normalizeWkid(spatialReference.latestWkid || spatialReference.wkid);
+            if (spatialCode) return spatialCode;
+        }
+        var crsName = raw && raw.crs && raw.crs.properties && (raw.crs.properties.name || raw.crs.properties.href);
+        if (!crsName) return null;
+        if (/crs:?84/i.test(String(crsName))) return 4326;
+        var match = String(crsName).match(/(\d{4,6})(?:\D*)$/);
+        return match ? normalizeWkid(match[1]) : null;
+    }
+
+    function findFirstCoordinate(value) {
+        if (Array.isArray(value)) {
+            if (value.length >= 2 && typeof value[0] === 'number' && typeof value[1] === 'number') return value;
+            for (var i = 0; i < value.length; i++) {
+                var nested = findFirstCoordinate(value[i]);
+                if (nested) return nested;
+            }
+            return null;
+        }
+        if (!value || typeof value !== 'object') return null;
+        if (typeof value.x === 'number' && typeof value.y === 'number') return [value.x, value.y];
+        var keys = ['coordinates', 'rings', 'paths', 'geometry', 'geometries', 'features'];
+        for (var j = 0; j < keys.length; j++) {
+            var candidate = findFirstCoordinate(value[keys[j]]);
+            if (candidate) return candidate;
+        }
+        return null;
+    }
+
+    function inferWkid(coord) {
+        if (!coord || coord.length < 2) return null;
+        var x = coord[0];
+        var y = coord[1];
+        if (Math.abs(x) <= 90 && Math.abs(y) > 90 && Math.abs(y) <= 180) return 4326;
+        if (Math.abs(x) <= 180 && Math.abs(y) <= 90) return 4326;
+        if (Math.abs(x) > 1000000 && Math.abs(x) <= 20037508 && Math.abs(y) <= 20037508) return 3857;
+        if (typeof proj4 === 'undefined') {
+            throw new Error('Pustaka proyeksi tidak tersedia untuk mengidentifikasi koordinat terproyeksi.');
+        }
+
+        var candidates = [32648, 32748, 32649, 32749].filter(function (code) {
+            try {
+                var ll = proj4('EPSG:' + code, 'EPSG:4326', [x, y]);
+                return Number.isFinite(ll[0]) && Number.isFinite(ll[1]) &&
+                    ll[0] >= 106 && ll[0] <= 116 && ll[1] >= -5 && ll[1] <= 4;
+            } catch (error) {
+                return false;
+            }
+        });
+        if (candidates.length === 1) return candidates[0];
+        if (candidates.length > 1) {
+            throw new Error('Zona UTM file ambigu. Pilih EPSG Zona 48 atau 49 pada Sistem Koordinat agar posisi tidak bergeser.');
+        }
+        throw new Error('CRS tidak tercantum dan koordinat tidak dapat dikenali otomatis. Pilih Sistem Koordinat sumber file.');
+    }
+
+    function selectedWkid() {
+        return crsSelect && crsSelect.value !== 'auto' ? normalizeWkid(crsSelect.value) : null;
     }
 
     function projectCoordinate(coord, wkid) {
@@ -72,17 +142,30 @@
 
         var x = coord[0];
         var y = coord[1];
+        if (Math.abs(x) <= 90 && Math.abs(y) > 90 && Math.abs(y) <= 180) {
+            var swapped = coord.slice();
+            swapped[0] = y;
+            swapped[1] = x;
+            return swapped;
+        }
         if (Math.abs(x) <= 180 && Math.abs(y) <= 90) return coord.slice();
         if (typeof proj4 === 'undefined') {
             throw new Error('Pustaka proyeksi tidak tersedia; koordinat UTM tidak dapat dikonversi.');
         }
 
-        var code = Number(wkid);
-        if (![32648, 32748, 32649, 32749].includes(code)) {
-            var zone = x < 500000 ? 49 : 48;
-            code = (y > 5000000 ? 32700 : 32600) + zone;
+        var code = normalizeWkid(wkid);
+        if (!code) throw new Error('Sistem koordinat file tidak diketahui. Pilih CRS file pada bagian Sistem Koordinat.');
+        if (code === 4326) throw new Error('Koordinat berada di luar rentang WGS84. Pilih CRS sumber yang benar.');
+        var projected;
+        try {
+            projected = proj4('EPSG:' + code, 'EPSG:4326', [x, y]);
+        } catch (error) {
+            throw new Error('EPSG:' + code + ' tidak didukung atau koordinatnya tidak valid. Pilih CRS sumber yang benar.');
         }
-        var projected = proj4('EPSG:' + code, 'EPSG:4326', [x, y]);
+        if (!projected || !Number.isFinite(projected[0]) || !Number.isFinite(projected[1]) ||
+            Math.abs(projected[0]) > 180 || Math.abs(projected[1]) > 90) {
+            throw new Error('Hasil konversi CRS tidak valid. Periksa sistem koordinat sumber file.');
+        }
         return projected.concat(coord.slice(2));
     }
 
@@ -128,7 +211,8 @@
         }
 
         var detected = { value: false };
-        var wkid = readWkid(raw);
+        var wkid = selectedWkid() || readWkid(raw);
+        if (!wkid) wkid = inferWkid(findFirstCoordinate(raw));
         var features = [];
         var invalidFeature = false;
 
@@ -146,7 +230,12 @@
                 };
             }).filter(Boolean);
         } else if (raw && raw.type === 'Feature' && raw.geometry) {
-            var single = normalizeRawData({ type: 'FeatureCollection', features: [raw], crs: raw.crs });
+            var single = normalizeRawData({
+                type: 'FeatureCollection',
+                features: [raw],
+                crs: raw.crs,
+                spatialReference: raw.spatialReference
+            });
             return single;
         } else if (raw && Array.isArray(raw.features)) {
             features = raw.features.map(function (feature) {
@@ -183,7 +272,8 @@
         if (!features.length) return null;
         return {
             data: { type: 'FeatureCollection', features: features },
-            utm: detected.value
+            utm: detected.value,
+            wkid: wkid
         };
     }
 
@@ -213,7 +303,8 @@
                 layers.push({
                     name: names[i].split('/').pop(),
                     data: normalized.data,
-                    utm: normalized.utm
+                    utm: normalized.utm,
+                    wkid: normalized.wkid
                 });
             }
             return layers;
@@ -228,7 +319,8 @@
             return {
                 name: shape.fileName || file.name.replace(/\.zip$/i, '') + (index ? '_' + (index + 1) : ''),
                 data: normalized.data,
-                utm: normalized.utm
+                utm: normalized.utm,
+                wkid: normalized.wkid
             };
         });
     }
@@ -242,7 +334,7 @@
         var raw = JSON.parse(await file.text());
         var normalized = normalizeRawData(raw);
         if (!normalized) throw new Error('Struktur file tidak berisi geometri GeoJSON atau Esri JSON yang dikenali.');
-        return [{ name: file.name, data: normalized.data, utm: normalized.utm }];
+        return [{ name: file.name, data: normalized.data, utm: normalized.utm, wkid: normalized.wkid }];
     }
 
     function detectCategory(value) {
@@ -290,6 +382,124 @@
         return styles[category] || styles.custom;
     }
 
+    function haversineMeters(a, b) {
+        var rad = Math.PI / 180;
+        var lat1 = a[1] * rad;
+        var lat2 = b[1] * rad;
+        var dLat = (b[1] - a[1]) * rad;
+        var dLng = (b[0] - a[0]) * rad;
+        var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        return 6371008.8 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(Math.max(0, 1 - h)));
+    }
+
+    function combineSummaries(items) {
+        var dimensions = {};
+        items.filter(Boolean).forEach(function (item) {
+            dimensions[item.dimension] = (dimensions[item.dimension] || 0) + item.count;
+        });
+        var dimension = Object.keys(dimensions).sort(function (a, b) {
+            return dimensions[b] - dimensions[a];
+        })[0];
+        if (dimension === undefined) return null;
+        var weight = 0;
+        var lng = 0;
+        var lat = 0;
+        var count = 0;
+        items.filter(function (item) { return item && String(item.dimension) === dimension; }).forEach(function (item) {
+            var itemWeight = item.weight > 0 ? item.weight : 1;
+            lng += item.lng * itemWeight;
+            lat += item.lat * itemWeight;
+            weight += itemWeight;
+            count += item.count;
+        });
+        return weight ? { lng: lng / weight, lat: lat / weight, weight: weight, count: count, dimension: Number(dimension) } : null;
+    }
+
+    function lineSummary(points) {
+        if (!Array.isArray(points) || !points.length) return null;
+        var total = 0;
+        var lng = 0;
+        var lat = 0;
+        for (var i = 1; i < points.length; i++) {
+            var length = haversineMeters(points[i - 1], points[i]);
+            if (!Number.isFinite(length) || length <= 0) continue;
+            lng += ((points[i - 1][0] + points[i][0]) / 2) * length;
+            lat += ((points[i - 1][1] + points[i][1]) / 2) * length;
+            total += length;
+        }
+        if (total > 0) return { lng: lng / total, lat: lat / total, weight: total, count: 1, dimension: 1 };
+        return { lng: points[0][0], lat: points[0][1], weight: 1, count: 1, dimension: 1 };
+    }
+
+    function ringCentroid(ring) {
+        if (!Array.isArray(ring) || ring.length < 3) return null;
+        var twiceArea = 0;
+        var xSum = 0;
+        var ySum = 0;
+        for (var i = 0; i < ring.length; i++) {
+            var current = ring[i];
+            var next = ring[(i + 1) % ring.length];
+            var cross = current[0] * next[1] - next[0] * current[1];
+            twiceArea += cross;
+            xSum += (current[0] + next[0]) * cross;
+            ySum += (current[1] + next[1]) * cross;
+        }
+        if (Math.abs(twiceArea) < 1e-14) return null;
+        return { lng: xSum / (3 * twiceArea), lat: ySum / (3 * twiceArea), area: Math.abs(twiceArea) / 2 };
+    }
+
+    function polygonSummary(rings) {
+        if (!Array.isArray(rings) || !rings.length) return null;
+        var outer = ringCentroid(rings[0]);
+        if (!outer) return lineSummary(rings[0]);
+        var area = outer.area;
+        var lngMoment = outer.lng * outer.area;
+        var latMoment = outer.lat * outer.area;
+        for (var i = 1; i < rings.length; i++) {
+            var hole = ringCentroid(rings[i]);
+            if (!hole) continue;
+            area -= hole.area;
+            lngMoment -= hole.lng * hole.area;
+            latMoment -= hole.lat * hole.area;
+        }
+        if (area <= 0) return { lng: outer.lng, lat: outer.lat, weight: outer.area, count: 1, dimension: 2 };
+        return { lng: lngMoment / area, lat: latMoment / area, weight: area, count: 1, dimension: 2 };
+    }
+
+    function geometrySummary(geometry) {
+        if (!geometry) return null;
+        var coords = geometry.coordinates;
+        if (geometry.type === 'Point' && Array.isArray(coords)) {
+            return { lng: coords[0], lat: coords[1], weight: 1, count: 1, dimension: 0 };
+        }
+        if (geometry.type === 'MultiPoint' && Array.isArray(coords)) {
+            var pointItems = coords.map(function (point) {
+                return { lng: point[0], lat: point[1], weight: 1, count: 1, dimension: 0 };
+            });
+            return combineSummaries(pointItems);
+        }
+        if (geometry.type === 'LineString') return lineSummary(coords);
+        if (geometry.type === 'MultiLineString') return combineSummaries(coords.map(lineSummary));
+        if (geometry.type === 'Polygon') return polygonSummary(coords);
+        if (geometry.type === 'MultiPolygon') return combineSummaries(coords.map(polygonSummary));
+        if (geometry.type === 'GeometryCollection') {
+            return combineSummaries((geometry.geometries || []).map(geometrySummary));
+        }
+        return null;
+    }
+
+    function representativePoint(layers) {
+        var summaries = [];
+        layers.forEach(function (layer) {
+            (layer.data.features || []).forEach(function (feature) {
+                summaries.push(geometrySummary(feature.geometry));
+            });
+        });
+        var summary = combineSummaries(summaries);
+        return summary ? { lat: summary.lat, lng: summary.lng } : null;
+    }
+
     function renderPreview() {
         if (!map || !previewLayer) {
             throw new Error('Peta belum siap. Muat ulang halaman dan pastikan pustaka peta berhasil dimuat.');
@@ -297,6 +507,7 @@
         if (!parsedLayers.length) return;
         map.invalidateSize({ pan: false });
         previewLayer.clearLayers();
+        if (locationLayer) locationLayer.clearLayers();
 
         parsedLayers.forEach(function (layer) {
             var style = categoryStyle(categoryForLayer(layer));
@@ -322,7 +533,23 @@
         });
 
         var bounds = previewLayer.getBounds();
-        if (bounds.isValid()) map.fitBounds(bounds, { padding: [24, 24], maxZoom: 15 });
+        var point = representativePoint(parsedLayers);
+        if (point && locationLayer) {
+            var marker = L.circleMarker([point.lat, point.lng], {
+                radius: 7,
+                color: '#ffffff',
+                fillColor: '#10143a',
+                fillOpacity: 1,
+                weight: 2
+            }).addTo(locationLayer);
+            var popup = document.createElement('span');
+            popup.textContent = 'Titik representatif data: ' + point.lat.toFixed(6) + ', ' + point.lng.toFixed(6);
+            marker.bindPopup(popup);
+        }
+        if (bounds.isValid()) {
+            if (point) bounds.extend([point.lat, point.lng]);
+            map.fitBounds(bounds, { padding: [24, 24], maxZoom: 15 });
+        }
     }
 
     function initializeMap() {
@@ -338,6 +565,7 @@
                 attribution: '&copy; OpenStreetMap'
             }).addTo(map);
             previewLayer = L.featureGroup().addTo(map);
+            locationLayer = L.featureGroup().addTo(map);
             map.whenReady(function () {
                 window.requestAnimationFrame(function () {
                     if (map) map.invalidateSize({ pan: false });
@@ -350,6 +578,7 @@
             console.error('GIS preview map initialization failed:', error);
             map = null;
             previewLayer = null;
+            locationLayer = null;
             mapBadge.textContent = 'Peta gagal dimuat';
             mapNote.textContent = 'Peta tidak dapat diinisialisasi. Muat ulang halaman atau periksa koneksi pustaka peta.';
         }
@@ -374,13 +603,15 @@
         });
         var utmDetected = layers.some(function (layer) { return layer.utm; });
         addCheckRow('Jumlah & Tipe Geometri', features.length + ' fitur (' + Object.keys(geometryTypes).join(', ') + ')', 'ok');
-        addCheckRow('Sistem Koordinat', utmDetected ? 'UTM terdeteksi dan dikonversi ke WGS84' : 'Koordinat WGS84', 'ok');
+        var sourceCodes = Array.from(new Set(layers.map(function (layer) { return layer.wkid; }).filter(Boolean)));
+        var crsDescription = sourceCodes.length ? sourceCodes.map(function (code) { return 'EPSG:' + code; }).join(', ') : 'WGS84';
+        addCheckRow('Sistem Koordinat', utmDetected ? crsDescription + ' dikonversi ke WGS84' : crsDescription, 'ok');
 
-        if (map && previewLayer && previewLayer.getBounds().isValid()) {
-            var center = previewLayer.getBounds().getCenter();
-            var inKalbar = center.lat >= -3.6 && center.lat <= 2.6 && center.lng >= 107.8 && center.lng <= 114.6;
-            var position = center.lat.toFixed(4) + ', ' + center.lng.toFixed(4);
-            addCheckRow('Lokasi Kalimantan Barat', inKalbar ? 'Pusat: ' + position + ' (dalam wilayah Kalbar)' : 'Pusat: ' + position + ' (di luar Kalbar, periksa proyeksi)', inKalbar ? 'ok' : 'warning');
+        var point = representativePoint(layers);
+        if (point) {
+            var inKalbar = point.lat >= -3.6 && point.lat <= 2.6 && point.lng >= 107.8 && point.lng <= 114.6;
+            var position = point.lat.toFixed(6) + ', ' + point.lng.toFixed(6);
+            addCheckRow('Titik Representatif Data', inKalbar ? position + ' (dihitung dari geometri)' : position + ' (di luar wilayah Kalbar, periksa CRS)', inKalbar ? 'ok' : 'warning');
         }
 
         mapBadge.textContent = features.length + ' Fitur';
@@ -391,6 +622,7 @@
     }
 
     async function handleFile(file) {
+        currentFile = file;
         parsedLayers = [];
         uploadButton.disabled = true;
         selectedName.textContent = file.name;
@@ -400,6 +632,7 @@
         hint.classList.add('d-none');
         mapBadge.textContent = 'Memeriksa file...';
         if (previewLayer) previewLayer.clearLayers();
+        if (locationLayer) locationLayer.clearLayers();
         addCheckRow('Pemeriksaan File', 'Membaca file dan memeriksa struktur geometri...', 'warning');
 
         try {
@@ -409,7 +642,8 @@
                 return {
                     name: layer.name,
                     data: layer.data,
-                    utm: layer.utm
+                    utm: layer.utm,
+                    wkid: layer.wkid
                 };
             });
             var previewError = null;
@@ -502,6 +736,7 @@
         fileInput: fileInput,
         selectedName: selectedName,
         categorySelect: categorySelect,
+        crsSelect: crsSelect,
         results: results,
         resultsList: resultsList,
         hint: hint,
@@ -556,6 +791,9 @@
             uploadButton.disabled = true;
             setStatus('Peta gagal menampilkan file. Periksa pustaka peta atau sistem koordinat.', 'danger');
         }
+    });
+    crsSelect.addEventListener('change', function () {
+        if (currentFile) handleFile(currentFile);
     });
     uploadButton.addEventListener('click', uploadParsedLayers);
 
