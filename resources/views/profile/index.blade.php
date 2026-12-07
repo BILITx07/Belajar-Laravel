@@ -2,21 +2,77 @@
 
 @section('title', 'Profil Akun — WebGIS BWS Kalimantan I')
 
+@push('styles')
+<style>
+    .profile-settings-page { --profile-navy: #10143a; --profile-blue: #3158dc; --profile-line: #e2e8f0; --profile-muted: #64748b; }
+    .profile-page-heading h1 { margin: 0 0 3px; color: #0f172a; font-size: 22px; font-weight: 800; }
+    .profile-page-heading p { margin: 0; color: var(--profile-muted); font-size: 13px; }
+    .profile-back-link { flex: 0 0 auto; border-radius: 8px; font-size: 12px; font-weight: 700; }
+    .profile-identity-banner {
+        display: flex; align-items: center; justify-content: space-between; gap: 20px;
+        min-height: 112px; margin: 18px 0 14px; padding: 18px 22px;
+        overflow: hidden; border-radius: 12px; background: var(--profile-navy); color: #fff;
+    }
+    .profile-identity-main { display: flex; align-items: center; gap: 15px; min-width: 0; }
+    .profile-avatar-wrap { position: relative; flex: 0 0 auto; }
+    .profile-avatar { width: 66px; height: 66px; border: 2px solid #fad605; border-radius: 50%; background: #19204d; color: #fff; font-size: 20px; }
+    .profile-avatar-camera { position: absolute; right: -3px; bottom: -3px; width: 23px; height: 23px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: var(--profile-blue); color: #fff; font-size: 9px; line-height: 19px; text-align: center; cursor: pointer; }
+    .profile-identity-copy { min-width: 0; }
+    .profile-eyebrow { margin-bottom: 4px; color: #cbd5e1; font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .profile-identity-name { overflow: hidden; margin: 0; color: #fff; font-size: 16px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .profile-identity-email { margin: 1px 0 5px; color: #cbd5e1; font-size: 11px; }
+    .profile-role-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .profile-role-badge { padding: 3px 10px; border-radius: 20px; background: #eab308; color: #172033; font-size: 9px; font-weight: 800; }
+    .profile-role-badge.active { background: #145c50; color: #d1fae5; }
+    .profile-account-status { min-width: 150px; padding-left: 20px; border-left: 1px solid rgba(203,213,225,.22); }
+    .profile-account-status small { display: block; color: #cbd5e1; font-size: 9px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+    .profile-account-status strong { display: block; margin: 2px 0; color: #fff; font-size: 13px; }
+    .profile-account-status span { color: #cbd5e1; font-size: 10px; }
+    .profile-settings-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 12px; align-items: stretch; }
+    .profile-settings-card { min-width: 0; overflow: hidden; border: 1px solid var(--profile-line); border-radius: 12px; background: #fff; box-shadow: 0 2px 10px rgba(15,23,42,.025); }
+    .profile-settings-card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 10px 14px; border-bottom: 1px solid var(--profile-line); }
+    .profile-settings-card-title { margin: 0; color: #1e293b; font-size: 13px; font-weight: 800; }
+    .profile-section-number { margin-right: 8px; color: var(--profile-blue); font-size: 9px; }
+    .profile-card-tag { padding: 4px 9px; border-radius: 20px; background: #f1f5f9; color: #475569; font-size: 9px; font-weight: 700; white-space: nowrap; }
+    .profile-settings-card-body { padding: 13px; }
+    .profile-settings-card .form-group { margin-bottom: 10px; }
+    .profile-settings-card label { margin-bottom: 4px; color: #334155; font-size: 11px; font-weight: 700; }
+    .profile-settings-card .form-control { min-height: 36px; border-color: #dbe3ee; border-radius: 7px; font-size: 11px; }
+    .profile-settings-card input.form-control { height: 36px !important; font-size: 11px !important; }
+    .profile-settings-card .input-group-text { min-width: 34px; justify-content: center; border-color: #dbe3ee; border-radius: 7px 0 0 7px; }
+    .profile-settings-card .input-group .form-control { border-radius: 0 7px 7px 0 !important; }
+    .profile-settings-card .btn { min-height: 34px; border-radius: 7px !important; font-size: 11px !important; }
+    .profile-primary-button { background: var(--profile-blue); border-color: var(--profile-blue); }
+    .profile-security-note { display: flex; gap: 9px; padding: 9px; margin-bottom: 11px; border-radius: 8px; background: #f5f8fc; color: #475569; font-size: 10px; }
+    .profile-security-note i { color: var(--profile-blue); }
+    .profile-password-meter { display: flex; align-items: center; gap: 7px; padding: 2px 0 6px; color: var(--profile-muted); font-size: 9px; }
+    .profile-meter-track { display: flex; flex: 1; gap: 3px; }
+    .profile-meter-track i { height: 4px; flex: 1; border-radius: 4px; background: #e2e8f0; }
+    .profile-meter-track i.active { background: #10b981; }
+    .profile-safety-tips { padding-top: 9px; margin-top: 10px; border-top: 1px solid var(--profile-line); color: #334155; font-size: 10px; }
+    .profile-safety-tips p { margin: 4px 0 0; color: var(--profile-muted); }
+    .profile-safety-tips i { margin-right: 5px; color: #10b981; }
+    @media (max-width: 991.98px) { .profile-settings-grid { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 575.98px) {
+        .profile-page-heading { align-items: flex-start !important; flex-direction: column; gap: 10px; }
+        .profile-identity-banner { align-items: flex-start; flex-direction: column; gap: 13px; padding: 15px; }
+        .profile-account-status { width: 100%; padding: 9px 0 0; border-top: 1px solid rgba(203,213,225,.22); border-left: 0; }
+        .profile-settings-card-body { padding: 12px; }
+    }
+</style>
+@endpush
+
 @section('content')
-<div class="anim-fade-in">
+<div class="anim-fade-in profile-settings-page">
 
     <!-- Header Judul Halaman -->
-    <div class="d-flex align-items-center justify-content-between mb-4">
+    <div class="profile-page-heading d-flex align-items-center justify-content-between mb-3">
         <div>
-            <h4 class="font-weight-bold mb-1 text-dark" style="letter-spacing: -0.3px; font-size: 1.25rem;">
-                Profil &amp; Keamanan Akun
-            </h4>
-            <p class="text-muted small mb-0" style="font-size: 0.84rem;">
-                Kelola foto identitas, nama pengguna, dan kata sandi akun administrator WebGIS BWS Kalimantan I.
-            </p>
+            <h1>Profil &amp; keamanan akun</h1>
+            <p>Kelola identitas, email, dan perlindungan akun Anda.</p>
         </div>
         <div>
-            <a href="{{ route('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm font-weight-bold px-3 py-2 shadow-sm d-inline-flex align-items-center" style="border-radius: 20px; font-size: 0.82rem; height: 38px;">
+            <a href="{{ route('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm px-3 py-2 shadow-sm d-inline-flex align-items-center profile-back-link">
                 <i class="fas fa-arrow-left mr-2"></i> Kembali ke Dashboard
             </a>
         </div>
@@ -73,78 +129,64 @@
         </div>
     @endif
 
-    <div class="row">
-        <!-- ═══ KARTU 1: FOTO IDENTITAS & DATA PENGGUNA ═══ -->
-        <div class="col-lg-5 mb-4">
-            <div class="card border-0 shadow-sm h-100" style="border-radius: 14px; overflow: hidden; background: #ffffff;">
-                <div class="card-header py-3 px-4 bg-white border-bottom d-flex align-items-center justify-content-between">
-                    <span class="font-weight-bold text-dark" style="font-size: 0.95rem;">
-                        <i class="fas fa-id-card text-primary mr-2"></i> Informasi Akun
-                    </span>
-                    <span class="badge badge-light border text-muted px-2 py-1 small" style="font-size: 0.72rem;">Profil Pribadi</span>
+    @php
+        $words = explode(' ', trim($user->name));
+        $initials = '';
+        foreach (array_slice($words, 0, 2) as $w) {
+            $initials .= strtoupper(mb_substr($w, 0, 1));
+        }
+    @endphp
+
+    <section class="profile-identity-banner" aria-label="Identitas pengguna">
+        <div class="profile-identity-main">
+            <div class="profile-avatar-wrap">
+                <div id="avatarContainer" class="profile-avatar rounded-circle d-flex align-items-center justify-content-center font-weight-bold shadow-sm overflow-hidden">
+                    @if($user->avatar_url)
+                        <img src="{{ $user->avatar_url }}" alt="Foto {{ $user->name }}" id="avatarImg" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none';document.getElementById('avatarInitials').style.display='inline';">
+                        <span id="avatarInitials" style="display:none;">{{ $initials ?: 'U' }}</span>
+                    @else
+                        <span id="avatarInitials">{{ $initials ?: 'U' }}</span>
+                        <img src="" alt="Pratinjau foto profil" id="avatarImg" style="width:100%;height:100%;object-fit:cover;display:none;">
+                    @endif
                 </div>
-                <div class="card-body p-4">
-                    @php
-                        $words = explode(' ', trim($user->name));
-                        $initials = '';
-                        foreach (array_slice($words, 0, 2) as $w) {
-                            $initials .= strtoupper(mb_substr($w, 0, 1));
-                        }
-                    @endphp
+                <label for="avatarInput" class="profile-avatar-camera" title="Ganti foto profil" aria-label="Ganti foto profil"><i class="fas fa-camera"></i></label>
+                <input type="file" name="avatar" id="avatarInput" form="profileUpdateForm" accept="image/png,image/jpeg,image/jpg,image/webp" style="display:none;" onchange="previewProfilePhoto(this)">
+            </div>
+            <div class="profile-identity-copy">
+                <div class="profile-eyebrow">Profil pengguna</div>
+                <h2 class="profile-identity-name">{{ $user->name }}</h2>
+                <div class="profile-identity-email">{{ $user->email }}</div>
+                <div class="profile-role-badges">
+                    @if(strtolower($user->role) === 'superadmin')
+                        <span class="profile-role-badge">Super Admin</span>
+                    @else
+                        <span class="profile-role-badge">Admin Operasional</span>
+                    @endif
+                    <span class="profile-role-badge active">Akun aktif</span>
+                </div>
+                <small id="photoHint" class="text-info d-none mt-2 font-weight-bold" style="font-size:10px;">Foto baru dipilih. Simpan perubahan profil untuk menerapkan.</small>
+            </div>
+        </div>
+        <div class="profile-account-status">
+            <small>Status akun</small>
+            <strong><i class="fas fa-user-check mr-1" aria-hidden="true"></i> Akun aktif</strong>
+            <span>Jaga keamanan akun secara berkala.</span>
+        </div>
+    </section>
+
+    <div class="profile-settings-grid">
+        <!-- ═══ KARTU 1: FOTO IDENTITAS & DATA PENGGUNA ═══ -->
+        <section class="profile-settings-card">
+                <div class="profile-settings-card-header">
+                    <h3 class="profile-settings-card-title"><span class="profile-section-number">01</span>Informasi profil</h3>
+                    <span class="profile-card-tag">Data pribadi</span>
+                </div>
+                <div class="profile-settings-card-body">
 
                     <!-- Form Update Profil & Upload Foto -->
-                    <form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data">
+                    <form id="profileUpdateForm" action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         @method('PUT')
-
-                        <!-- Avatar Interaktif dengan Tombol Ganti Foto -->
-                        <div class="text-center mb-4 pb-2 border-bottom">
-                            <div class="position-relative d-inline-block mx-auto mb-3">
-                                <!-- Lingkaran Foto / Monogram -->
-                                <div id="avatarContainer" 
-                                     class="rounded-circle d-flex align-items-center justify-content-center text-white font-weight-bold shadow-sm overflow-hidden" 
-                                     style="width: 96px; height: 96px; background: #10143a; font-size: 2.3rem; border: 3px solid rgba(250, 214, 5, 0.95); letter-spacing: 1px;">
-                                    @if($user->avatar_url)
-                                        <img src="{{ $user->avatar_url }}" alt="Foto {{ $user->name }}" id="avatarImg" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; document.getElementById('avatarInitials').style.display='inline';">
-                                        <span id="avatarInitials" style="display:none;">{{ $initials ?: 'U' }}</span>
-                                    @else
-                                        <span id="avatarInitials">{{ $initials ?: 'U' }}</span>
-                                        <img src="" alt="Preview" id="avatarImg" style="width: 100%; height: 100%; object-fit: cover; display: none;">
-                                    @endif
-                                </div>
-
-                                <!-- Tombol Kamera Upload Foto -->
-                                <label for="avatarInput" 
-                                       class="btn btn-sm btn-primary rounded-circle position-absolute shadow-sm d-flex align-items-center justify-content-center" 
-                                       style="width: 32px; height: 32px; bottom: 0; right: 0; padding: 0; border: 2px solid #ffffff; background: #1d4ed8; cursor: pointer; transition: all 0.2s ease;"
-                                       title="Unggah Foto Profil Baru">
-                                    <i class="fas fa-camera fa-xs"></i>
-                                </label>
-                                <input type="file" name="avatar" id="avatarInput" accept="image/png, image/jpeg, image/jpg, image/webp" style="display: none;" onchange="previewProfilePhoto(this)">
-                            </div>
-
-                            <h5 class="font-weight-bold text-dark mb-1" style="font-size: 1.15rem;">{{ $user->name }}</h5>
-                            <p class="text-muted small mb-2">{{ $user->email }}</p>
-
-                            <div class="d-flex align-items-center justify-content-center flex-wrap" style="gap: 6px;">
-                                @if(strtolower($user->role) === 'superadmin')
-                                    <span class="badge border font-weight-bold px-3 py-1" style="font-size: 0.78rem; border-radius: 20px; background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe;">
-                                        <i class="fas fa-shield-alt mr-1"></i> Super Admin
-                                    </span>
-                                @else
-                                    <span class="badge border font-weight-bold px-3 py-1" style="font-size: 0.78rem; border-radius: 20px; background: #f0fdf4; color: #15803d; border-color: #bbf7d0;">
-                                        <i class="fas fa-user-tie mr-1"></i> Admin Operasional
-                                    </span>
-                                @endif
-                                <span class="badge badge-light border text-muted px-2 py-1" style="font-size: 0.76rem; border-radius: 20px;">
-                                    <i class="fas fa-check-circle text-success mr-1"></i> Akun Aktif
-                                </span>
-                            </div>
-
-                            <small id="photoHint" class="text-info d-none mt-2 font-weight-bold" style="font-size: 0.76rem;">
-                                <i class="fas fa-info-circle mr-1"></i> Foto baru dipilih. Klik tombol Simpan di bawah untuk menerapkan.
-                            </small>
-                        </div>
 
                         <!-- Input Nama Lengkap -->
                         <div class="form-group mb-3">
@@ -168,8 +210,7 @@
                         </div>
 
                         <button type="submit"
-                                class="btn text-white font-weight-bold btn-block shadow-sm d-flex align-items-center justify-content-center"
-                                style="background: #1d4ed8; border-color: #1d4ed8; border-radius: 8px; height: 42px; font-size: 0.88rem; transition: all 0.2s ease;">
+                                class="btn text-white font-weight-bold btn-block shadow-sm d-flex align-items-center justify-content-center profile-primary-button">
                             <i class="fas fa-save mr-2"></i> Simpan Perubahan Profil
                         </button>
                     </form>
@@ -254,29 +295,23 @@
                         @endif
                     </div>
                 </div>
-            </div>
-        </div>
+        </section>
 
         <!-- ═══ KARTU 2: KEAMANAN & UBAH KATA SANDI ═══ -->
-        <div class="col-lg-7 mb-4">
-            <div class="card border-0 shadow-sm h-100" style="border-radius: 14px; overflow: hidden; background: #ffffff;">
-                <div class="card-header py-3 px-4 bg-white border-bottom d-flex align-items-center justify-content-between">
-                    <span class="font-weight-bold text-dark" style="font-size: 0.95rem;">
-                        <i class="fas fa-key text-primary mr-2"></i> Keamanan &amp; Kata Sandi
-                    </span>
-                    <span class="badge badge-light border text-muted px-2 py-1 small" style="font-size: 0.72rem;">Proteksi Akun</span>
+        <section class="profile-settings-card">
+                <div class="profile-settings-card-header">
+                    <h3 class="profile-settings-card-title"><span class="profile-section-number">02</span>Keamanan &amp; kata sandi</h3>
+                    <span class="profile-card-tag">Perlindungan</span>
                 </div>
-                <div class="card-body p-4">
-                    <p class="text-muted small mb-4 pb-2 border-bottom" style="line-height: 1.5; font-size: 0.84rem;">
-                        Perbarui kata sandi secara berkala untuk menjaga akun dari akses pihak yang tidak berwenang. Password baru wajib memiliki panjang minimal 8 karakter.
-                    </p>
+                <div class="profile-settings-card-body">
+                    <div class="profile-security-note"><i class="fas fa-info-circle mt-1" aria-hidden="true"></i><div><strong>Jaga akun dengan kata sandi yang kuat dan unik.</strong><br>Gunakan minimal 8 karakter.</div></div>
 
                     <form action="{{ route('profile.password') }}" method="POST">
                         @csrf
                         @method('PUT')
 
                         <!-- Password Saat Ini -->
-                        <div class="form-group mb-3">
+                        <div class="form-group mb-2">
                             <label class="small font-weight-bold text-dark mb-1">Password Saat Ini <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <div class="input-group-prepend">
@@ -303,7 +338,7 @@
                         </div>
 
                         <!-- Password Baru -->
-                        <div class="form-group mb-3">
+                        <div class="form-group mb-2">
                             <label class="small font-weight-bold text-dark mb-1">Password Baru <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <div class="input-group-prepend">
@@ -327,13 +362,15 @@
                             @error('password')
                                 <div class="invalid-feedback d-block">{{ $message }}</div>
                             @enderror
-                            <small class="text-muted d-block mt-1" style="font-size: 0.74rem;">
-                                Gunakan kombinasi huruf besar, huruf kecil, angka, atau simbol.
-                            </small>
+                            <div class="profile-password-meter" aria-live="polite">
+                                <span id="passwordStrengthLabel">Kekuatan password</span>
+                                <span class="profile-meter-track" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                                <span id="passwordStrengthValue">Belum diisi</span>
+                            </div>
                         </div>
 
                         <!-- Konfirmasi Password Baru -->
-                        <div class="form-group mb-4">
+                        <div class="form-group mb-3">
                             <label class="small font-weight-bold text-dark mb-1">Konfirmasi Password Baru <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <div class="input-group-prepend">
@@ -357,14 +394,17 @@
                         </div>
 
                         <button type="submit" 
-                                class="btn text-white font-weight-bold btn-block shadow-sm d-flex align-items-center justify-content-center"
-                                style="background: #1d4ed8; border-color: #1d4ed8; border-radius: 8px; height: 42px; font-size: 0.88rem; transition: all 0.2s ease;">
+                                class="btn text-white font-weight-bold btn-block shadow-sm d-flex align-items-center justify-content-center profile-primary-button">
                             <i class="fas fa-key mr-2"></i> Perbarui Kata Sandi
                         </button>
                     </form>
+                    <div class="profile-safety-tips">
+                        <strong>Praktik keamanan yang disarankan</strong>
+                        <p><i class="fas fa-check-circle" aria-hidden="true"></i>Jangan gunakan ulang kata sandi lama.</p>
+                        <p><i class="fas fa-check-circle" aria-hidden="true"></i>Jangan bagikan kata sandi atau kode OTP.</p>
+                    </div>
                 </div>
-            </div>
-        </div>
+        </section>
     </div>
 
 </div>
@@ -407,6 +447,29 @@
             icon.classList.add('fa-eye');
             btn.classList.remove('text-primary');
         }
+    }
+
+    var newPasswordInput = document.getElementById('pwdNew');
+    if (newPasswordInput) {
+        newPasswordInput.addEventListener('input', function () {
+            var value = this.value;
+            var score = 0;
+            if (value.length >= 8) score++;
+            if (/[a-z]/.test(value) && /[A-Z]/.test(value)) score++;
+            if (/\d/.test(value)) score++;
+            if (/[^A-Za-z0-9]/.test(value)) score++;
+            if (value.length > 0) score = Math.max(1, score);
+            var segments = document.querySelectorAll('.profile-meter-track i');
+            segments.forEach(function (segment, index) {
+                segment.classList.toggle('active', value.length > 0 && index < score);
+                segment.style.backgroundColor = index < score && value.length > 0
+                    ? (score <= 1 ? '#ef4444' : score <= 2 ? '#f59e0b' : '#10b981')
+                    : '';
+            });
+            var labels = ['Belum diisi', 'Lemah', 'Cukup', 'Kuat', 'Sangat kuat'];
+            var strength = document.getElementById('passwordStrengthValue');
+            if (strength) strength.textContent = labels[value.length ? score || 1 : 0];
+        });
     }
 </script>
 @endpush
