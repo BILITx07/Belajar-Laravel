@@ -71,6 +71,20 @@
                     <div class="text-muted small mt-1">Mendukung <code>.geojson</code>, <code>.json</code> (GeoJSON / Esri JSON), dan <code>.zip</code> (Shapefile)</div>
                 </div>
 
+                <div class="form-group mb-3">
+                    <label for="precheckManualCategory" class="font-weight-bold text-dark small mb-1">Pemeriksaan manual</label>
+                    <select id="precheckManualCategory" class="form-control form-control-sm" style="border-radius:8px;">
+                        <option value="all">Semua layer (otomatis)</option>
+                        <option value="baku">DIR Baku</option>
+                        <option value="fungsional">DIR Fungsional</option>
+                        <option value="potensial">DIR Potensial</option>
+                        <option value="bangunan">Bangunan Air</option>
+                        <option value="saluran">Jaringan Saluran</option>
+                        <option value="ws_kapuas">WS Kapuas</option>
+                    </select>
+                    <small class="form-text text-muted">Untuk ZIP berisi beberapa layer, pilih kategori yang ingin diperiksa. Layer dikenali dari nama atau atributnya.</small>
+                </div>
+
                 <div id="precheckSummary" style="display: none;">
                     <h6 class="font-weight-bold text-dark mb-3"><i class="fas fa-clipboard-check mr-1 text-success"></i> Hasil Pemeriksaan</h6>
                     <div id="precheckResultsList"></div>
@@ -132,10 +146,14 @@
     var emptyHint = document.getElementById('precheckEmptyHint');
     var resultsList = document.getElementById('precheckResultsList');
     var mapBadge = document.getElementById('precheckMapBadge');
+    var manualCategory = document.getElementById('precheckManualCategory');
     var btnDirect = document.getElementById('btnDirectSubmitPrecheck');
     var btnCancel = document.getElementById('btnCancelPrecheck');
     var submitStatus = document.getElementById('directSubmitStatus');
     var currentFile = null;
+    var currentFileName = '';
+    var currentGeoJson = null;
+    var currentIsUtm = false;
     var parseRunId = 0;
     btnDirect.disabled = true;
 
@@ -153,10 +171,17 @@
         if (this.files && this.files[0]) handleFile(this.files[0]);
     });
     btnCancel.addEventListener('click', resetPrecheck);
+    manualCategory.addEventListener('change', function() {
+        if (currentGeoJson) renderCheckedGeoJson(currentGeoJson, currentIsUtm);
+    });
 
     function resetPrecheck() {
         parseRunId++;
         currentFile = null;
+        currentFileName = '';
+        currentGeoJson = null;
+        currentIsUtm = false;
+        manualCategory.value = 'all';
         fileInput.value = '';
         resultsList.innerHTML = '';
         submitStatus.textContent = '';
@@ -232,11 +257,19 @@
     function normalizeData(raw) {
         if (Array.isArray(raw)) {
             var arrayFeatures = [];
-            raw.forEach(function(item) {
+            var arrayHasUtm = false;
+            raw.forEach(function(item, index) {
                 var normalizedItem = normalizeData(item);
-                if (normalizedItem.fc) arrayFeatures = arrayFeatures.concat(normalizedItem.fc.features);
+                if (normalizedItem.fc) {
+                    arrayHasUtm = arrayHasUtm || normalizedItem.utm;
+                    var sourceName = item.fileName || item.name || ('Layer ' + (index + 1));
+                    normalizedItem.fc.features.forEach(function(feature) {
+                        feature.properties = Object.assign({}, feature.properties || {}, { _sipdira_source_layer: sourceName });
+                    });
+                    arrayFeatures = arrayFeatures.concat(normalizedItem.fc.features);
+                }
             });
-            return { fc: { type: 'FeatureCollection', features: arrayFeatures }, utm: false };
+            return { fc: { type: 'FeatureCollection', features: arrayFeatures }, utm: arrayHasUtm };
         }
         if (raw && raw.type === 'Feature') {
             return normalizeData({ type: 'FeatureCollection', features: [raw], crs: raw.crs, spatialReference: raw.spatialReference });
@@ -248,7 +281,20 @@
         // shpjs can return named layers as an object for ZIPs containing multiple shapefiles.
         if (raw && !raw.type && !Array.isArray(raw.features)) {
             var keys = Object.keys(raw).filter(function(key) { return raw[key] && typeof raw[key] === 'object'; });
-            if (keys.length) return normalizeData(keys.map(function(key) { return raw[key]; }));
+            if (keys.length) {
+                var namedFeatures = [];
+                var namedHasUtm = false;
+                keys.forEach(function(key) {
+                    var normalizedLayer = normalizeData(raw[key]);
+                    if (!normalizedLayer.fc) return;
+                    namedHasUtm = namedHasUtm || normalizedLayer.utm;
+                    normalizedLayer.fc.features.forEach(function(feature) {
+                        feature.properties = Object.assign({}, feature.properties || {}, { _sipdira_source_layer: key });
+                    });
+                    namedFeatures = namedFeatures.concat(normalizedLayer.fc.features);
+                });
+                return { fc: { type: 'FeatureCollection', features: namedFeatures }, utm: namedHasUtm };
+            }
         }
         var detectedUtm = false;
         var wkid = readWkid(raw) || inferWkid(findFirstCoordinate(raw));
@@ -291,9 +337,25 @@
     }
 
     function addCheckRow(label, value, ok, warn) {
-        var badgeClass = ok ? 'badge-success' : (warn ? 'badge-warning text-dark' : 'badge-danger');
-        var icon = ok ? 'fa-check' : (warn ? 'fa-exclamation' : 'fa-times');
-        resultsList.innerHTML += '<div class="check-row"><div><div class="font-weight-bold text-dark">' + label + '</div><div class="text-muted">' + value + '</div></div><span class="badge ' + badgeClass + ' px-2 py-1"><i class="fas ' + icon + '"></i></span></div>';
+        var row = document.createElement('div');
+        row.className = 'check-row';
+        var copy = document.createElement('div');
+        var title = document.createElement('div');
+        title.className = 'font-weight-bold text-dark';
+        title.textContent = label;
+        var detail = document.createElement('div');
+        detail.className = 'text-muted';
+        detail.textContent = value;
+        copy.appendChild(title);
+        copy.appendChild(detail);
+        var badge = document.createElement('span');
+        badge.className = 'badge ' + (ok ? 'badge-success' : (warn ? 'badge-warning text-dark' : 'badge-danger')) + ' px-2 py-1';
+        var icon = document.createElement('i');
+        icon.className = 'fas ' + (ok ? 'fa-check' : (warn ? 'fa-exclamation' : 'fa-times'));
+        badge.appendChild(icon);
+        row.appendChild(copy);
+        row.appendChild(badge);
+        resultsList.appendChild(row);
     }
 
     function detectCategory(value) {
@@ -326,6 +388,8 @@
         var features = fc.features || [];
         for (var i = 0; i < features.length; i++) {
             var props = features[i].properties || {};
+            category = detectCategory(props._sipdira_source_layer);
+            if (category) return category;
             var keys = ['kategori', 'category', 'jenis', 'tipe', 'nama_layer', 'namobj', 'nomenklatu'];
             for (var j = 0; j < keys.length; j++) {
                 category = detectCategory(props[keys[j]]);
@@ -335,9 +399,76 @@
         return 'custom';
     }
 
+    function featureCategory(feature) {
+        var properties = feature && feature.properties || {};
+        var sourceCategory = detectCategory(properties._sipdira_source_layer);
+        if (sourceCategory) return sourceCategory;
+        var keys = ['kategori', 'category', 'jenis', 'tipe', 'nama_layer', 'namobj', 'nomenklatu'];
+        for (var i = 0; i < keys.length; i++) {
+            var category = detectCategory(properties[keys[i]]);
+            if (category) return category;
+        }
+        return null;
+    }
+
+    function categoryLabel(category) {
+        return ({ baku: 'DIR Baku', fungsional: 'DIR Fungsional', potensial: 'DIR Potensial', bangunan: 'Bangunan Air', saluran: 'Jaringan Saluran', ws_kapuas: 'WS Kapuas' })[category] || category;
+    }
+
+    function getFeatureProperty(properties, names) {
+        var keys = Object.keys(properties || {});
+        for (var i = 0; i < names.length; i++) {
+            var foundKey = keys.find(function(key) { return key.toLowerCase() === names[i].toLowerCase(); });
+            if (foundKey) return properties[foundKey];
+        }
+        return null;
+    }
+
+    function safeMapColor(value) {
+        if (typeof value !== 'string') return null;
+        var color = value.trim();
+        return /^(#[0-9a-f]{3,8}|[a-z]{3,20}|rgba?\([\d\s.,%]+\))$/i.test(color) ? color : null;
+    }
+
+    function styleForFeature(feature, fallback) {
+        var properties = feature && feature.properties || {};
+        var embeddedStyle = properties.style && typeof properties.style === 'object' ? properties.style : {};
+        var stroke = safeMapColor(getFeatureProperty(embeddedStyle, ['color', 'stroke']) || getFeatureProperty(properties, ['stroke', 'strokeColor', 'lineColor', 'outlineColor', 'color']));
+        var fill = safeMapColor(getFeatureProperty(embeddedStyle, ['fillColor', 'fill']) || getFeatureProperty(properties, ['fillColor', 'fill_color', 'fill']));
+        var rawOpacity = getFeatureProperty(embeddedStyle, ['fillOpacity', 'fill-opacity']);
+        if (rawOpacity === null) rawOpacity = getFeatureProperty(properties, ['fillOpacity', 'fill-opacity']);
+        var opacity = rawOpacity === null || rawOpacity === '' ? NaN : Number(rawOpacity);
+        var rawStrokeOpacity = getFeatureProperty(embeddedStyle, ['strokeOpacity', 'stroke-opacity']);
+        if (rawStrokeOpacity === null) rawStrokeOpacity = getFeatureProperty(properties, ['strokeOpacity', 'stroke-opacity']);
+        var strokeOpacity = rawStrokeOpacity === null || rawStrokeOpacity === '' ? NaN : Number(rawStrokeOpacity);
+        var rawWeight = getFeatureProperty(embeddedStyle, ['weight', 'strokeWidth', 'stroke-width']);
+        if (rawWeight === null) rawWeight = getFeatureProperty(properties, ['weight', 'strokeWidth', 'stroke-width']);
+        var weight = rawWeight === null || rawWeight === '' ? NaN : Number(rawWeight);
+        return Object.assign({}, fallback, {
+            color: stroke || fallback.color,
+            fillColor: fill || fallback.fillColor,
+            fillOpacity: Number.isFinite(opacity) && opacity >= 0 && opacity <= 1 ? opacity : fallback.fillOpacity,
+            opacity: Number.isFinite(strokeOpacity) && strokeOpacity >= 0 && strokeOpacity <= 1 ? strokeOpacity : fallback.opacity,
+            weight: Number.isFinite(weight) && weight > 0 && weight <= 12 ? weight : fallback.weight
+        });
+    }
+
+    function addFileNameCheck() {
+        var prefixOk = /^(Baku|Fungsional|Potensial|Bangunan|Saluran|WS)_/i.test(currentFileName);
+        addCheckRow(
+            'Nama & Awalan Berkas',
+            currentFileName + (prefixOk ? ' (Sesuai standar)' : ' (Disarankan memakai awalan kategori, misalnya Bangunan_)'),
+            prefixOk,
+            !prefixOk
+        );
+    }
+
     function handleFile(file) {
         var thisRun = ++parseRunId;
         currentFile = file;
+        currentFileName = file.name || '';
+        currentGeoJson = null;
+        currentIsUtm = false;
         btnDirect.disabled = true;
         resultsList.innerHTML = '';
         submitStatus.innerHTML = '';
@@ -348,15 +479,18 @@
         var name = file.name || '';
         var ext = name.split('.').pop().toLowerCase();
         var prefixOk = /^(Baku|Fungsional|Potensial|Bangunan|Saluran|WS)_/i.test(name);
-        addCheckRow('Nama & Awalan Berkas', name + (prefixOk ? ' (Sesuai standar)' : ' (Disarankan pakai awalan Baku_/Bangunan_/Saluran_)'), prefixOk, !prefixOk);
 
         if (ext === 'zip') {
             file.arrayBuffer().then(function(buf) { return shp(buf); }).then(function(gj) {
                 if (thisRun !== parseRunId) return;
                 var normalized = normalizeData(gj);
+                currentGeoJson = normalized.fc;
+                currentIsUtm = normalized.utm;
                 renderCheckedGeoJson(normalized.fc, normalized.utm);
             }).catch(function(err) {
                 if (thisRun !== parseRunId) return;
+                resultsList.innerHTML = '';
+                addFileNameCheck();
                 addCheckRow('Validitas Shapefile ZIP', 'Gagal membaca ZIP: ' + (err.message || err), false, false);
                 mapBadge.textContent = 'Format tidak valid';
             });
@@ -367,9 +501,13 @@
                     var parsed = JSON.parse(e.target.result);
                     var norm = normalizeData(parsed);
                     if (thisRun !== parseRunId) return;
+                    currentGeoJson = norm.fc;
+                    currentIsUtm = norm.utm;
                     renderCheckedGeoJson(norm.fc, norm.utm);
                 } catch (err) {
                     if (thisRun !== parseRunId) return;
+                    resultsList.innerHTML = '';
+                    addFileNameCheck();
                     addCheckRow('Struktur JSON / GeoJSON', 'File JSON rusak atau tidak valid.', false, false);
                     mapBadge.textContent = 'JSON tidak valid';
                 }
@@ -379,31 +517,53 @@
     }
 
     function renderCheckedGeoJson(fc, isUtm) {
+        previewGroup.clearLayers();
+        resultsList.innerHTML = '';
+        btnDirect.disabled = true;
+        addFileNameCheck();
         if (!fc || !fc.features || fc.features.length === 0) {
             addCheckRow('Isi Fitur Spasial', 'Tidak ditemukan fitur geometri di dalam berkas.', false, false);
             mapBadge.textContent = '0 Fitur';
             return;
         }
+        var selectedCategory = manualCategory.value;
+        var hasCategoryMetadata = fc.features.some(function(feature) { return !!featureCategory(feature); });
+        var checkedFeatures = fc.features;
+        if (selectedCategory !== 'all' && hasCategoryMetadata) {
+            checkedFeatures = fc.features.filter(function(feature) { return featureCategory(feature) === selectedCategory; });
+            addCheckRow('Pemeriksaan Manual', 'Menampilkan ' + categoryLabel(selectedCategory) + ': ' + checkedFeatures.length + ' dari ' + fc.features.length + ' fitur.', checkedFeatures.length > 0, checkedFeatures.length === 0);
+        } else if (selectedCategory !== 'all') {
+            addCheckRow('Pemeriksaan Manual', 'Kategori tidak tercantum pada nama layer/atribut. Semua fitur ditampilkan dengan warna ' + categoryLabel(selectedCategory) + '.', true, true);
+        } else {
+            addCheckRow('Pemeriksaan Manual', 'Semua layer ditampilkan. Pilih kategori untuk memeriksa satu jenis data.', true, false);
+        }
+
+        var checkedFc = { type: 'FeatureCollection', features: checkedFeatures };
         var types = {};
-        fc.features.forEach(function(f) { if (f.geometry && f.geometry.type) types[f.geometry.type] = true; });
+        checkedFeatures.forEach(function(f) { if (f.geometry && f.geometry.type) types[f.geometry.type] = true; });
         if (!Object.keys(types).length) {
             addCheckRow('Isi Fitur Spasial', 'Fitur tidak memiliki tipe geometri yang dapat ditampilkan.', false, false);
             mapBadge.textContent = 'Geometri tidak valid';
             return;
         }
-        addCheckRow('Jumlah & Tipe Geometri', fc.features.length + ' fitur (' + Object.keys(types).join(', ') + ')', true, false);
+        addCheckRow('Jumlah & Tipe Geometri', checkedFeatures.length + ' fitur (' + Object.keys(types).join(', ') + ')', true, false);
         addCheckRow('Sistem Koordinat', isUtm ? 'Terdeteksi UTM (Otomatis dikonversi ke WGS84)' : 'WGS84 (Lat/Lng)', true, false);
 
-        var style = categoryStyle(categoryForFile(currentFile, fc));
-        var layer = L.geoJSON(fc, {
-            style: style,
+        var fallbackCategory = selectedCategory === 'all' ? categoryForFile(currentFile, fc) : selectedCategory;
+        var fallbackStyle = categoryStyle(fallbackCategory);
+        var layer = L.geoJSON(checkedFc, {
+            style: function(feature) {
+                var featureStyle = styleForFeature(feature, categoryStyle(featureCategory(feature) || fallbackCategory));
+                return Object.assign({}, fallbackStyle, featureStyle);
+            },
             pointToLayer: function(feature, latlng) {
+                var pointStyle = styleForFeature(feature, categoryStyle(featureCategory(feature) || fallbackCategory));
                 return L.circleMarker(latlng, {
                     radius: 6,
-                    color: style.color,
-                    fillColor: style.fillColor || style.color,
-                    fillOpacity: style.fillOpacity || 0.8,
-                    weight: style.weight || 2
+                    color: pointStyle.color,
+                    fillColor: pointStyle.fillColor || pointStyle.color,
+                    fillOpacity: pointStyle.fillOpacity || 0.8,
+                    weight: pointStyle.weight || 2
                 });
             },
             onEachFeature: function(f, l) {
@@ -420,7 +580,10 @@
             var c = b.getCenter();
             var inKalbar = (c.lat >= -3.6 && c.lat <= 2.6 && c.lng >= 107.8 && c.lng <= 114.6);
             addCheckRow('Lokasi Kalimantan Barat', 'Pusat: ' + c.lat.toFixed(4) + ', ' + c.lng.toFixed(4) + (inKalbar ? ' (Di dalam wilayah Kalbar)' : ' (Di luar Kalbar — periksa proyeksi!)'), inKalbar, !inKalbar);
-            mapBadge.textContent = fc.features.length + ' Fitur Valid';
+            mapBadge.textContent = checkedFeatures.length + ' Fitur Valid';
+        } else {
+            btnDirect.disabled = true;
+            mapBadge.textContent = 'Batas peta tidak valid';
         }
     }
 
