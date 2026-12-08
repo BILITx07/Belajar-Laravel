@@ -26,6 +26,7 @@
         border-color: #10143a;
         background: #eff6ff;
     }
+    .precheck-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .check-row {
         display: flex;
         align-items: flex-start;
@@ -74,7 +75,8 @@
                     <h6 class="font-weight-bold text-dark mb-3"><i class="fas fa-clipboard-check mr-1 text-success"></i> Hasil Pemeriksaan</h6>
                     <div id="precheckResultsList"></div>
 
-                    <div class="mt-3 d-flex flex-wrap" style="gap: 8px;">
+                    <div class="mt-3 precheck-actions">
+                        <button type="button" id="btnCancelPrecheck" class="btn btn-sm btn-outline-secondary" style="border-radius:10px;padding:9px 14px;">Batalkan</button>
                         <button type="button" id="btnDirectSubmitPrecheck" class="btn btn-sm font-weight-bold text-white flex-fill" style="background:#10143a;border-radius:10px;padding:9px 14px;">
                             <i class="fas fa-paper-plane text-warning mr-1"></i> Ajukan File Ini ke Verifikasi
                         </button>
@@ -131,8 +133,11 @@
     var resultsList = document.getElementById('precheckResultsList');
     var mapBadge = document.getElementById('precheckMapBadge');
     var btnDirect = document.getElementById('btnDirectSubmitPrecheck');
+    var btnCancel = document.getElementById('btnCancelPrecheck');
     var submitStatus = document.getElementById('directSubmitStatus');
     var currentFile = null;
+    var parseRunId = 0;
+    btnDirect.disabled = true;
 
     dropzone.addEventListener('click', function() { fileInput.click(); });
     ['dragenter', 'dragover'].forEach(function(evt) {
@@ -147,6 +152,21 @@
     fileInput.addEventListener('change', function() {
         if (this.files && this.files[0]) handleFile(this.files[0]);
     });
+    btnCancel.addEventListener('click', resetPrecheck);
+
+    function resetPrecheck() {
+        parseRunId++;
+        currentFile = null;
+        fileInput.value = '';
+        resultsList.innerHTML = '';
+        submitStatus.textContent = '';
+        summaryBox.style.display = 'none';
+        emptyHint.style.display = '';
+        previewGroup.clearLayers();
+        map.setView([0.05, 110.2], 7);
+        mapBadge.textContent = 'Menunggu file...';
+        btnDirect.disabled = true;
+    }
 
     function projectCoord(coord, wkid) {
         if (!Array.isArray(coord) || coord.length < 2) return coord;
@@ -168,7 +188,39 @@
         var name = raw && raw.crs && raw.crs.properties && (raw.crs.properties.name || raw.crs.properties.href);
         if (/crs:?84/i.test(String(name || ''))) return 4326;
         var match = name ? String(name).match(/(\d{4,6})(?:\D*)$/) : null;
-        return match ? Number(match[1]) : 32649;
+        return match ? Number(match[1]) : null;
+    }
+
+    function findFirstCoordinate(value) {
+        if (Array.isArray(value)) {
+            if (value.length >= 2 && typeof value[0] === 'number' && typeof value[1] === 'number') return value;
+            for (var i = 0; i < value.length; i++) {
+                var found = findFirstCoordinate(value[i]);
+                if (found) return found;
+            }
+        } else if (value && typeof value === 'object') {
+            var keys = ['coordinates', 'rings', 'paths', 'geometry', 'geometries', 'features'];
+            for (var j = 0; j < keys.length; j++) {
+                var coordinate = findFirstCoordinate(value[keys[j]]);
+                if (coordinate) return coordinate;
+            }
+        }
+        return null;
+    }
+
+    function inferWkid(coord) {
+        if (!coord) return null;
+        var x = coord[0], y = coord[1];
+        if (Math.abs(x) <= 180 && Math.abs(y) <= 90) return 4326;
+        var candidates = [32648, 32748, 32649, 32749];
+        for (var i = 0; i < candidates.length; i++) {
+            try {
+                var ll = proj4('EPSG:' + candidates[i], 'EPSG:4326', [x, y]);
+                if (ll[0] >= 106 && ll[0] <= 116 && ll[1] >= -5 && ll[1] <= 4) return candidates[i];
+            } catch (e) {}
+        }
+        if (Math.abs(x) <= 20037508 && Math.abs(y) <= 20037508) return 3857;
+        return null;
     }
 
     function transformCoords(coords, wkid) {
@@ -178,17 +230,40 @@
     }
 
     function normalizeData(raw) {
+        if (Array.isArray(raw)) {
+            var arrayFeatures = [];
+            raw.forEach(function(item) {
+                var normalizedItem = normalizeData(item);
+                if (normalizedItem.fc) arrayFeatures = arrayFeatures.concat(normalizedItem.fc.features);
+            });
+            return { fc: { type: 'FeatureCollection', features: arrayFeatures }, utm: false };
+        }
+        if (raw && raw.type === 'Feature') {
+            return normalizeData({ type: 'FeatureCollection', features: [raw], crs: raw.crs, spatialReference: raw.spatialReference });
+        }
+        if (raw && raw.type && raw.type !== 'FeatureCollection' && raw.type !== 'Feature' &&
+            (raw.coordinates || raw.geometries)) {
+            return normalizeData({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: raw }], crs: raw.crs, spatialReference: raw.spatialReference });
+        }
+        // shpjs can return named layers as an object for ZIPs containing multiple shapefiles.
+        if (raw && !raw.type && !Array.isArray(raw.features)) {
+            var keys = Object.keys(raw).filter(function(key) { return raw[key] && typeof raw[key] === 'object'; });
+            if (keys.length) return normalizeData(keys.map(function(key) { return raw[key]; }));
+        }
         var detectedUtm = false;
-        var wkid = readWkid(raw);
+        var wkid = readWkid(raw) || inferWkid(findFirstCoordinate(raw));
         if (raw && raw.type === 'FeatureCollection' && Array.isArray(raw.features)) {
             var fc = {
                 type: 'FeatureCollection',
                 features: raw.features.map(function(f) {
                     var g = f.geometry;
-                    if (!g || !g.coordinates) return null;
-                    var flat = JSON.stringify(g.coordinates);
+                    if (!g || (!g.coordinates && !g.geometries)) return null;
+                    var flat = JSON.stringify(g.coordinates || g.geometries);
                     if (/\d{6,}/.test(flat)) detectedUtm = true;
-                    return { type: 'Feature', properties: f.properties || f.attributes || {}, geometry: { type: g.type, coordinates: transformCoords(g.coordinates, wkid) } };
+                    var geometry = g.type === 'GeometryCollection'
+                        ? { type: 'GeometryCollection', geometries: g.geometries.map(function(child) { return normalizeGeometryCollection(child, wkid); }) }
+                        : { type: g.type, coordinates: transformCoords(g.coordinates, wkid) };
+                    return { type: 'Feature', properties: f.properties || f.attributes || {}, geometry: geometry };
                 }).filter(Boolean)
             };
             return { fc: fc, utm: detectedUtm };
@@ -207,6 +282,14 @@
         return { fc: null, utm: false };
     }
 
+    function normalizeGeometryCollection(geometry, wkid) {
+        if (!geometry) return null;
+        if (geometry.type === 'GeometryCollection') {
+            return { type: 'GeometryCollection', geometries: (geometry.geometries || []).map(function(child) { return normalizeGeometryCollection(child, wkid); }).filter(Boolean) };
+        }
+        return geometry.coordinates ? { type: geometry.type, coordinates: transformCoords(geometry.coordinates, wkid) } : null;
+    }
+
     function addCheckRow(label, value, ok, warn) {
         var badgeClass = ok ? 'badge-success' : (warn ? 'badge-warning text-dark' : 'badge-danger');
         var icon = ok ? 'fa-check' : (warn ? 'fa-exclamation' : 'fa-times');
@@ -214,7 +297,9 @@
     }
 
     function handleFile(file) {
+        var thisRun = ++parseRunId;
         currentFile = file;
+        btnDirect.disabled = true;
         resultsList.innerHTML = '';
         submitStatus.innerHTML = '';
         summaryBox.style.display = 'block';
@@ -228,9 +313,11 @@
 
         if (ext === 'zip') {
             file.arrayBuffer().then(function(buf) { return shp(buf); }).then(function(gj) {
-                var fc = Array.isArray(gj) ? gj[0] : gj;
-                renderCheckedGeoJson(fc, false);
+                if (thisRun !== parseRunId) return;
+                var normalized = normalizeData(gj);
+                renderCheckedGeoJson(normalized.fc, normalized.utm);
             }).catch(function(err) {
+                if (thisRun !== parseRunId) return;
                 addCheckRow('Validitas Shapefile ZIP', 'Gagal membaca ZIP: ' + (err.message || err), false, false);
                 mapBadge.textContent = 'Format tidak valid';
             });
@@ -240,8 +327,10 @@
                 try {
                     var parsed = JSON.parse(e.target.result);
                     var norm = normalizeData(parsed);
+                    if (thisRun !== parseRunId) return;
                     renderCheckedGeoJson(norm.fc, norm.utm);
                 } catch (err) {
+                    if (thisRun !== parseRunId) return;
                     addCheckRow('Struktur JSON / GeoJSON', 'File JSON rusak atau tidak valid.', false, false);
                     mapBadge.textContent = 'JSON tidak valid';
                 }
@@ -258,6 +347,11 @@
         }
         var types = {};
         fc.features.forEach(function(f) { if (f.geometry && f.geometry.type) types[f.geometry.type] = true; });
+        if (!Object.keys(types).length) {
+            addCheckRow('Isi Fitur Spasial', 'Fitur tidak memiliki tipe geometri yang dapat ditampilkan.', false, false);
+            mapBadge.textContent = 'Geometri tidak valid';
+            return;
+        }
         addCheckRow('Jumlah & Tipe Geometri', fc.features.length + ' fitur (' + Object.keys(types).join(', ') + ')', true, false);
         addCheckRow('Sistem Koordinat', isUtm ? 'Terdeteksi UTM (Otomatis dikonversi ke WGS84)' : 'WGS84 (Lat/Lng)', true, false);
 
@@ -272,6 +366,7 @@
 
         var b = previewGroup.getBounds();
         if (b.isValid()) {
+            btnDirect.disabled = false;
             map.fitBounds(b, { padding: [30, 30], maxZoom: 15 });
             var c = b.getCenter();
             var inKalbar = (c.lat >= -3.6 && c.lat <= 2.6 && c.lng >= 107.8 && c.lng <= 114.6);
@@ -281,7 +376,7 @@
     }
 
     btnDirect.addEventListener('click', function() {
-        if (!currentFile) return;
+        if (!currentFile || btnDirect.disabled) return;
         btnDirect.disabled = true;
         submitStatus.innerHTML = '<span class="text-primary"><i class="fas fa-spinner fa-spin mr-1"></i> Mengirim ke antrean verifikasi...</span>';
         var fd = new FormData();

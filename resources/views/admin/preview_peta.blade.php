@@ -1575,7 +1575,13 @@
                 if (wkid === 32649 || wkidStr.indexOf('32649') !== -1) return proj4('EPSG:32649', 'EPSG:4326', [x, y]);
                 if (wkid === 32749 || wkidStr.indexOf('32749') !== -1) return proj4('EPSG:32749', 'EPSG:4326', [x, y]);
                 if (wkid && proj4.defs['EPSG:' + wkid]) return proj4('EPSG:' + wkid, 'EPSG:4326', [x, y]);
-                if (x > 100000 && x < 1000000) return proj4('EPSG:32649', 'EPSG:4326', [x, y]);
+                if (x > 100000 && x < 1000000) {
+                    var utmCodes = [32648, 32748, 32649, 32749];
+                    for (var i = 0; i < utmCodes.length; i++) {
+                        var candidate = proj4('EPSG:' + utmCodes[i], 'EPSG:4326', [x, y]);
+                        if (candidate[0] >= 106 && candidate[0] <= 116 && candidate[1] >= -5 && candidate[1] <= 4) return candidate;
+                    }
+                }
             }
         } catch (e) {}
         if (Math.abs(x) >= 5000000 && Math.abs(x) <= 20000000 && Math.abs(y) <= 2000000) {
@@ -1595,6 +1601,12 @@
 
     function normalizePreviewGeoJson(data) {
         if (!data) return null;
+        if (data.type === 'Feature') {
+            data = { type: 'FeatureCollection', features: [data], crs: data.crs, spatialReference: data.spatialReference };
+        } else if (data.type && data.type !== 'FeatureCollection' && data.type !== 'Feature' &&
+            (data.coordinates || data.geometries)) {
+            data = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: data }], crs: data.crs, spatialReference: data.spatialReference };
+        }
         var wkid = null;
         if (data.crs && data.crs.properties && data.crs.properties.name) wkid = String(data.crs.properties.name);
         else if (data.spatialReference) wkid = data.spatialReference.wkid || data.spatialReference.latestWkid;
@@ -1605,12 +1617,18 @@
                 return feature && feature.type === 'Feature' &&
                     (feature.geometry === null ||
                         (feature.geometry && typeof feature.geometry.type === 'string' &&
-                            Array.isArray(feature.geometry.coordinates)));
+                            (Array.isArray(feature.geometry.coordinates) ||
+                                (feature.geometry.type === 'GeometryCollection' && Array.isArray(feature.geometry.geometries))));
             });
 
         if (isGeoJsonFeatureCollection) {
             data.features.forEach(function(f) {
-                if (f.geometry && f.geometry.coordinates) {
+                if (f.geometry && f.geometry.type === 'GeometryCollection') {
+                    f.geometry.geometries = f.geometry.geometries.map(function(geometry) {
+                        if (!geometry || !geometry.coordinates) return geometry;
+                        return { type: geometry.type, coordinates: previewTransformCoords(geometry.coordinates, geometry.type, wkid) };
+                    });
+                } else if (f.geometry && f.geometry.coordinates) {
                     f.geometry.coordinates = previewTransformCoords(f.geometry.coordinates, f.geometry.type, wkid);
                 }
             });
