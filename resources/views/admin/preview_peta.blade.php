@@ -1618,7 +1618,7 @@
                     (feature.geometry === null ||
                         (feature.geometry && typeof feature.geometry.type === 'string' &&
                             (Array.isArray(feature.geometry.coordinates) ||
-                                (feature.geometry.type === 'GeometryCollection' && Array.isArray(feature.geometry.geometries))));
+                                (feature.geometry.type === 'GeometryCollection' && Array.isArray(feature.geometry.geometries)))));
             });
 
         if (isGeoJsonFeatureCollection) {
