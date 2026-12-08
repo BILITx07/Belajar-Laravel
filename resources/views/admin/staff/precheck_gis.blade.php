@@ -122,7 +122,7 @@
         proj4.defs('EPSG:54034', '+proj=cea +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs');
     }
 
-    var map = L.map('precheckMap').setView([0.05, 110.2], 7);
+    var map = L.map('precheckMap', { preferCanvas: true }).setView([0.05, 110.2], 7);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
     var previewGroup = new L.FeatureGroup().addTo(map);
 
@@ -296,6 +296,45 @@
         resultsList.innerHTML += '<div class="check-row"><div><div class="font-weight-bold text-dark">' + label + '</div><div class="text-muted">' + value + '</div></div><span class="badge ' + badgeClass + ' px-2 py-1"><i class="fas ' + icon + '"></i></span></div>';
     }
 
+    function detectCategory(value) {
+        var name = String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ');
+        if (/\b(baku|lahan baku)\b/.test(name)) return 'baku';
+        if (/\b(fungsional|fungsi)\b/.test(name)) return 'fungsional';
+        if (/\b(potensial|potensi)\b/.test(name)) return 'potensial';
+        if (/\b(saluran|irigasi)\b/.test(name)) return 'saluran';
+        if (/\b(bangunan)\b/.test(name)) return 'bangunan';
+        if (/\b(ws|das|kapuas)\b/.test(name)) return 'ws_kapuas';
+        return null;
+    }
+
+    function categoryStyle(category) {
+        var styles = {
+            baku: { color: '#059669', fillColor: '#10b981', fillOpacity: 0.3, weight: 2 },
+            fungsional: { color: '#1d4ed8', fillColor: '#3b82f6', fillOpacity: 0.3, weight: 2 },
+            potensial: { color: '#d97706', fillColor: '#f59e0b', fillOpacity: 0.3, weight: 2 },
+            saluran: { color: '#0284c7', fillColor: '#38bdf8', fillOpacity: 0, weight: 3 },
+            bangunan: { color: '#b45309', fillColor: '#f59e0b', fillOpacity: 0.9, weight: 2 },
+            ws_kapuas: { color: '#0891b2', fillColor: '#06b6d4', fillOpacity: 0.2, weight: 2 },
+            custom: { color: '#475569', fillColor: '#94a3b8', fillOpacity: 0.3, weight: 2 }
+        };
+        return styles[category] || styles.custom;
+    }
+
+    function categoryForFile(file, fc) {
+        var category = detectCategory(file.name);
+        if (category) return category;
+        var features = fc.features || [];
+        for (var i = 0; i < features.length; i++) {
+            var props = features[i].properties || {};
+            var keys = ['kategori', 'category', 'jenis', 'tipe', 'nama_layer', 'namobj', 'nomenklatu'];
+            for (var j = 0; j < keys.length; j++) {
+                category = detectCategory(props[keys[j]]);
+                if (category) return category;
+            }
+        }
+        return 'custom';
+    }
+
     function handleFile(file) {
         var thisRun = ++parseRunId;
         currentFile = file;
@@ -355,8 +394,18 @@
         addCheckRow('Jumlah & Tipe Geometri', fc.features.length + ' fitur (' + Object.keys(types).join(', ') + ')', true, false);
         addCheckRow('Sistem Koordinat', isUtm ? 'Terdeteksi UTM (Otomatis dikonversi ke WGS84)' : 'WGS84 (Lat/Lng)', true, false);
 
+        var style = categoryStyle(categoryForFile(currentFile, fc));
         var layer = L.geoJSON(fc, {
-            style: { color: '#10143a', weight: 2.5, fillColor: '#16a34a', fillOpacity: 0.28 },
+            style: style,
+            pointToLayer: function(feature, latlng) {
+                return L.circleMarker(latlng, {
+                    radius: 6,
+                    color: style.color,
+                    fillColor: style.fillColor || style.color,
+                    fillOpacity: style.fillOpacity || 0.8,
+                    weight: style.weight || 2
+                });
+            },
             onEachFeature: function(f, l) {
                 var p = f.properties || {};
                 var title = p.NAMOBJ || p.Name || p.Nomenklatu || p.Nm_Dat_Das || 'Fitur Spasial';

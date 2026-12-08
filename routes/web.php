@@ -146,6 +146,7 @@ Route::middleware('auth')->group(function () {
 
         // Alat Bantu Staff Admin (Data Spasial Aktif, Cek File GIS, Aktivitas Saya)
         Route::get('/data-spasial-aktif', [StaffToolsController::class, 'activeFiles'])->name('staff.active-files');
+        Route::get('/data-spasial-aktif/export', [StaffToolsController::class, 'exportActiveFiles'])->name('staff.active-files.export');
         Route::get('/cek-file-gis', [StaffToolsController::class, 'precheckGis'])->name('staff.precheck');
         Route::get('/aktivitas-saya', [StaffToolsController::class, 'myActivities'])->name('staff.activities');
         Route::delete('/aktivitas-saya/{id}', [StaffToolsController::class, 'deleteMyActivity'])->name('staff.activities.delete');

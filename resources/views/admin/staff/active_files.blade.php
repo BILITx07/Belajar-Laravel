@@ -27,7 +27,7 @@
             </div>
         </div>
         <div class="admin-page-heading-actions">
-            <a href="{{ route('admin.export-rekap') }}" class="btn btn-sm font-weight-bold text-white" style="background:#10143a;border-radius:10px;padding:8px 14px;">
+            <a href="{{ route('admin.staff.active-files.export', ['search' => $search]) }}" class="btn btn-sm font-weight-bold text-white" style="background:#10143a;border-radius:10px;padding:8px 14px;">
                 <i class="fas fa-file-excel text-success mr-1"></i> Export Excel
             </a>
         </div>
@@ -57,6 +57,7 @@
                 <table class="table table-borderless mb-0" style="font-size:0.85rem;">
                     <thead>
                         <tr style="background:#f8fafc;">
+                            <th class="py-2 px-3 text-center" style="font-weight:700;color:#374151;font-size:0.78rem;text-transform:uppercase;width:64px;">No</th>
                             <th class="py-2 px-3" style="font-weight:700;color:#374151;font-size:0.78rem;text-transform:uppercase;">Nama Berkas</th>
                             <th class="py-2 px-3" style="font-weight:700;color:#374151;font-size:0.78rem;text-transform:uppercase;">Kategori</th>
                             <th class="py-2 px-3" style="font-weight:700;color:#374151;font-size:0.78rem;text-transform:uppercase;">Ukuran</th>
@@ -67,6 +68,7 @@
                     <tbody>
                         @foreach($activeFiles as $af)
                         <tr class="table-hover-row" style="border-bottom:1px solid #f1f5f9;">
+                            <td class="py-3 px-3 text-center text-muted font-weight-bold">{{ $activeFiles->firstItem() + $loop->index }}</td>
                             <td class="py-3 px-3 font-weight-bold text-dark">{{ $af['name'] }}</td>
                             <td class="py-3 px-3"><span class="badge badge-light border px-2 py-1">{{ $af['category'] }}</span></td>
                             <td class="py-3 px-3 text-muted">{{ $af['size_label'] }}</td>
