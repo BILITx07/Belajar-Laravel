@@ -39,6 +39,27 @@
         margin-bottom: 8px;
         font-size: 0.83rem;
     }
+    .precheck-search-results {
+        max-height: 190px;
+        overflow-y: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #fff;
+    }
+    .precheck-search-result {
+        display: block;
+        width: 100%;
+        padding: 8px 10px;
+        border: 0;
+        border-bottom: 1px solid #f1f5f9;
+        background: transparent;
+        color: #334155;
+        text-align: left;
+        font-size: 12px;
+    }
+    .precheck-search-result:hover,
+    .precheck-search-result.active { background: #eff6ff; color: #1d4ed8; }
+    .precheck-search-result:last-child { border-bottom: 0; }
     #precheckMap {
         width: 100%;
         height: 460px;
@@ -84,6 +105,28 @@
                     </select>
                     <small class="form-text text-muted">Untuk ZIP berisi beberapa layer, pilih kategori yang ingin diperiksa. Layer dikenali dari nama atau atributnya.</small>
                 </div>
+
+                <div class="form-group mb-2">
+                    <label for="precheckLayerFilter" class="font-weight-bold text-dark small mb-1">Layer dalam berkas</label>
+                    <select id="precheckLayerFilter" class="form-control form-control-sm" style="border-radius:8px;" disabled>
+                        <option value="all">Semua layer</option>
+                    </select>
+                </div>
+                <div class="form-group mb-2">
+                    <label for="precheckFeatureSearch" class="font-weight-bold text-dark small mb-1">Cari fitur</label>
+                    <input id="precheckFeatureSearch" type="search" class="form-control form-control-sm" style="border-radius:8px;" placeholder="Nama DIR, bangunan, kabupaten, ID..." disabled>
+                </div>
+                <div class="form-group mb-2">
+                    <label for="precheckGeometryFilter" class="font-weight-bold text-dark small mb-1">Jenis geometri</label>
+                    <select id="precheckGeometryFilter" class="form-control form-control-sm" style="border-radius:8px;" disabled>
+                        <option value="all">Semua geometri</option>
+                        <option value="polygon">Poligon</option>
+                        <option value="point">Titik</option>
+                        <option value="line">Garis</option>
+                        <option value="other">Lainnya</option>
+                    </select>
+                </div>
+                <div id="precheckSearchResults" class="precheck-search-results mb-3 d-none" aria-live="polite"></div>
 
                 <div id="precheckSummary" style="display: none;">
                     <h6 class="font-weight-bold text-dark mb-3"><i class="fas fa-clipboard-check mr-1 text-success"></i> Hasil Pemeriksaan</h6>
@@ -139,6 +182,7 @@
     var map = L.map('precheckMap', { preferCanvas: true }).setView([0.05, 110.2], 7);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
     var previewGroup = new L.FeatureGroup().addTo(map);
+    var highlightGroup = new L.FeatureGroup().addTo(map);
 
     var dropzone = document.getElementById('precheckDropzone');
     var fileInput = document.getElementById('precheckFileInput');
@@ -147,6 +191,10 @@
     var resultsList = document.getElementById('precheckResultsList');
     var mapBadge = document.getElementById('precheckMapBadge');
     var manualCategory = document.getElementById('precheckManualCategory');
+    var layerFilter = document.getElementById('precheckLayerFilter');
+    var featureSearch = document.getElementById('precheckFeatureSearch');
+    var geometryFilter = document.getElementById('precheckGeometryFilter');
+    var searchResults = document.getElementById('precheckSearchResults');
     var btnDirect = document.getElementById('btnDirectSubmitPrecheck');
     var btnCancel = document.getElementById('btnCancelPrecheck');
     var submitStatus = document.getElementById('directSubmitStatus');
@@ -154,6 +202,7 @@
     var currentFileName = '';
     var currentGeoJson = null;
     var currentIsUtm = false;
+    var searchDebounce = null;
     var parseRunId = 0;
     btnDirect.disabled = true;
 
@@ -174,6 +223,25 @@
     manualCategory.addEventListener('change', function() {
         if (currentGeoJson) renderCheckedGeoJson(currentGeoJson, currentIsUtm);
     });
+    layerFilter.addEventListener('change', function() {
+        if (currentGeoJson) renderCheckedGeoJson(currentGeoJson, currentIsUtm);
+    });
+    geometryFilter.addEventListener('change', function() {
+        if (currentGeoJson) renderCheckedGeoJson(currentGeoJson, currentIsUtm);
+    });
+    featureSearch.addEventListener('input', function() {
+        clearTimeout(searchDebounce);
+        searchDebounce = setTimeout(function() {
+            if (currentGeoJson) renderCheckedGeoJson(currentGeoJson, currentIsUtm);
+        }, 180);
+    });
+    searchResults.addEventListener('click', function(event) {
+        var button = event.target.closest('[data-feature-index]');
+        if (!button || !currentGeoJson) return;
+        showFeatureOnMap(currentGeoJson.features[Number(button.dataset.featureIndex)]);
+        searchResults.querySelectorAll('.precheck-search-result').forEach(function(item) { item.classList.remove('active'); });
+        button.classList.add('active');
+    });
 
     function resetPrecheck() {
         parseRunId++;
@@ -181,13 +249,23 @@
         currentFileName = '';
         currentGeoJson = null;
         currentIsUtm = false;
+        clearTimeout(searchDebounce);
         manualCategory.value = 'all';
+        layerFilter.innerHTML = '<option value="all">Semua layer</option>';
+        layerFilter.disabled = true;
+        featureSearch.value = '';
+        featureSearch.disabled = true;
+        geometryFilter.value = 'all';
+        geometryFilter.disabled = true;
+        searchResults.innerHTML = '';
+        searchResults.classList.add('d-none');
         fileInput.value = '';
         resultsList.innerHTML = '';
         submitStatus.textContent = '';
         summaryBox.style.display = 'none';
         emptyHint.style.display = '';
         previewGroup.clearLayers();
+        highlightGroup.clearLayers();
         map.setView([0.05, 110.2], 7);
         mapBadge.textContent = 'Menunggu file...';
         btnDirect.disabled = true;
@@ -463,6 +541,126 @@
         );
     }
 
+    function featureTitle(feature, index) {
+        var properties = feature && feature.properties || {};
+        var value = getFeatureProperty(properties, ['NAMOBJ', 'Nama', 'Name', 'Nomenklatu', 'Nm_Dat_Das', 'Nama_Bangunan', 'OBJECTID', 'FID', 'ID']);
+        return value !== null && String(value).trim() !== '' ? String(value) : 'Fitur ' + (index + 1);
+    }
+
+    function geometryMatches(feature, filter) {
+        if (filter === 'all') return true;
+        var type = feature && feature.geometry && feature.geometry.type || '';
+        if (filter === 'polygon') return type === 'Polygon' || type === 'MultiPolygon';
+        if (filter === 'point') return type === 'Point' || type === 'MultiPoint';
+        if (filter === 'line') return type === 'LineString' || type === 'MultiLineString';
+        return type === 'GeometryCollection';
+    }
+
+    function featureMatchesSearch(feature, query) {
+        if (!query) return true;
+        var properties = feature && feature.properties || {};
+        var values = [featureSourceName(feature)];
+        Object.keys(properties).forEach(function(key) {
+            if (key === '_sipdira_source_layer') return;
+            values.push(key);
+            var value = properties[key];
+            if (value !== null && value !== undefined) {
+                values.push(typeof value === 'object' ? JSON.stringify(value) : String(value));
+            }
+        });
+        return values.some(function(value) { return value.toLowerCase().indexOf(query) !== -1; });
+    }
+
+    function renderFeatureResults(matches, query) {
+        searchResults.innerHTML = '';
+        if (!query) {
+            searchResults.classList.add('d-none');
+            return;
+        }
+        searchResults.classList.remove('d-none');
+        var summary = document.createElement('div');
+        summary.className = 'px-2 py-2 small text-muted border-bottom';
+        summary.textContent = matches.length + ' fitur cocok' + (matches.length > 30 ? ' — menampilkan 30 pertama' : '');
+        searchResults.appendChild(summary);
+        matches.slice(0, 30).forEach(function(match) {
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'precheck-search-result';
+            button.dataset.featureIndex = String(match.index);
+            var name = document.createElement('span');
+            name.className = 'font-weight-bold d-block';
+            name.textContent = featureTitle(match.feature, match.index);
+            var meta = document.createElement('small');
+            meta.className = 'text-muted';
+            meta.textContent = featureSourceName(match.feature) + ' • ' + (match.feature.geometry && match.feature.geometry.type || 'Tanpa geometri');
+            button.appendChild(name);
+            button.appendChild(meta);
+            searchResults.appendChild(button);
+        });
+    }
+
+    function showFeatureOnMap(feature) {
+        if (!feature) return;
+        highlightGroup.clearLayers();
+        var category = featureCategory(feature) || (manualCategory.value === 'all' ? categoryForFile(currentFile, currentGeoJson) : manualCategory.value);
+        var style = styleForFeature(feature, categoryStyle(category));
+        var selectedLayer = L.geoJSON(feature, {
+            style: Object.assign({}, style, { color: '#f59e0b', fillColor: '#f59e0b', fillOpacity: 0.5, weight: 4 }),
+            pointToLayer: function(item, latlng) {
+                return L.circleMarker(latlng, { radius: 9, color: '#b45309', fillColor: '#f59e0b', fillOpacity: 0.95, weight: 3 });
+            }
+        }).addTo(highlightGroup);
+        var bounds = selectedLayer.getBounds();
+        if (bounds.isValid()) {
+            map.fitBounds(bounds, { padding: [45, 45], maxZoom: 16 });
+            selectedLayer.eachLayer(function(layer) {
+                if (typeof layer.openPopup === 'function') {
+                    var popup = document.createElement('span');
+                    popup.textContent = featureTitle(feature, 0);
+                    layer.bindPopup(popup).openPopup();
+                }
+            });
+        }
+    }
+
+    function featureSourceName(feature) {
+        var properties = feature && feature.properties || {};
+        return String(properties._sipdira_source_layer || currentFileName || 'Layer tanpa nama');
+    }
+
+    function setCurrentGeoJson(normalized) {
+        currentGeoJson = normalized.fc;
+        currentIsUtm = normalized.utm;
+        if (!currentGeoJson || !Array.isArray(currentGeoJson.features)) {
+            renderCheckedGeoJson(currentGeoJson, currentIsUtm);
+            return;
+        }
+
+        var layerCounts = {};
+        currentGeoJson.features.forEach(function(feature) {
+            feature.properties = feature.properties || {};
+            if (!feature.properties._sipdira_source_layer) feature.properties._sipdira_source_layer = currentFileName || 'Layer tanpa nama';
+            var source = featureSourceName(feature);
+            layerCounts[source] = (layerCounts[source] || 0) + 1;
+        });
+
+        layerFilter.innerHTML = '';
+        var allOption = document.createElement('option');
+        allOption.value = 'all';
+        allOption.textContent = 'Semua layer (' + currentGeoJson.features.length + ' fitur)';
+        layerFilter.appendChild(allOption);
+        Object.keys(layerCounts).sort(function(a, b) { return a.localeCompare(b); }).forEach(function(name) {
+            var option = document.createElement('option');
+            option.value = name;
+            option.textContent = name + ' (' + layerCounts[name] + ' fitur)';
+            layerFilter.appendChild(option);
+        });
+        layerFilter.disabled = false;
+        featureSearch.disabled = false;
+        geometryFilter.disabled = false;
+        renderCheckedGeoJson(currentGeoJson, currentIsUtm);
+    }
+
     function handleFile(file) {
         var thisRun = ++parseRunId;
         currentFile = file;
@@ -470,11 +668,20 @@
         currentGeoJson = null;
         currentIsUtm = false;
         btnDirect.disabled = true;
+        layerFilter.innerHTML = '<option value="all">Semua layer</option>';
+        layerFilter.disabled = true;
+        featureSearch.value = '';
+        featureSearch.disabled = true;
+        geometryFilter.value = 'all';
+        geometryFilter.disabled = true;
+        searchResults.innerHTML = '';
+        searchResults.classList.add('d-none');
         resultsList.innerHTML = '';
         submitStatus.innerHTML = '';
         summaryBox.style.display = 'block';
         emptyHint.style.display = 'none';
         previewGroup.clearLayers();
+        highlightGroup.clearLayers();
 
         var name = file.name || '';
         var ext = name.split('.').pop().toLowerCase();
@@ -484,9 +691,7 @@
             file.arrayBuffer().then(function(buf) { return shp(buf); }).then(function(gj) {
                 if (thisRun !== parseRunId) return;
                 var normalized = normalizeData(gj);
-                currentGeoJson = normalized.fc;
-                currentIsUtm = normalized.utm;
-                renderCheckedGeoJson(normalized.fc, normalized.utm);
+                setCurrentGeoJson(normalized);
             }).catch(function(err) {
                 if (thisRun !== parseRunId) return;
                 resultsList.innerHTML = '';
@@ -501,9 +706,7 @@
                     var parsed = JSON.parse(e.target.result);
                     var norm = normalizeData(parsed);
                     if (thisRun !== parseRunId) return;
-                    currentGeoJson = norm.fc;
-                    currentIsUtm = norm.utm;
-                    renderCheckedGeoJson(norm.fc, norm.utm);
+                    setCurrentGeoJson(norm);
                 } catch (err) {
                     if (thisRun !== parseRunId) return;
                     resultsList.innerHTML = '';
@@ -518,6 +721,7 @@
 
     function renderCheckedGeoJson(fc, isUtm) {
         previewGroup.clearLayers();
+        highlightGroup.clearLayers();
         resultsList.innerHTML = '';
         btnDirect.disabled = true;
         addFileNameCheck();
@@ -529,6 +733,8 @@
         var selectedCategory = manualCategory.value;
         var hasCategoryMetadata = fc.features.some(function(feature) { return !!featureCategory(feature); });
         var checkedFeatures = fc.features;
+        var originalIndexes = new Map();
+        fc.features.forEach(function(feature, index) { originalIndexes.set(feature, index); });
         if (selectedCategory !== 'all' && hasCategoryMetadata) {
             checkedFeatures = fc.features.filter(function(feature) { return featureCategory(feature) === selectedCategory; });
             addCheckRow('Pemeriksaan Manual', 'Menampilkan ' + categoryLabel(selectedCategory) + ': ' + checkedFeatures.length + ' dari ' + fc.features.length + ' fitur.', checkedFeatures.length > 0, checkedFeatures.length === 0);
@@ -536,6 +742,29 @@
             addCheckRow('Pemeriksaan Manual', 'Kategori tidak tercantum pada nama layer/atribut. Semua fitur ditampilkan dengan warna ' + categoryLabel(selectedCategory) + '.', true, true);
         } else {
             addCheckRow('Pemeriksaan Manual', 'Semua layer ditampilkan. Pilih kategori untuk memeriksa satu jenis data.', true, false);
+        }
+
+        var selectedLayer = layerFilter.value;
+        if (selectedLayer !== 'all') {
+            checkedFeatures = checkedFeatures.filter(function(feature) { return featureSourceName(feature) === selectedLayer; });
+        }
+        var selectedGeometry = geometryFilter.value;
+        if (selectedGeometry !== 'all') {
+            checkedFeatures = checkedFeatures.filter(function(feature) { return geometryMatches(feature, selectedGeometry); });
+        }
+        var query = featureSearch.value.trim().toLowerCase();
+        var matches = [];
+        checkedFeatures.forEach(function(feature) {
+            var originalIndex = originalIndexes.get(feature);
+            if (featureMatchesSearch(feature, query)) matches.push({ feature: feature, index: originalIndex });
+        });
+        renderFeatureResults(matches, query);
+        checkedFeatures = matches.map(function(match) { return match.feature; });
+        if (!checkedFeatures.length) {
+            addCheckRow('Hasil Pencarian', 'Tidak ada fitur yang sesuai dengan filter saat ini.', false, true);
+            mapBadge.textContent = '0 hasil';
+            btnDirect.disabled = false;
+            return;
         }
 
         var checkedFc = { type: 'FeatureCollection', features: checkedFeatures };
