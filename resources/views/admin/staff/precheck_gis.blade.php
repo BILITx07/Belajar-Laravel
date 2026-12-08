@@ -92,20 +92,6 @@
                     <div class="text-muted small mt-1">Mendukung <code>.geojson</code>, <code>.json</code> (GeoJSON / Esri JSON), dan <code>.zip</code> (Shapefile)</div>
                 </div>
 
-                <div class="form-group mb-3">
-                    <label for="precheckManualCategory" class="font-weight-bold text-dark small mb-1">Pemeriksaan manual</label>
-                    <select id="precheckManualCategory" class="form-control form-control-sm" style="border-radius:8px;">
-                        <option value="all">Semua layer (otomatis)</option>
-                        <option value="baku">DIR Baku</option>
-                        <option value="fungsional">DIR Fungsional</option>
-                        <option value="potensial">DIR Potensial</option>
-                        <option value="bangunan">Bangunan Air</option>
-                        <option value="saluran">Jaringan Saluran</option>
-                        <option value="ws_kapuas">WS Kapuas</option>
-                    </select>
-                    <small class="form-text text-muted">Untuk ZIP berisi beberapa layer, pilih kategori yang ingin diperiksa. Layer dikenali dari nama atau atributnya.</small>
-                </div>
-
                 <div class="form-group mb-2">
                     <label for="precheckLayerFilter" class="font-weight-bold text-dark small mb-1">Layer dalam berkas</label>
                     <select id="precheckLayerFilter" class="form-control form-control-sm" style="border-radius:8px;" disabled>
@@ -190,7 +176,6 @@
     var emptyHint = document.getElementById('precheckEmptyHint');
     var resultsList = document.getElementById('precheckResultsList');
     var mapBadge = document.getElementById('precheckMapBadge');
-    var manualCategory = document.getElementById('precheckManualCategory');
     var layerFilter = document.getElementById('precheckLayerFilter');
     var featureSearch = document.getElementById('precheckFeatureSearch');
     var geometryFilter = document.getElementById('precheckGeometryFilter');
@@ -220,9 +205,6 @@
         if (this.files && this.files[0]) handleFile(this.files[0]);
     });
     btnCancel.addEventListener('click', resetPrecheck);
-    manualCategory.addEventListener('change', function() {
-        if (currentGeoJson) renderCheckedGeoJson(currentGeoJson, currentIsUtm);
-    });
     layerFilter.addEventListener('change', function() {
         if (currentGeoJson) renderCheckedGeoJson(currentGeoJson, currentIsUtm);
     });
@@ -250,7 +232,6 @@
         currentGeoJson = null;
         currentIsUtm = false;
         clearTimeout(searchDebounce);
-        manualCategory.value = 'all';
         layerFilter.innerHTML = '<option value="all">Semua layer</option>';
         layerFilter.disabled = true;
         featureSearch.value = '';
@@ -489,10 +470,6 @@
         return null;
     }
 
-    function categoryLabel(category) {
-        return ({ baku: 'DIR Baku', fungsional: 'DIR Fungsional', potensial: 'DIR Potensial', bangunan: 'Bangunan Air', saluran: 'Jaringan Saluran', ws_kapuas: 'WS Kapuas' })[category] || category;
-    }
-
     function getFeatureProperty(properties, names) {
         var keys = Object.keys(properties || {});
         for (var i = 0; i < names.length; i++) {
@@ -602,7 +579,7 @@
     function showFeatureOnMap(feature) {
         if (!feature) return;
         highlightGroup.clearLayers();
-        var category = featureCategory(feature) || (manualCategory.value === 'all' ? categoryForFile(currentFile, currentGeoJson) : manualCategory.value);
+        var category = featureCategory(feature) || categoryForFile(currentFile, currentGeoJson);
         var style = styleForFeature(feature, categoryStyle(category));
         var selectedLayer = L.geoJSON(feature, {
             style: Object.assign({}, style, { color: '#f59e0b', fillColor: '#f59e0b', fillOpacity: 0.5, weight: 4 }),
@@ -730,19 +707,11 @@
             mapBadge.textContent = '0 Fitur';
             return;
         }
-        var selectedCategory = manualCategory.value;
-        var hasCategoryMetadata = fc.features.some(function(feature) { return !!featureCategory(feature); });
         var checkedFeatures = fc.features;
         var originalIndexes = new Map();
         fc.features.forEach(function(feature, index) { originalIndexes.set(feature, index); });
-        if (selectedCategory !== 'all' && hasCategoryMetadata) {
-            checkedFeatures = fc.features.filter(function(feature) { return featureCategory(feature) === selectedCategory; });
-            addCheckRow('Pemeriksaan Manual', 'Menampilkan ' + categoryLabel(selectedCategory) + ': ' + checkedFeatures.length + ' dari ' + fc.features.length + ' fitur.', checkedFeatures.length > 0, checkedFeatures.length === 0);
-        } else if (selectedCategory !== 'all') {
-            addCheckRow('Pemeriksaan Manual', 'Kategori tidak tercantum pada nama layer/atribut. Semua fitur ditampilkan dengan warna ' + categoryLabel(selectedCategory) + '.', true, true);
-        } else {
-            addCheckRow('Pemeriksaan Manual', 'Semua layer ditampilkan. Pilih kategori untuk memeriksa satu jenis data.', true, false);
-        }
+        var layerCount = new Set(fc.features.map(featureSourceName)).size;
+        addCheckRow('Layer terdeteksi', layerCount + ' layer dalam berkas.', true, false);
 
         var selectedLayer = layerFilter.value;
         if (selectedLayer !== 'all') {
@@ -778,7 +747,7 @@
         addCheckRow('Jumlah & Tipe Geometri', checkedFeatures.length + ' fitur (' + Object.keys(types).join(', ') + ')', true, false);
         addCheckRow('Sistem Koordinat', isUtm ? 'Terdeteksi UTM (Otomatis dikonversi ke WGS84)' : 'WGS84 (Lat/Lng)', true, false);
 
-        var fallbackCategory = selectedCategory === 'all' ? categoryForFile(currentFile, fc) : selectedCategory;
+        var fallbackCategory = categoryForFile(currentFile, fc);
         var fallbackStyle = categoryStyle(fallbackCategory);
         var layer = L.geoJSON(checkedFc, {
             style: function(feature) {
