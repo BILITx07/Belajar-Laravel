@@ -153,8 +153,8 @@ class StaffToolsController extends Controller
             . '<sheetViews><sheetView workbookViewId="0"><pane ySplit="5" topLeftCell="A6" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
             . '<cols><col min="1" max="1" width="7" customWidth="1"/><col min="2" max="2" width="48" customWidth="1"/><col min="3" max="3" width="24" customWidth="1"/><col min="4" max="4" width="16" customWidth="1"/><col min="5" max="5" width="22" customWidth="1"/></cols>'
             . '<sheetData>' . implode('', $rows) . '</sheetData>'
-            . '<mergeCells count="1"><mergeCell ref="A1:E1"/></mergeCells>'
             . '<autoFilter ref="A5:E' . $lastRow . '"/>'
+            . '<mergeCells count="1"><mergeCell ref="A1:E1"/></mergeCells>'
             . '<pageMargins left="0.3" right="0.3" top="0.5" bottom="0.5" header="0.2" footer="0.2"/>'
             . '</worksheet>';
 
