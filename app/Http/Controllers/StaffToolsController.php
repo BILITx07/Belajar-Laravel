@@ -48,7 +48,7 @@ class StaffToolsController extends Controller
     {
         $search = trim((string) $request->input('search', ''));
         $files = $this->filterActiveFiles($this->collectActiveFiles(), $search);
-        $fileName = 'DATA_SPASIAL_AKTIF_BWSK1_' . now()->format('Ymd_His') . '.xlsx';
+        $fileName = 'DATA_SPASIAL_AKTIF_BWSK1_' . now()->format('Ymd_His') . '.xls';
         $tempPath = tempnam(sys_get_temp_dir(), 'sipdira-export-');
 
         if ($tempPath === false) {
@@ -56,7 +56,7 @@ class StaffToolsController extends Controller
         }
 
         try {
-            $this->writeActiveFilesWorkbook($tempPath, $files);
+            $this->writeActiveFilesExcel($tempPath, $files);
         } catch (\Throwable $exception) {
             @unlink($tempPath);
             report($exception);
@@ -66,7 +66,7 @@ class StaffToolsController extends Controller
         ActivityLogger::log('export', 'Mengunduh daftar data spasial aktif (' . count($files) . ' berkas)');
 
         return response()->download($tempPath, $fileName, [
-            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Type' => 'application/vnd.ms-excel; charset=UTF-8',
         ])->deleteFileAfterSend(true);
     }
 
@@ -115,81 +115,49 @@ class StaffToolsController extends Controller
         ));
     }
 
-    private function writeActiveFilesWorkbook(string $path, array $files): void
+    private function writeActiveFilesExcel(string $path, array $files): void
     {
-        $zip = new \ZipArchive();
-        if ($zip->open($path, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
-            throw new \RuntimeException('Tidak dapat membuka paket Excel.');
-        }
+        $escape = static function ($value): string {
+            $value = (string) $value;
+            $value = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $value) ?? '';
+            return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        };
 
-        $columnNames = ['No', 'Nama Berkas', 'Kategori', 'Ukuran', 'Diperbarui'];
-        $rows = [];
-        $rows[] = '<row r="1" ht="30" customHeight="1">' . $this->xlsxCell('A1', 'DATA SPASIAL AKTIF — SIPDIRA BWS KALIMANTAN I', 1) . '</row>';
-        $rows[] = '<row r="2" ht="22" customHeight="1">' . $this->xlsxCell('A2', 'Daftar berkas yang aktif pada tabel Data Spasial' . ($files ? ' • ' . count($files) . ' berkas' : ' • Tidak ada data'), 2) . '</row>';
-        $rows[] = '<row r="3" ht="20" customHeight="1">' . $this->xlsxCell('A3', 'Tanggal ekspor: ' . now()->format('d-m-Y H:i:s'), 2) . '</row>';
-        $rows[] = '<row r="4" ht="8" customHeight="1"></row>';
-
-        $headerRow = 5;
-        $headerCells = '';
-        foreach ($columnNames as $index => $label) {
-            $headerCells .= $this->xlsxCell(chr(65 + $index) . $headerRow, $label, 3);
-        }
-        $rows[] = '<row r="' . $headerRow . '" ht="24" customHeight="1">' . $headerCells . '</row>';
+        $html = "\xEF\xBB\xBF" . '<!DOCTYPE html><html lang="id" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head>'
+            . '<meta charset="UTF-8"><meta http-equiv="Content-Type" content="application/vnd.ms-excel; charset=UTF-8"><meta name="ProgId" content="Excel.Sheet">'
+            . '<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Data Spasial Aktif</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->'
+            . '<style>'
+            . 'body{font-family:Calibri,Arial,sans-serif;color:#0f172a}'
+            . 'table{border-collapse:collapse;width:100%}'
+            . 'th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:middle}'
+            . '.title{background:#10143a;color:#fff;font-size:16pt;font-weight:bold;padding:14px}'
+            . '.meta{color:#64748b;font-size:10pt;border:0;padding:4px 2px}'
+            . '.header th{background:#10143a;color:#fff;font-weight:bold}'
+            . '.even td{background:#f1f5f9}'
+            . '.number{text-align:center;font-weight:bold;width:50px}'
+            . '.file{min-width:340px;font-weight:bold}'
+            .'</style></head><body><table>'
+            . '<colgroup><col style="width:50px"><col style="width:380px"><col style="width:190px"><col style="width:110px"><col style="width:180px"></colgroup>'
+            . '<tr><th class="title" colspan="5">DATA SPASIAL AKTIF — SIPDIRA BWS KALIMANTAN I</th></tr>'
+            . '<tr><td class="meta" colspan="5">Daftar ' . count($files) . ' berkas pada tabel Data Spasial Aktif</td></tr>'
+            . '<tr><td class="meta" colspan="5">Tanggal ekspor: ' . $escape(now()->format('d-m-Y H:i:s')) . '</td></tr>'
+            . '<tr class="header"><th>No</th><th>Nama Berkas</th><th>Kategori</th><th>Ukuran</th><th>Diperbarui</th></tr>';
 
         foreach ($files as $index => $file) {
-            $rowNumber = $headerRow + $index + 1;
-            $style = $index % 2 === 0 ? 4 : 5;
-            $cells = '<c r="A' . $rowNumber . '" s="' . $style . '"><v>' . ($index + 1) . '</v></c>';
-            $cells .= $this->xlsxCell('B' . $rowNumber, $file['name'], $style);
-            $cells .= $this->xlsxCell('C' . $rowNumber, $file['category'], $style);
-            $cells .= $this->xlsxCell('D' . $rowNumber, $file['size_label'], $style);
-            $cells .= $this->xlsxCell('E' . $rowNumber, $file['updated_at'], $style);
-            $rows[] = '<row r="' . $rowNumber . '" ht="21" customHeight="1">' . $cells . '</row>';
+            $rowClass = $index % 2 === 0 ? 'even' : 'odd';
+            $html .= '<tr class="' . $rowClass . '">'
+                . '<td class="number">' . ($index + 1) . '</td>'
+                . '<td class="file">' . $escape($file['name'] ?? '') . '</td>'
+                . '<td>' . $escape($file['category'] ?? '') . '</td>'
+                . '<td>' . $escape($file['size_label'] ?? '') . '</td>'
+                . '<td>' . $escape($file['updated_at'] ?? '') . '</td>'
+                . '</tr>';
         }
 
-        $lastRow = max($headerRow, $headerRow + count($files));
-        $sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-            . '<sheetViews><sheetView workbookViewId="0"><pane ySplit="5" topLeftCell="A6" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
-            . '<cols><col min="1" max="1" width="7" customWidth="1"/><col min="2" max="2" width="48" customWidth="1"/><col min="3" max="3" width="24" customWidth="1"/><col min="4" max="4" width="16" customWidth="1"/><col min="5" max="5" width="22" customWidth="1"/></cols>'
-            . '<sheetData>' . implode('', $rows) . '</sheetData>'
-            . '<autoFilter ref="A5:E' . $lastRow . '"/>'
-            . '<mergeCells count="1"><mergeCell ref="A1:E1"/></mergeCells>'
-            . '<pageMargins left="0.3" right="0.3" top="0.5" bottom="0.5" header="0.2" footer="0.2"/>'
-            . '</worksheet>';
-
-        $styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-            . '<fonts count="4"><font><sz val="10"/><name val="Aptos"/></font><font><b/><sz val="16"/><color rgb="FFFFFFFF"/><name val="Aptos Display"/></font><font><sz val="10"/><color rgb="FF64748B"/><name val="Aptos"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Aptos"/></font></fonts>'
-            . '<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF10143A"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF1F5F9"/><bgColor indexed="64"/></patternFill></fill></fills>'
-            . '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFE2E8F0"/></left><right style="thin"><color rgb="FFE2E8F0"/></right><top style="thin"><color rgb="FFE2E8F0"/></top><bottom style="thin"><color rgb="FFE2E8F0"/></bottom><diagonal/></border></borders>'
-            . '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-            . '<cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="3" fillId="2" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyAlignment="1"><alignment vertical="center"/></xf></cellXfs>'
-            . '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
-
-        $entries = [
-            '[Content_Types].xml' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
-            '_rels/.rels' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
-            'xl/workbook.xml' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Data Spasial Aktif" sheetId="1" r:id="rId1"/></sheets></workbook>',
-            'xl/_rels/workbook.xml.rels' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
-            'xl/styles.xml' => $styles,
-            'xl/worksheets/sheet1.xml' => $sheet,
-        ];
-
-        foreach ($entries as $name => $contents) {
-            if (!$zip->addFromString($name, $contents)) {
-                $zip->close();
-                throw new \RuntimeException('Gagal menulis komponen workbook: ' . $name);
-            }
+        $html .= '</table></body></html>';
+        if (file_put_contents($path, $html, LOCK_EX) === false) {
+            throw new \RuntimeException('Tidak dapat menulis berkas Excel.');
         }
-
-        if (!$zip->close()) throw new \RuntimeException('Gagal menyelesaikan berkas Excel.');
-    }
-
-    private function xlsxCell(string $reference, string $value, int $style): string
-    {
-        $safeValue = htmlspecialchars($value, ENT_XML1 | ENT_QUOTES, 'UTF-8');
-        return '<c r="' . $reference . '" s="' . $style . '" t="inlineStr"><is><t xml:space="preserve">' . $safeValue . '</t></is></c>';
     }
 
     /**
