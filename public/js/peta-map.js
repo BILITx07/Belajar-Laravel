@@ -87,25 +87,14 @@ function getBangunanWeight(z) {
     return 1.8;
 }
 
-/* Sinkronisasi Ukuran Card Popup secara Proporsional Mengikuti Zoom (Murni Skala Vektor) */
+/* Sinkronisasi lebar popup mengikuti zoom agar kartu mengecil saat zoom jauh. */
 function syncMapZoomState() {
     var z = map.getZoom();
     var container = map.getContainer();
     if (!container) return;
 
-    var scale = 1.0;
-    if (z >= 15)      scale = 1.15;
-    else if (z === 14) scale = 1.05;
-    else if (z === 13) scale = 0.96;
-    else if (z === 12) scale = 0.88;
-    else if (z === 11) scale = 0.78;
-    else if (z === 10) scale = 0.68;
-    else if (z === 9)  scale = 0.58;
-    else if (z === 8)  scale = 0.48;
-    else if (z === 7)  scale = 0.40;
-    else              scale = 0.32;
-
-    container.style.setProperty('--popup-zoom-scale', scale);
+    var popupWidth = Math.max(280, Math.min(380, 280 + ((z - 8) * 12.5)));
+    container.style.setProperty('--popup-card-width', Math.round(popupWidth) + 'px');
 
     // Aktifkan mode detail (munculkan simbol ikon pintu air mini pada zoom >= 12)
     if (z >= 12) {
@@ -143,6 +132,7 @@ map.on('zoom', syncMapZoomState);
 map.on('zoomend', function() {
     syncMapZoomState();
     updateDynamicLayerStyles();
+    if (map._popup && map._popup.isOpen()) map._popup.update();
 });
 syncMapZoomState();
 

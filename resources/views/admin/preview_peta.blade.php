@@ -447,8 +447,8 @@
     .leaflet-popup-content {
         margin: 0 !important;
         line-height: 1.35;
-        width: min(380px, calc(100vw - 48px));
-        min-width: min(280px, calc(100vw - 48px));
+        width: min(var(--popup-card-width, 280px), calc(100vw - 48px));
+        min-width: min(260px, calc(100vw - 48px));
         max-width: calc(100vw - 48px);
         box-sizing: border-box;
     }
@@ -1144,6 +1144,16 @@
         zoomControl: true
     });
     window.leafletMap = adminMap;
+
+    function syncAdminPopupWidth() {
+        var width = Math.max(280, Math.min(380, 280 + ((adminMap.getZoom() - 8) * 12.5)));
+        adminMap.getContainer().style.setProperty('--popup-card-width', Math.round(width) + 'px');
+    }
+    syncAdminPopupWidth();
+    adminMap.on('zoomend', function() {
+        syncAdminPopupWidth();
+        if (adminMap._popup && adminMap._popup.isOpen()) adminMap._popup.update();
+    });
 
     // Skala Peta
     L.control.scale({ imperial: false, metric: true, position: 'bottomleft' }).addTo(adminMap);
