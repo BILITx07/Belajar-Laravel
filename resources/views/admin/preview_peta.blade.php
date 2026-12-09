@@ -447,8 +447,10 @@
     .leaflet-popup-content {
         margin: 0 !important;
         line-height: 1.35;
-        min-width: 210px;
-        max-width: 260px;
+        width: min(380px, calc(100vw - 48px));
+        min-width: min(280px, calc(100vw - 48px));
+        max-width: calc(100vw - 48px);
+        box-sizing: border-box;
     }
     .popup-header {
         background: #1d4ed8;
@@ -483,9 +485,11 @@
         color: #ffffff !important;
     }
     .popup-body {
-        padding: 8px 11px;
-        max-height: 180px;
+        padding: 9px 13px;
+        max-height: min(42vh, 360px);
         overflow-y: auto;
+        overflow-x: hidden;
+        overscroll-behavior: contain;
         font-size: 11px;
         background: #ffffff;
     }
@@ -500,6 +504,7 @@
         margin: 0;
         width: 100%;
         border-collapse: collapse;
+        table-layout: fixed;
     }
     .popup-table td {
         padding: 3.5px 2px;
@@ -515,13 +520,18 @@
         font-size: 10.5px;
         text-transform: uppercase;
         letter-spacing: 0.3px;
-        width: 38%;
+        width: 34%;
+        vertical-align: top;
+        overflow-wrap: anywhere;
     }
     .popup-val {
         color: #1e293b;
         font-weight: 500;
         font-size: 11px;
         word-break: break-word;
+        overflow-wrap: anywhere;
+        text-align: left;
+        vertical-align: top;
     }
 
     /* ── STIL TOMBOL HEADER STUDIO PETA (RAPI, PRESISI, NO-WRAP) ── */
@@ -1766,7 +1776,7 @@
                         }
 
                         popupHtml += '</table></div>';
-                        layer.bindPopup(popupHtml, { maxWidth: 320, minWidth: 250 });
+                        layer.bindPopup(popupHtml, { maxWidth: 420, minWidth: 280, autoPanPadding: [24, 24] });
 
                         if (!firstFeatureLayer) {
                             firstFeatureLayer = layer;

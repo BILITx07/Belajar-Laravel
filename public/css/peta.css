@@ -816,11 +816,16 @@ body {
 .leaflet-popup-content {
     margin: 0 !important;
     line-height: 1.4 !important;
+    width: min(360px, calc(100vw - 56px)) !important;
+    max-width: calc(100vw - 56px) !important;
+    box-sizing: border-box;
 }
 
 /* Card Popup Glassmorphism berukuran ideal (265px) */
 .bws-popup-card {
-    width: 265px;
+    width: 100%;
+    max-width: 360px;
+    box-sizing: border-box;
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: rgba(255, 255, 255, 0.85);
     backdrop-filter: blur(20px);
@@ -889,6 +894,9 @@ body {
 
 .bws-popup-body {
     padding: 10px 14px 12px;
+    max-height: min(42vh, 360px);
+    overflow: auto;
+    overscroll-behavior: contain;
     background: rgba(255, 255, 255, 0.75);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
@@ -899,6 +907,8 @@ body {
     width: 100%;
     margin-bottom: 0;
     font-size: 10.5px;
+    table-layout: fixed;
+    border-collapse: collapse;
 }
 
 .bws-popup-table tr {
@@ -912,17 +922,23 @@ body {
 .bws-popup-table th {
     color: #64748b;
     font-weight: 600;
-    padding: 4px 0;
-    width: 36%;
-    white-space: nowrap;
+    padding: 6px 8px 6px 0;
+    width: 34%;
+    white-space: normal;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
 }
 
 .bws-popup-table td {
     color: #0f172a;
     font-weight: 700;
-    padding: 4px 0;
-    text-align: right;
-    white-space: nowrap;
+    padding: 6px 0;
+    text-align: left;
+    white-space: normal;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .bws-popup-footer {

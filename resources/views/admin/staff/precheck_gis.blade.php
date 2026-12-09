@@ -5,6 +5,14 @@
 @push('styles')
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
+    .leaflet-popup-content {
+        width: min(360px, calc(100vw - 48px));
+        max-width: calc(100vw - 48px);
+        margin: 0 !important;
+        box-sizing: border-box;
+    }
+    .leaflet-popup-content strong,
+    .leaflet-popup-content span { overflow-wrap: anywhere; }
     .tool-soft-card {
         background: #ffffff;
         border: 1px solid #e7e5df;

@@ -650,7 +650,7 @@ if (initialFilesToLoad.length > 0) {
                         var lng = center ? center.lng : 0;
 
                         var popupHtml = createModernPopupHtml(title, categoryName, categoryType, fileName, lat, lng, p);
-                        layer.bindPopup(popupHtml, { maxWidth: 320 });
+                        layer.bindPopup(popupHtml, { maxWidth: 420, minWidth: 280, autoPanPadding: [24, 24] });
 
                         if (!firstPopupHtml) {
                             firstPopupHtml = popupHtml;
