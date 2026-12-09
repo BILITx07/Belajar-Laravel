@@ -216,18 +216,6 @@
                                             <i class="fas fa-pen fa-xs"></i>
                                         </button>
 
-                                        @if(strtolower($user->role) === 'admin')
-                                        <button type="button"
-                                                class="btn btn-sm shadow-xs d-inline-flex align-items-center justify-content-center"
-                                                style="width: 32px; height: 32px; border-radius: 8px; background: #fffbeb; color: #b45309; border: 1px solid #fde68a; transition: all 0.18s ease;"
-                                                title="Reset Password Staff"
-                                                data-reset-url="{{ route('users.password.reset', $user) }}"
-                                                data-reset-name="{{ $user->name }}"
-                                                onclick="openResetPasswordModal(this)">
-                                            <i class="fas fa-key fa-xs"></i>
-                                        </button>
-                                        @endif
-
                                         <!-- Tombol Hapus User (Clean Neutral State) -->
                                         @if(Auth::id() !== $user->id)
                                         <button type="button" 
@@ -431,8 +419,12 @@
                             </select>
                         </div>
                         <div class="col-md-6 form-group mb-3">
-                            <label class="font-weight-bold small text-dark mb-1">Ganti Password (Opsional)</label>
-                            <input type="password" name="password" class="form-control" minlength="6" placeholder="Kosongkan jika tak diubah">
+                            <label class="font-weight-bold small text-dark mb-1">Password Baru (Opsional)</label>
+                            <input type="password" name="password" id="editUserPassword" class="form-control" minlength="8" autocomplete="new-password" placeholder="Kosongkan jika tak diubah">
+                        </div>
+                        <div class="col-md-6 form-group mb-3">
+                            <label class="font-weight-bold small text-dark mb-1">Konfirmasi Password Baru</label>
+                            <input type="password" name="password_confirmation" id="editUserPasswordConfirmation" class="form-control" minlength="8" autocomplete="new-password" placeholder="Ulangi password baru">
                         </div>
                     </div>
                 </div>
@@ -441,44 +433,6 @@
                     <button type="button" class="btn btn-light border font-weight-bold btn-sm px-3" data-dismiss="modal" style="border-radius: 6px;">Batal</button>
                     <button type="submit" class="btn text-white font-weight-bold btn-sm px-4 shadow-sm" style="background: #10143a; border-color: #10143a; border-radius: 6px;" onmouseover="this.style.background='#1c2262';" onmouseout="this.style.background='#10143a';">
                         <i class="fas fa-check mr-1 text-warning"></i> Simpan Perubahan
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-<!-- ==========================================
-     MODAL RESET PASSWORD STAFF
-     ========================================== -->
-<div class="modal fade" id="modalResetUserPassword" tabindex="-1" role="dialog" aria-labelledby="modalResetUserPasswordLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 460px;">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 14px; overflow: hidden;">
-            <div class="modal-header text-white py-3 px-4" style="background: linear-gradient(135deg, #0d1033 0%, #161b46 100%); border-bottom: 2px solid #fad605;">
-                <div>
-                    <h5 class="modal-title font-weight-bold text-white mb-1" id="modalResetUserPasswordLabel">Reset Password Staff</h5>
-                    <small class="text-white-50" id="resetUserPasswordName">Atur password baru untuk akun staff.</small>
-                </div>
-                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button>
-            </div>
-            <form id="formResetUserPassword" method="POST" action="#">
-                @csrf
-                @method('PUT')
-                <div class="modal-body p-4">
-                    <div class="form-group mb-3">
-                        <label for="resetStaffPassword" class="font-weight-bold small text-dark">Password Baru</label>
-                        <input type="password" name="password" id="resetStaffPassword" class="form-control" minlength="8" autocomplete="new-password" required>
-                    </div>
-                    <div class="form-group mb-0">
-                        <label for="resetStaffPasswordConfirmation" class="font-weight-bold small text-dark">Konfirmasi Password Baru</label>
-                        <input type="password" name="password_confirmation" id="resetStaffPasswordConfirmation" class="form-control" minlength="8" autocomplete="new-password" required>
-                    </div>
-                    <small class="form-text text-muted mt-2">Password minimal 8 karakter. Password tidak akan ditampilkan kembali setelah disimpan.</small>
-                </div>
-                <div class="modal-footer bg-light border-top py-3 px-4">
-                    <button type="button" class="btn btn-light border btn-sm px-3" data-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-sm text-white font-weight-bold px-4" style="background:#10143a;border-radius:6px;">
-                        <i class="fas fa-key text-warning mr-1"></i> Simpan Password Baru
                     </button>
                 </div>
             </form>
@@ -518,21 +472,14 @@
 
 @push('scripts')
 <script>
-    function openResetPasswordModal(button) {
-        var form = document.getElementById('formResetUserPassword');
-        form.action = button.getAttribute('data-reset-url');
-        document.getElementById('resetUserPasswordName').textContent = 'Akun: ' + (button.getAttribute('data-reset-name') || 'Staff');
-        document.getElementById('resetStaffPassword').value = '';
-        document.getElementById('resetStaffPasswordConfirmation').value = '';
-        $('#modalResetUserPassword').modal('show');
-    }
-
     function openEditUserModal(user) {
         document.getElementById('editUserName').value = user.name || '';
         document.getElementById('editUserUsername').value = user.username || '';
         document.getElementById('editUserEmail').value = user.email || '';
         document.getElementById('editUserPhone').value = user.phone || '';
         document.getElementById('editUserRole').value = user.role || 'admin';
+        document.getElementById('editUserPassword').value = '';
+        document.getElementById('editUserPasswordConfirmation').value = '';
         
         var form = document.getElementById('formEditUser');
         form.action = '/users/' + user.id;

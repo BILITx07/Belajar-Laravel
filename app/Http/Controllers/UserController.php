@@ -102,13 +102,14 @@ class UserController extends Controller
             'email'    => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'phone'    => 'nullable|string|max:30',
             'role'     => 'required|in:superadmin,admin',
-            'password' => 'nullable|string|min:6',
+            'password' => 'nullable|string|min:8|confirmed',
         ], [
             'name.required'   => 'Nama pengguna wajib diisi.',
             'email.required'  => 'Email wajib diisi.',
             'email.unique'    => 'Email sudah terdaftar pada pengguna lain.',
             'username.unique' => 'Username sudah digunakan oleh akun lain.',
-            'password.min'    => 'Password baru minimal harus 6 karakter.',
+            'password.min'    => 'Password baru minimal harus 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
             'role.required'   => 'Role pengguna wajib dipilih.',
             'role.in'         => 'Role pengguna harus Super Admin atau Admin.',
         ]);
