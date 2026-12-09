@@ -453,6 +453,7 @@
         box-sizing: border-box;
     }
     .popup-header {
+        position: relative;
         background: #1d4ed8;
         color: #ffffff;
         padding: 7px 30px 7px 11px;
@@ -475,13 +476,31 @@
         font-family: 'Plus Jakarta Sans', sans-serif;
     }
     .leaflet-popup-close-button {
-        color: rgba(255, 255, 255, 0.85) !important;
-        padding: 6px 9px 0 0 !important;
-        font-size: 16px !important;
-        font-weight: 500 !important;
-        transition: color 0.15s ease !important;
+        display: none !important;
     }
-    .leaflet-popup-close-button:hover {
+    .popup-close-btn {
+        position: absolute;
+        z-index: 2;
+        top: 9px;
+        right: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        border: 1px solid rgba(255, 255, 255, .38);
+        border-radius: 50%;
+        background: rgba(15, 23, 42, .2);
+        color: rgba(255, 255, 255, 0.85) !important;
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1;
+        cursor: pointer;
+        transition: background .15s ease, color .15s ease;
+    }
+    .popup-close-btn:hover {
+        background: rgba(15, 23, 42, .45);
         color: #ffffff !important;
     }
     .popup-body {
@@ -1725,6 +1744,7 @@
                             '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">' +
                                 '<span style="font-size:0.65rem;font-weight:800;letter-spacing:0.6px;background:rgba(255,255,255,0.22);padding:2px 8px;border-radius:999px;color:#fff;"><i class="fas ' + theme.icon + '" style="margin-right:4px;"></i>' + theme.label + '</span>' +
                             '</div>' +
+                            '<button type="button" class="popup-close-btn" onclick="adminMap.closePopup()" aria-label="Tutup kartu peta" title="Tutup">&times;</button>' +
                             '<div style="font-size:0.9rem;font-weight:800;color:#fff;line-height:1.25;">' + cardTitle + '</div>' +
                             '<div style="font-size:0.68rem;color:rgba(255,255,255,0.78);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="' + fileName + '">' + fileName + '</div>' +
                         '</div>';

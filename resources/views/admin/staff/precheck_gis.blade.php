@@ -13,6 +13,32 @@
     }
     .leaflet-popup-content strong,
     .leaflet-popup-content span { overflow-wrap: anywhere; }
+    .leaflet-popup-close-button { display: none !important; }
+    .precheck-feature-popup {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        min-width: 220px;
+        max-width: 340px;
+        color: #0f172a;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+    .precheck-feature-popup-close {
+        flex: 0 0 26px;
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        border: 1px solid #e2e8f0;
+        border-radius: 50%;
+        background: #f8fafc;
+        color: #475569;
+        font-size: 18px;
+        line-height: 1;
+        cursor: pointer;
+    }
+    .precheck-feature-popup-close:hover { background: #e2e8f0; color: #10143a; }
     .tool-soft-card {
         background: #ffffff;
         border: 1px solid #e7e5df;
@@ -600,8 +626,21 @@
             map.fitBounds(bounds, { padding: [45, 45], maxZoom: 16 });
             selectedLayer.eachLayer(function(layer) {
                 if (typeof layer.openPopup === 'function') {
-                    var popup = document.createElement('span');
-                    popup.textContent = featureTitle(feature, 0);
+                    var popup = document.createElement('div');
+                    popup.className = 'precheck-feature-popup';
+                    var popupTitle = document.createElement('span');
+                    popupTitle.textContent = featureTitle(feature, 0);
+                    popup.appendChild(popupTitle);
+                    var popupClose = document.createElement('button');
+                    popupClose.type = 'button';
+                    popupClose.className = 'precheck-feature-popup-close';
+                    popupClose.setAttribute('aria-label', 'Tutup kartu peta');
+                    popupClose.innerHTML = '&times;';
+                    popupClose.addEventListener('click', function(event) {
+                        event.stopPropagation();
+                        map.closePopup();
+                    });
+                    popup.appendChild(popupClose);
                     layer.bindPopup(popup).openPopup();
                 }
             });
