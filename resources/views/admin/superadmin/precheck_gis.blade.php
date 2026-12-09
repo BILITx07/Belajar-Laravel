@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
     .leaflet-popup-content {
-        width: min(360px, calc(100vw - 48px));
+        width: min(var(--popup-card-width, 280px), calc(100vw - 48px));
         max-width: calc(100vw - 48px);
         margin: 0 !important;
         box-sizing: border-box;

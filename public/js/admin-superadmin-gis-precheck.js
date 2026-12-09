@@ -558,6 +558,15 @@
         }
         try {
             map = L.map('superadminPrecheckMap', { preferCanvas: true }).setView([-0.15, 109.85], 7);
+            function syncPopupWidth() {
+                var width = Math.max(280, Math.min(380, 280 + ((map.getZoom() - 8) * 12.5)));
+                map.getContainer().style.setProperty('--popup-card-width', Math.round(width) + 'px');
+            }
+            syncPopupWidth();
+            map.on('zoomend', function () {
+                syncPopupWidth();
+                if (map._popup && map._popup.isOpen()) map._popup.update();
+            });
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
                 attribution: '&copy; OpenStreetMap'

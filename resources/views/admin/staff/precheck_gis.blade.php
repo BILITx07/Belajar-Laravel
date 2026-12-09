@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
     .leaflet-popup-content {
-        width: min(360px, calc(100vw - 48px));
+        width: min(var(--popup-card-width, 280px), calc(100vw - 48px));
         max-width: calc(100vw - 48px);
         margin: 0 !important;
         box-sizing: border-box;
@@ -201,6 +201,15 @@
 
     var map = L.map('precheckMap', { preferCanvas: true }).setView([0.05, 110.2], 7);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
+    function syncPrecheckPopupWidth() {
+        var width = Math.max(280, Math.min(380, 280 + ((map.getZoom() - 8) * 12.5)));
+        map.getContainer().style.setProperty('--popup-card-width', Math.round(width) + 'px');
+    }
+    syncPrecheckPopupWidth();
+    map.on('zoomend', function() {
+        syncPrecheckPopupWidth();
+        if (map._popup && map._popup.isOpen()) map._popup.update();
+    });
     var previewGroup = new L.FeatureGroup().addTo(map);
     var highlightGroup = new L.FeatureGroup().addTo(map);
 
