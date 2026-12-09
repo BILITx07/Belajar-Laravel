@@ -20,11 +20,18 @@
     }
 
     function formatValue(value) {
-        if (value === null || value === undefined || value === '') return '—';
         if (typeof value === 'object') {
             try { return JSON.stringify(value); } catch (error) { return '[Data]'; }
         }
         return String(value);
+    }
+
+    function hasDisplayValue(value) {
+        if (value === null || value === undefined) return false;
+        if (typeof value === 'string') return value.trim() !== '';
+        if (Array.isArray(value)) return value.length > 0;
+        if (typeof value === 'object') return Object.keys(value).length > 0;
+        return true;
     }
 
     function createGisFeaturePopup(feature, options) {
@@ -86,7 +93,9 @@
         card.appendChild(body);
 
         var attributeKeys = Object.keys(properties).filter(function (key) {
-            return key.indexOf('_sipdira_') !== 0 && key.toLowerCase() !== 'style';
+            return key.indexOf('_sipdira_') !== 0 &&
+                key.toLowerCase() !== 'style' &&
+                hasDisplayValue(properties[key]);
         });
         if (!attributeKeys.length) {
             appendText(body, 'div', 'gis-feature-popup-empty', 'Tidak ada atribut pada fitur ini.');
