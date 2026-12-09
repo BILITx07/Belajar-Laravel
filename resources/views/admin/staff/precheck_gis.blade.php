@@ -599,19 +599,37 @@
         return type === 'GeometryCollection';
     }
 
+    function normalizeFeatureSearchText(value) {
+        return String(value || '')
+            .replace(/(^|[^a-z0-9])d[\s._-]*i[\s._-]*r(?=$|[^a-z0-9])/gi, '$1 dir ')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, ' ')
+            .trim();
+    }
+
     function featureMatchesSearch(feature, query) {
         if (!query) return true;
         var properties = feature && feature.properties || {};
-        var values = [featureSourceName(feature)];
+        var searchableParts = [featureSourceName(feature)];
         Object.keys(properties).forEach(function(key) {
             if (key === '_sipdira_source_layer') return;
-            values.push(key);
+            searchableParts.push(key);
             var value = properties[key];
             if (value !== null && value !== undefined) {
-                values.push(typeof value === 'object' ? JSON.stringify(value) : String(value));
+                searchableParts.push(typeof value === 'object' ? JSON.stringify(value) : String(value));
             }
         });
-        return values.some(function(value) { return value.toLowerCase().indexOf(query) !== -1; });
+
+        var searchableTokens = normalizeFeatureSearchText(searchableParts.join(' ')).split(/\s+/).filter(Boolean);
+        var queryTokens = normalizeFeatureSearchText(query).split(/\s+/).filter(Boolean);
+        if (!queryTokens.length) return true;
+
+        return queryTokens.every(function(queryToken) {
+            return searchableTokens.some(function(token) {
+                // DIR harus satu kata utuh agar tidak cocok dengan teks seperti "Bediri".
+                return queryToken === 'dir' ? token === 'dir' : token.indexOf(queryToken) === 0;
+            });
+        });
     }
 
     function renderFeatureResults(matches, query) {
