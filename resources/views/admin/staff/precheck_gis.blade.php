@@ -212,6 +212,12 @@
     });
     var previewGroup = new L.FeatureGroup().addTo(map);
     var highlightGroup = new L.FeatureGroup().addTo(map);
+    var restorePreviewGroupOnPopupClose = false;
+    map.on('popupclose', function() {
+        if (!restorePreviewGroupOnPopupClose) return;
+        restorePreviewGroupOnPopupClose = false;
+        if (currentGeoJson && !map.hasLayer(previewGroup)) previewGroup.addTo(map);
+    });
 
     var dropzone = document.getElementById('precheckDropzone');
     var fileInput = document.getElementById('precheckFileInput');
@@ -640,15 +646,33 @@
         if (!feature) return;
         highlightGroup.clearLayers();
         var category = featureCategory(feature) || categoryForFile(currentFile, currentGeoJson);
-        var style = styleForFeature(feature, categoryStyle(category));
+        var categoryColors = categoryStyle(category);
+        var style = Object.assign({}, styleForFeature(feature, categoryColors), {
+            color: categoryColors.color,
+            fillColor: categoryColors.fillColor
+        });
+        style = Object.assign({}, style, {
+            weight: Math.max(Number(style.weight) || 2, 3),
+            fillOpacity: category === 'saluran' ? 0 : Math.min(0.55, Math.max(Number(style.fillOpacity) || 0.3, 0.3))
+        });
         var selectedLayer = L.geoJSON(feature, {
-            style: Object.assign({}, style, { color: '#f59e0b', fillColor: '#f59e0b', fillOpacity: 0.5, weight: 4 }),
+            style: style,
             pointToLayer: function(item, latlng) {
-                return L.circleMarker(latlng, { radius: 9, color: '#b45309', fillColor: '#f59e0b', fillOpacity: 0.95, weight: 3 });
+                return L.circleMarker(latlng, {
+                    radius: 9,
+                    color: style.color,
+                    fillColor: style.fillColor || style.color,
+                    fillOpacity: style.fillOpacity > 0 ? style.fillOpacity : 0.9,
+                    weight: Math.max(Number(style.weight) || 2, 3)
+                });
             }
         }).addTo(highlightGroup);
         var bounds = selectedLayer.getBounds();
         if (bounds.isValid()) {
+            if (map.hasLayer(previewGroup)) {
+                map.removeLayer(previewGroup);
+                restorePreviewGroupOnPopupClose = true;
+            }
             map.fitBounds(bounds, { padding: [45, 45], maxZoom: 16 });
             selectedLayer.eachLayer(function(layer) {
                 if (typeof layer.openPopup === 'function') {
