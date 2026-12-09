@@ -137,6 +137,27 @@ class UserController extends Controller
             ->with('success', "Data user '{$user->name}' berhasil diperbarui.");
     }
 
+    /** Mengatur password baru untuk akun dari panel Super Admin. */
+    public function resetPassword(Request $request, User $user)
+    {
+        $validated = $request->validate([
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ], [
+            'password.required'  => 'Password baru wajib diisi.',
+            'password.min'       => 'Password baru minimal harus 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
+        ]);
+
+        // Model cast `hashed` mengenkripsi password saat disimpan.
+        $user->password = $validated['password'];
+        $user->setRememberToken(null);
+        $user->save();
+
+        return redirect()
+            ->route('users.index')
+            ->with('success', "Password akun '{$user->name}' berhasil direset.");
+    }
+
     /**
      * Menghapus pengguna
      */
