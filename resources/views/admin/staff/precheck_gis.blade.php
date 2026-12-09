@@ -263,7 +263,8 @@
     searchResults.addEventListener('click', function(event) {
         var button = event.target.closest('[data-feature-index]');
         if (!button || !currentGeoJson) return;
-        showFeatureOnMap(currentGeoJson.features[Number(button.dataset.featureIndex)]);
+        var featureIndex = Number(button.dataset.featureIndex);
+        showFeatureOnMap(currentGeoJson.features[featureIndex], featureIndex);
         searchResults.querySelectorAll('.precheck-search-result').forEach(function(item) { item.classList.remove('active'); });
         button.classList.add('active');
     });
@@ -563,8 +564,24 @@
 
     function featureTitle(feature, index) {
         var properties = feature && feature.properties || {};
-        var value = getFeatureProperty(properties, ['NAMOBJ', 'Nama', 'Name', 'Nomenklatu', 'Nm_Dat_Das', 'Nama_Bangunan', 'OBJECTID', 'FID', 'ID']);
-        return value !== null && String(value).trim() !== '' ? String(value) : 'Fitur ' + (index + 1);
+        var value = getFeatureProperty(properties, [
+            'D_I_R', 'DIR', 'NAMA_DIR', 'NAMA_DAERAH_IRIGASI', 'NAMA_IRIGASI',
+            'NAMOBJ', 'NAMA_OBJEK', 'Nama', 'Name', 'Nomenklatur', 'Nomenklatu',
+            'Nm_Dat_Das', 'Nama_Bangunan'
+        ]);
+        if (value !== null && String(value).trim() !== '') return String(value).trim();
+
+        var sourceName = featureSourceName(feature).split('/').pop();
+        var readableSource = String(sourceName || '')
+            .replace(/\.(geojson|json)$/i, '')
+            .replace(/_+OVERLAP.*$/i, '')
+            .replace(/^(Baku|Fungsional|Potensial|Bangunan|Saluran)_/i, '')
+            .replace(/[_-]+/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+        if (readableSource && !/^(layer|geojson|tanpa nama)$/i.test(readableSource)) return readableSource;
+
+        return 'Objek Peta ' + (index + 1);
     }
 
     function geometryMatches(feature, filter) {
@@ -619,7 +636,7 @@
         });
     }
 
-    function showFeatureOnMap(feature) {
+    function showFeatureOnMap(feature, featureIndex) {
         if (!feature) return;
         highlightGroup.clearLayers();
         var category = featureCategory(feature) || categoryForFile(currentFile, currentGeoJson);
@@ -638,7 +655,7 @@
                     var popup = document.createElement('div');
                     popup.className = 'precheck-feature-popup';
                     var popupTitle = document.createElement('span');
-                    popupTitle.textContent = featureTitle(feature, 0);
+                    popupTitle.textContent = featureTitle(feature, Number.isInteger(featureIndex) ? featureIndex : 0);
                     popup.appendChild(popupTitle);
                     var popupClose = document.createElement('button');
                     popupClose.type = 'button';
