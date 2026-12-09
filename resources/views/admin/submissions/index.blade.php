@@ -63,6 +63,56 @@
 }
 .filter-pill:hover { background: #fff; border-color: #10143a; color: #10143a; }
 .filter-pill.active { background: #10143a; color: #fff; border-color: #10143a; }
+
+/* Header upload bernuansa PU navy dengan aksen gold dan cahaya halus. */
+.submission-page-heading {
+    background:
+        radial-gradient(circle at 88% 18%, rgba(59, 130, 246, .28), transparent 28%),
+        radial-gradient(circle at 72% 115%, rgba(250, 214, 5, .16), transparent 32%),
+        linear-gradient(125deg, #080d2b 0%, #10143a 52%, #1c2a68 100%);
+    border-color: rgba(117, 143, 214, .35);
+    box-shadow: 0 12px 30px rgba(16, 20, 58, .18);
+    isolation: isolate;
+}
+.submission-page-heading::before {
+    background: linear-gradient(180deg, #fad605, #f59e0b);
+    width: 5px;
+}
+.submission-page-heading::after {
+    position: absolute;
+    z-index: -1;
+    top: -92px;
+    right: 9%;
+    width: 230px;
+    height: 230px;
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(96, 165, 250, .16), transparent 68%);
+    content: "";
+    pointer-events: none;
+}
+.submission-page-heading .admin-page-heading-eyebrow { color: #fbbf24; }
+.submission-page-heading .admin-page-heading-title { color: #fff; }
+.submission-page-heading .admin-page-heading-description { color: #d8e2f5; }
+.submission-page-heading .btn-upload-new {
+    background: linear-gradient(135deg, #facc15, #f59e0b);
+    box-shadow: 0 7px 16px rgba(245, 158, 11, .22);
+    color: #10143a;
+}
+.submission-page-heading .btn-upload-new:hover {
+    background: linear-gradient(135deg, #fde047, #fbbf24);
+    color: #10143a;
+}
+.submission-page-heading .btn-upload-new[style*="background:#1d4ed8"] {
+    background: rgba(255, 255, 255, .13) !important;
+    border: 1px solid rgba(255, 255, 255, .3);
+    box-shadow: none;
+    color: #fff;
+}
+.submission-page-heading .btn-upload-new[style*="background:#1d4ed8"]:hover {
+    background: rgba(255, 255, 255, .22) !important;
+    color: #fff;
+}
 </style>
 @endpush
 
@@ -90,7 +140,7 @@
     </div>
     @endif
 
-    <section class="admin-page-heading" aria-labelledby="adminPageTitle">
+    <section class="admin-page-heading submission-page-heading" aria-labelledby="adminPageTitle">
         <div class="admin-page-heading-main">
             <div class="admin-page-heading-copy">
                 <div class="admin-page-heading-eyebrow">
