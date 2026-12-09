@@ -520,23 +520,14 @@
                     });
                 },
                 onEachFeature: function (feature, leafletLayer) {
-                    var properties = feature.properties || {};
-                    var title = properties.NAMOBJ || properties.Name || properties.Nomenklatu || layer.name;
-                    var popup = document.createElement('div');
-                    popup.className = 'precheck-feature-popup';
-                    var popupTitle = document.createElement('span');
-                    popupTitle.textContent = String(title);
-                    popup.appendChild(popupTitle);
-                    var popupClose = document.createElement('button');
-                    popupClose.type = 'button';
-                    popupClose.className = 'precheck-feature-popup-close';
-                    popupClose.setAttribute('aria-label', 'Tutup kartu peta');
-                    popupClose.innerHTML = '&times;';
-                    popupClose.addEventListener('click', function (event) {
-                        event.stopPropagation();
-                        map.closePopup();
+                    var popup = window.createGisFeaturePopup(feature, {
+                        title: '',
+                        source: layer.name,
+                        category: categoryForLayer(layer),
+                        onClose: function () {
+                            if (map) map.closePopup();
+                        }
                     });
-                    popup.appendChild(popupClose);
                     leafletLayer.bindPopup(popup);
                 }
             }).addTo(previewLayer);

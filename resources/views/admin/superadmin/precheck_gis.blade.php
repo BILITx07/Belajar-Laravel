@@ -4,6 +4,7 @@
 
 @push('styles')
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="{{ asset('css/gis-feature-popup.css') }}?v={{ filemtime(public_path('css/gis-feature-popup.css')) }}">
 <style>
     .leaflet-popup-content {
         width: min(var(--popup-card-width, 280px), calc(100vw - 48px));
@@ -14,31 +15,6 @@
     .leaflet-popup-content strong,
     .leaflet-popup-content span { overflow-wrap: anywhere; }
     .leaflet-popup-close-button { display: none !important; }
-    .precheck-feature-popup {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 12px;
-        min-width: 220px;
-        max-width: 340px;
-        color: #0f172a;
-        font-weight: 700;
-        overflow-wrap: anywhere;
-    }
-    .precheck-feature-popup-close {
-        flex: 0 0 26px;
-        width: 26px;
-        height: 26px;
-        padding: 0;
-        border: 1px solid #e2e8f0;
-        border-radius: 50%;
-        background: #f8fafc;
-        color: #475569;
-        font-size: 18px;
-        line-height: 1;
-        cursor: pointer;
-    }
-    .precheck-feature-popup-close:hover { background: #e2e8f0; color: #10143a; }
     #superadminGisPrecheck {
         --precheck-navy: #10143a;
         --precheck-muted: #64748b;
@@ -243,6 +219,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.0/proj4.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://unpkg.com/shpjs@4.0.4/dist/shp.min.js"></script>
+<script src="{{ asset('js/gis-feature-popup.js') }}?v={{ filemtime(public_path('js/gis-feature-popup.js')) }}"></script>
 <script src="{{ asset('js/admin-superadmin-gis-precheck.js') }}?v={{ filemtime(public_path('js/admin-superadmin-gis-precheck.js')) }}"
         onerror="document.getElementById('superadminPrecheckMapBadge').textContent='Skrip peta gagal dimuat';document.getElementById('superadminPrecheckMapNote').textContent='Muat ulang halaman. Jika tetap gagal, periksa koneksi ke server.'"></script>
 @endpush
