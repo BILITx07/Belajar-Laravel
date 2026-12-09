@@ -1145,16 +1145,6 @@
     });
     window.leafletMap = adminMap;
 
-    function syncAdminPopupWidth() {
-        var width = Math.max(280, Math.min(380, 280 + ((adminMap.getZoom() - 8) * 12.5)));
-        adminMap.getContainer().style.setProperty('--popup-card-width', Math.round(width) + 'px');
-    }
-    syncAdminPopupWidth();
-    adminMap.on('zoomend', function() {
-        syncAdminPopupWidth();
-        if (adminMap._popup && adminMap._popup.isOpen()) adminMap._popup.update();
-    });
-
     // Skala Peta
     L.control.scale({ imperial: false, metric: true, position: 'bottomleft' }).addTo(adminMap);
 
@@ -1457,38 +1447,20 @@
         var z = adminMap.getZoom();
         var zEl = document.getElementById('zoomLevelDisplay');
         if (zEl) zEl.innerText = z + 'x';
-
-        var scale = 1.0;
-        if (z <= 6) {
-            scale = 0.65;
-        } else if (z <= 8) {
-            scale = 0.74;
-        } else if (z <= 10) {
-            scale = 0.84;
-        } else if (z <= 12) {
-            scale = 0.94;
-        } else {
-            scale = 1.0;
-        }
-
-        var wrappers = document.querySelectorAll('.leaflet-popup-content-wrapper');
-        wrappers.forEach(function(el) {
-            el.style.transform = 'scale(' + scale + ')';
-        });
-        var tips = document.querySelectorAll('.leaflet-popup-tip-container');
-        tips.forEach(function(el) {
-            el.style.transform = 'scale(' + scale + ')';
-        });
+        var width = Math.max(280, Math.min(380, 280 + ((z - 8) * 12.5)));
+        adminMap.getContainer().style.setProperty('--popup-card-width', Math.round(width) + 'px');
     }
 
     adminMap.on('zoom', updatePopupScale);
     adminMap.on('zoomend', function() {
         updatePopupScale();
         updateAllLayerStylesByZoom();
+        if (adminMap._popup && adminMap._popup.isOpen()) adminMap._popup.update();
     });
     adminMap.on('popupopen', function() {
         setTimeout(updatePopupScale, 20);
     });
+    updatePopupScale();
 
     // ── Toggle Section Panel Layer (expand/collapse) ──
     function toggleLayerSection(titleEl, bodyId) {
@@ -1501,6 +1473,10 @@
 
     // ── Toggle Semua Layer per Kategori (dari Panel) ──
     function toggleCategoryLayer(cat, show) {
+        if (layerVisibilityBeforeFileSelection) {
+            adminMap.closePopup();
+            restoreLayerVisibilityAfterFileSelection();
+        }
         for (var fName in layerCollection) {
             if (!layerCollection.hasOwnProperty(fName)) continue;
             // Cari kategori dari fileDataList
@@ -1546,6 +1522,30 @@
     var layerCollection = {};
     var fileDataList = {!! json_encode($allFiles) !!};
     var nimbulCount = 0;
+    var layerVisibilityBeforeFileSelection = null;
+
+    function updateActiveLayerCount() {
+        nimbulCount = Object.keys(layerCollection).filter(function(fileName) {
+            var entry = layerCollection[fileName];
+            return entry && adminMap.hasLayer(entry.layer);
+        }).length;
+        updateNimbulCounter();
+    }
+
+    function restoreLayerVisibilityAfterFileSelection() {
+        if (!layerVisibilityBeforeFileSelection) return;
+        var previousVisibility = layerVisibilityBeforeFileSelection;
+        layerVisibilityBeforeFileSelection = null;
+        Object.keys(previousVisibility).forEach(function(fileName) {
+            var entry = layerCollection[fileName];
+            if (!entry) return;
+            if (previousVisibility[fileName] && !adminMap.hasLayer(entry.layer)) adminMap.addLayer(entry.layer);
+            else if (!previousVisibility[fileName] && adminMap.hasLayer(entry.layer)) adminMap.removeLayer(entry.layer);
+        });
+        updateActiveLayerCount();
+    }
+
+    adminMap.on('popupclose', restoreLayerVisibilityAfterFileSelection);
     window._pendingHighlightFile = new URLSearchParams(window.location.search).get('highlight');
 
     // Palet Warna Kategori (Adaptif sesuai level Zoom agar peta dasar tetap terbaca rapi saat zoom in)
@@ -1831,8 +1831,13 @@
                 // Saluran dan bangunan air aktifkan manual agar peta awal tidak terlalu padat.
                 var isDefaultActive = ['baku', 'fungsional', 'potensial'].indexOf(category) !== -1;
                 if (isDefaultActive) {
-                    adminMap.addLayer(geoLayer);
-                    nimbulCount++;
+                    if (layerVisibilityBeforeFileSelection) {
+                        // Pertahankan keadaan normal saat isolasi file sedang aktif.
+                        layerVisibilityBeforeFileSelection[fileName] = true;
+                    } else {
+                        adminMap.addLayer(geoLayer);
+                        nimbulCount++;
+                    }
                 }
 
                 layerCollection[fileName] = {
@@ -1876,6 +1881,10 @@
 
     // Toggle Muncul / Sembunyikan Layer
     function toggleLayer(fileName, checked) {
+        if (layerVisibilityBeforeFileSelection) {
+            adminMap.closePopup();
+            restoreLayerVisibilityAfterFileSelection();
+        }
         var card = document.querySelector('[data-filename="' + fileName + '"]');
         if (card) {
             if (checked) card.classList.remove('inactive');
@@ -1903,16 +1912,31 @@
             return;
         }
 
+        if (layerVisibilityBeforeFileSelection) {
+            adminMap.closePopup();
+            restoreLayerVisibilityAfterFileSelection();
+        }
+
         // 0. Bersihkan layer sementara sebelumnya jika kategorinya TIDAK dicentang di panel
         cleanupTemporaryPreviewLayers(fileName);
         activePreviewFileName = fileName;
 
+        // Simpan visibilitas checkbox, lalu isolasi file terpilih agar poligon DIR kategori
+        // lain dengan nama sama tidak menumpuk di atasnya.
+        layerVisibilityBeforeFileSelection = {};
+        Object.keys(layerCollection).forEach(function(layerFileName) {
+            var layerEntry = layerCollection[layerFileName];
+            layerVisibilityBeforeFileSelection[layerFileName] = adminMap.hasLayer(layerEntry.layer);
+            if (layerFileName !== fileName && adminMap.hasLayer(layerEntry.layer)) {
+                adminMap.removeLayer(layerEntry.layer);
+            }
+        });
+
         // 1. Jika layer belum aktif di peta, aktifkan otomatis
         if (!adminMap.hasLayer(entry.layer)) {
             adminMap.addLayer(entry.layer);
-            nimbulCount++;
-            updateNimbulCounter();
         }
+        updateActiveLayerCount();
 
         // 2. Beri efek seleksi aktif di card sidebar
         document.querySelectorAll('.studio-file-card').forEach(function(c) {
