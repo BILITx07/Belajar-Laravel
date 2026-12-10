@@ -1,0 +1,195 @@
+<div id="sipdira-profile-preview" class="viz-carousel" aria-label="Pilihan desain halaman Profil Akun" data-previous-label="Sebelumnya" data-next-label="Berikutnya">
+  <section data-variant="Dua panel" aria-label="Desain profil dua panel">
+    <style>
+    #sipdira-profile-preview {
+      --p-page: light-dark(#f4f6f9, #0d1321);
+      --p-surface: light-dark(#ffffff, #171f30);
+      --p-surface-soft: light-dark(#f8fafc, #202a3c);
+      --p-text: light-dark(#172033, #f1f5f9);
+      --p-muted: light-dark(#64748b, #a8b3c6);
+      --p-line: light-dark(#e2e8f0, #344155);
+      --p-navy: light-dark(#10143a, #303971);
+      --p-blue: light-dark(#2854d8, #7e9cff);
+      --p-green: light-dark(#059669, #34d399);
+      color-scheme: light dark;
+      color: var(--p-text);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+    #sipdira-profile-preview .profile-window { display: grid; grid-template-columns: 70px minmax(0, 1fr); min-height: 650px; background: var(--p-page); border-radius: 16px; overflow: hidden; }
+    #sipdira-profile-preview .profile-rail { display: flex; flex-direction: column; align-items: center; gap: 11px; padding: 18px 9px; background: var(--p-surface); border-right: 1px solid var(--p-line); }
+    #sipdira-profile-preview .brand-mark { display: grid; place-items: center; width: 38px; height: 42px; margin-bottom: 13px; border-radius: 9px; background: #fad605; color: #10143a; font-size: 16px; font-weight: 800; }
+    #sipdira-profile-preview .rail-icon { display: grid; place-items: center; width: 40px; height: 40px; color: var(--p-muted); border-radius: 11px; }
+    #sipdira-profile-preview .rail-icon.active { background: var(--p-navy); color: #fff; }
+    #sipdira-profile-preview .rail-icon i { width: 17px; height: 17px; }
+    #sipdira-profile-preview .rail-spacer { flex: 1; }
+    #sipdira-profile-preview .profile-main { min-width: 0; padding: 16px clamp(16px, 3vw, 34px) 30px; }
+    #sipdira-profile-preview .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 10px 16px; background: var(--p-surface); border: 1px solid var(--p-line); border-radius: 15px; }
+    #sipdira-profile-preview .crumb { color: var(--p-muted); font-size: 12px; font-weight: 600; }
+    #sipdira-profile-preview .crumb strong { color: var(--p-text); }
+    #sipdira-profile-preview .top-actions { display: flex; align-items: center; gap: 12px; color: var(--p-muted); font-size: 11px; }
+    #sipdira-profile-preview .top-actions i { width: 16px; height: 16px; }
+    #sipdira-profile-preview .admin-pill { display: flex; align-items: center; gap: 8px; padding: 5px 11px 5px 5px; border: 1px solid var(--p-line); border-radius: 999px; color: #b45309; font-size: 12px; font-weight: 700; }
+    #sipdira-profile-preview .mini-avatar { display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid #fad605; border-radius: 50%; background: var(--p-surface-soft); color: var(--p-blue); font-weight: 700; }
+    #sipdira-profile-preview .page-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 24px 0 19px; }
+    #sipdira-profile-preview h1 { margin: 0; color: var(--p-text); font-size: clamp(20px, 2.1vw, 25px); line-height: 1.25; font-weight: 700; }
+    #sipdira-profile-preview .subheading { margin-top: 5px; color: var(--p-muted); font-size: 12px; line-height: 1.55; }
+    #sipdira-profile-preview .back-button { flex: 0 0 auto; padding: 9px 13px; border: 1px solid var(--p-line); border-radius: 999px; color: var(--p-text); background: var(--p-surface); font: inherit; font-size: 11px; font-weight: 600; }
+    #sipdira-profile-preview .content-grid { display: grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1.18fr); gap: 18px; align-items: start; }
+    #sipdira-profile-preview .panel { min-width: 0; background: var(--p-surface); border: 1px solid var(--p-line); border-radius: 15px; box-shadow: 0 3px 12px rgba(15, 23, 42, .035); }
+    #sipdira-profile-preview .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 15px 18px; border-bottom: 1px solid var(--p-line); }
+    #sipdira-profile-preview .panel-title { display: flex; align-items: center; gap: 9px; color: var(--p-text); font-size: 14px; font-weight: 700; }
+    #sipdira-profile-preview .panel-title i { width: 17px; height: 17px; color: var(--p-blue); }
+    #sipdira-profile-preview .tag { padding: 5px 8px; border: 1px solid var(--p-line); border-radius: 7px; color: var(--p-muted); background: var(--p-surface-soft); font-size: 10px; font-weight: 600; }
+    #sipdira-profile-preview .panel-body { padding: 18px; }
+    #sipdira-profile-preview .identity { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; padding: 14px; background: var(--p-surface-soft); border-radius: 12px; }
+    #sipdira-profile-preview .avatar { display: grid; place-items: center; flex: 0 0 auto; width: 62px; height: 62px; border: 3px solid #fad605; border-radius: 50%; background: var(--p-surface); color: var(--p-blue); font-size: 21px; font-weight: 700; }
+    #sipdira-profile-preview .identity-name { color: var(--p-text); font-size: 15px; font-weight: 700; }
+    #sipdira-profile-preview .identity-email { margin-top: 3px; color: var(--p-muted); font-size: 11px; }
+    #sipdira-profile-preview .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    #sipdira-profile-preview .badge-role, #sipdira-profile-preview .badge-status { padding: 4px 8px; border-radius: 999px; font-size: 10px; font-weight: 600; }
+    #sipdira-profile-preview .badge-role { color: var(--p-blue); background: light-dark(#eff6ff, #1e3158); }
+    #sipdira-profile-preview .badge-status { color: var(--p-green); background: light-dark(#ecfdf5, #163c35); }
+    #sipdira-profile-preview .field { margin-top: 13px; }
+    #sipdira-profile-preview .field label { display: block; margin-bottom: 6px; color: var(--p-text); font-size: 11px; font-weight: 600; }
+    #sipdira-profile-preview .field input { box-sizing: border-box; width: 100%; height: 41px; padding: 0 12px; border: 1px solid var(--p-line); border-radius: 8px; outline: none; color: var(--p-text); background: var(--p-surface); font: inherit; font-size: 12px; }
+    #sipdira-profile-preview .field input::placeholder { color: var(--p-muted); }
+    #sipdira-profile-preview .section-divider { display: flex; align-items: center; gap: 8px; margin: 20px 0 9px; color: var(--p-text); font-size: 12px; font-weight: 700; }
+    #sipdira-profile-preview .section-divider i { width: 15px; height: 15px; color: var(--p-blue); }
+    #sipdira-profile-preview .helper { margin-top: 5px; color: var(--p-muted); font-size: 10px; line-height: 1.5; }
+    #sipdira-profile-preview .action { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 42px; margin-top: 14px; border: 0; border-radius: 9px; color: #fff; background: var(--p-blue); font: inherit; font-size: 12px; font-weight: 700; }
+    #sipdira-profile-preview .action i { width: 15px; height: 15px; }
+    #sipdira-profile-preview .email-note { padding: 10px 12px; border-left: 3px solid var(--p-blue); border-radius: 5px; color: var(--p-muted); background: var(--p-surface-soft); font-size: 10px; line-height: 1.5; }
+    #sipdira-profile-preview .security-intro { margin: 0 0 15px; padding-bottom: 13px; border-bottom: 1px solid var(--p-line); color: var(--p-muted); font-size: 11px; line-height: 1.6; }
+    #sipdira-profile-preview .password-field { position: relative; }
+    #sipdira-profile-preview .password-field input { padding-right: 39px; }
+    #sipdira-profile-preview .eye { position: absolute; top: 30px; right: 11px; color: var(--p-muted); }
+    #sipdira-profile-preview .eye i { width: 15px; height: 15px; }
+    #sipdira-profile-preview .strength { display: flex; gap: 5px; margin-top: 8px; }
+    #sipdira-profile-preview .strength span { height: 4px; flex: 1; border-radius: 99px; background: var(--p-line); }
+    #sipdira-profile-preview .strength span:first-child { background: var(--p-green); }
+    #sipdira-profile-preview .security-tip { display: flex; gap: 9px; margin-top: 18px; padding: 11px 12px; border-radius: 9px; color: var(--p-muted); background: var(--p-surface-soft); font-size: 10px; line-height: 1.5; }
+    #sipdira-profile-preview .security-tip i { width: 15px; height: 15px; flex: 0 0 auto; color: var(--p-green); }
+    #sipdira-profile-preview .single-column { max-width: 850px; margin: 0 auto; }
+    #sipdira-profile-preview .summary-strip { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; padding: 15px 18px; background: var(--p-surface); border: 1px solid var(--p-line); border-radius: 14px; }
+    #sipdira-profile-preview .summary-left { display: flex; align-items: center; gap: 13px; min-width: 0; }
+    #sipdira-profile-preview .compact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    #sipdira-profile-preview .compact-grid .panel-body { padding: 16px; }
+    #sipdira-profile-preview .compact-grid .panel-head { padding: 13px 16px; }
+    @media (max-width: 760px) {
+      #sipdira-profile-preview .profile-window { grid-template-columns: 50px minmax(0, 1fr); }
+      #sipdira-profile-preview .profile-rail { padding-inline: 5px; }
+      #sipdira-profile-preview .rail-icon { width: 36px; height: 36px; }
+      #sipdira-profile-preview .content-grid, #sipdira-profile-preview .compact-grid { grid-template-columns: 1fr; }
+      #sipdira-profile-preview .page-heading { align-items: flex-start; flex-direction: column; }
+      #sipdira-profile-preview .back-button { align-self: flex-start; }
+      #sipdira-profile-preview .top-actions .clock { display: none; }
+    }
+    @media (max-width: 420px) {
+      #sipdira-profile-preview .profile-main { padding-inline: 10px; }
+      #sipdira-profile-preview .topbar { padding-inline: 10px; }
+      #sipdira-profile-preview .panel-body { padding: 13px; }
+      #sipdira-profile-preview .identity { align-items: flex-start; }
+      #sipdira-profile-preview .summary-strip { align-items: flex-start; flex-direction: column; }
+    }
+    </style>
+    <div id="account-layout-two" class="profile-window">
+      <aside class="profile-rail" aria-label="Navigasi SIPDIRA">
+        <div class="brand-mark">PU</div>
+        <div class="rail-icon"><i data-lucide="layout-dashboard" aria-hidden="true"></i></div>
+        <div class="rail-icon"><i data-lucide="map" aria-hidden="true"></i></div>
+        <div class="rail-icon"><i data-lucide="layers" aria-hidden="true"></i></div>
+        <div class="rail-icon"><i data-lucide="flask-conical" aria-hidden="true"></i></div>
+        <div class="rail-icon"><i data-lucide="shield" aria-hidden="true"></i></div>
+        <div class="rail-spacer"></div>
+        <div class="rail-icon active"><i data-lucide="settings" aria-hidden="true"></i></div>
+        <div class="rail-icon"><i data-lucide="log-out" aria-hidden="true"></i></div>
+      </aside>
+      <main class="profile-main">
+        <header class="topbar">
+          <div class="crumb"><strong>SIPDIRA</strong>　/　Pengaturan Akun</div>
+          <div class="top-actions"><span class="clock">11:18 WIB　·　Senin, 7 Desember 2026</span><i data-lucide="maximize" aria-hidden="true"></i><i data-lucide="bell" aria-hidden="true"></i><div class="admin-pill"><span class="mini-avatar">A</span>Admin</div></div>
+        </header>
+        <div class="page-heading">
+          <div><h1>Profil &amp; Keamanan Akun</h1><p class="subheading">Kelola identitas, email, dan keamanan akun WebGIS Anda.</p></div>
+          <button type="button" class="back-button">←　Kembali ke Dashboard</button>
+        </div>
+        <div class="content-grid">
+          <section class="panel" aria-label="Informasi akun">
+            <div class="panel-head"><div class="panel-title"><i data-lucide="contact-round" aria-hidden="true"></i>Informasi Akun</div><span class="tag">Profil pribadi</span></div>
+            <div class="panel-body">
+              <div class="identity"><div class="avatar">A</div><div><div class="identity-name">Admin</div><div class="identity-email">din***@gmail.com</div><div class="badges"><span class="badge-role">◆ Super Admin</span><span class="badge-status">● Akun aktif</span></div></div></div>
+              <div class="field"><label>Nama lengkap <span style="color:#dc2626">*</span></label><input value="Admin" aria-label="Nama lengkap"></div>
+              <button type="button" class="action"><i data-lucide="save" aria-hidden="true"></i>Simpan perubahan profil</button>
+              <div class="section-divider"><i data-lucide="mail" aria-hidden="true"></i>Email terdaftar</div>
+              <div class="email-note">Email saat ini <strong>din***@gmail.com</strong>. Email baru aktif setelah kode verifikasi berhasil dikonfirmasi.</div>
+              <div class="field"><label>Email baru</label><input placeholder="nama@instansi.go.id" aria-label="Email baru"></div>
+              <div class="field"><label>Password saat ini</label><input type="password" value="••••••••••" aria-label="Password saat ini"></div>
+              <button type="button" class="action" style="color:var(--p-blue);background:transparent;border:1px solid var(--p-blue)"><i data-lucide="send" aria-hidden="true"></i>Kirim kode verifikasi</button>
+            </div>
+          </section>
+          <section class="panel" aria-label="Keamanan dan kata sandi">
+            <div class="panel-head"><div class="panel-title"><i data-lucide="key-round" aria-hidden="true"></i>Keamanan &amp; Kata Sandi</div><span class="tag">Proteksi akun</span></div>
+            <div class="panel-body">
+              <p class="security-intro">Perbarui kata sandi secara berkala. Gunakan minimal 8 karakter dengan kombinasi huruf, angka, atau simbol.</p>
+              <div class="field password-field"><label>Password saat ini <span style="color:#dc2626">*</span></label><input placeholder="Masukkan kata sandi saat ini" aria-label="Password saat ini"><span class="eye"><i data-lucide="eye" aria-hidden="true"></i></span></div>
+              <div class="field password-field"><label>Password baru <span style="color:#dc2626">*</span></label><input placeholder="Minimal 8 karakter" aria-label="Password baru"><span class="eye"><i data-lucide="eye" aria-hidden="true"></i></span><div class="strength" aria-label="Indikator kekuatan password"><span></span><span></span><span></span><span></span></div><div class="helper">Kekuatan kata sandi akan terlihat setelah Anda mulai mengetik.</div></div>
+              <div class="field password-field"><label>Konfirmasi password baru <span style="color:#dc2626">*</span></label><input placeholder="Ketik ulang password baru" aria-label="Konfirmasi password baru"><span class="eye"><i data-lucide="eye" aria-hidden="true"></i></span></div>
+              <button type="button" class="action"><i data-lucide="key-round" aria-hidden="true"></i>Perbarui kata sandi</button>
+              <div class="security-tip"><i data-lucide="shield-check" aria-hidden="true"></i><span>Jangan gunakan kata sandi yang sama dengan akun lain. Perubahan kata sandi berlaku setelah disimpan.</span></div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+    <script>
+      const twoPanel = document.getElementById('account-layout-two');
+      const twoPanelState = { accent: '#2854d8' };
+      function renderTwoPanel() { twoPanel.style.setProperty('--p-blue', twoPanelState.accent); }
+      renderTwoPanel();
+      if (globalThis.Tweak) {
+        const twoPanelTweak = new Tweak({ container: twoPanel, onChange: renderTwoPanel });
+        twoPanelTweak.addColorPicker(twoPanelState, 'accent', { label: 'Warna aksen', reference: '--p-blue' });
+      }
+    </script>
+  </section>
+
+  <section data-variant="Ringkas" aria-label="Desain profil ringkas" hidden>
+    <div id="account-layout-compact" class="profile-window">
+      <aside class="profile-rail" aria-label="Navigasi SIPDIRA">
+        <div class="brand-mark">PU</div>
+        <div class="rail-icon"><i data-lucide="layout-dashboard" aria-hidden="true"></i></div>
+        <div class="rail-icon"><i data-lucide="map" aria-hidden="true"></i></div>
+        <div class="rail-icon"><i data-lucide="layers" aria-hidden="true"></i></div>
+        <div class="rail-icon"><i data-lucide="flask-conical" aria-hidden="true"></i></div>
+        <div class="rail-icon"><i data-lucide="shield" aria-hidden="true"></i></div>
+        <div class="rail-spacer"></div>
+        <div class="rail-icon active"><i data-lucide="settings" aria-hidden="true"></i></div>
+        <div class="rail-icon"><i data-lucide="log-out" aria-hidden="true"></i></div>
+      </aside>
+      <main class="profile-main">
+        <header class="topbar">
+          <div class="crumb"><strong>SIPDIRA</strong>　/　Pengaturan Akun</div>
+          <div class="top-actions"><span class="clock">11:18 WIB　·　Senin, 7 Desember 2026</span><i data-lucide="maximize" aria-hidden="true"></i><i data-lucide="bell" aria-hidden="true"></i><div class="admin-pill"><span class="mini-avatar">A</span>Admin</div></div>
+        </header>
+        <div class="page-heading"><div><h1>Profil &amp; Keamanan Akun</h1><p class="subheading">Kelola pengaturan akun administrator WebGIS.</p></div><button type="button" class="back-button">←　Kembali ke Dashboard</button></div>
+        <div class="single-column">
+          <div class="summary-strip"><div class="summary-left"><div class="avatar">A</div><div><div class="identity-name">Admin</div><div class="identity-email">din***@gmail.com</div><div class="badges"><span class="badge-role">◆ Super Admin</span><span class="badge-status">● Akun aktif</span></div></div></div><span class="tag">Profil pribadi</span></div>
+          <div class="compact-grid">
+            <section class="panel" aria-label="Data profil"><div class="panel-head"><div class="panel-title"><i data-lucide="contact-round" aria-hidden="true"></i>Data Profil</div></div><div class="panel-body"><div class="field"><label>Nama lengkap <span style="color:#dc2626">*</span></label><input value="Admin" aria-label="Nama lengkap"></div><button type="button" class="action"><i data-lucide="save" aria-hidden="true"></i>Simpan perubahan profil</button><div class="section-divider"><i data-lucide="mail" aria-hidden="true"></i>Ubah email</div><div class="email-note">Email terdaftar: <strong>din***@gmail.com</strong>. Perubahan perlu verifikasi kode.</div><div class="field"><label>Email baru</label><input placeholder="nama@instansi.go.id" aria-label="Email baru"></div><div class="field"><label>Password saat ini</label><input type="password" value="••••••••••" aria-label="Password saat ini"></div><button type="button" class="action" style="color:var(--p-blue);background:transparent;border:1px solid var(--p-blue)"><i data-lucide="send" aria-hidden="true"></i>Kirim kode verifikasi</button></div></section>
+            <section class="panel" aria-label="Kata sandi"><div class="panel-head"><div class="panel-title"><i data-lucide="key-round" aria-hidden="true"></i>Ganti Kata Sandi</div></div><div class="panel-body"><p class="security-intro">Gunakan kata sandi kuat minimal 8 karakter untuk menjaga keamanan akun.</p><div class="field password-field"><label>Password saat ini <span style="color:#dc2626">*</span></label><input placeholder="Masukkan kata sandi saat ini" aria-label="Password saat ini"><span class="eye"><i data-lucide="eye" aria-hidden="true"></i></span></div><div class="field password-field"><label>Password baru <span style="color:#dc2626">*</span></label><input placeholder="Minimal 8 karakter" aria-label="Password baru"><span class="eye"><i data-lucide="eye" aria-hidden="true"></i></span><div class="strength"><span></span><span></span><span></span><span></span></div></div><div class="field password-field"><label>Konfirmasi password baru <span style="color:#dc2626">*</span></label><input placeholder="Ketik ulang password baru" aria-label="Konfirmasi password baru"><span class="eye"><i data-lucide="eye" aria-hidden="true"></i></span></div><button type="button" class="action"><i data-lucide="key-round" aria-hidden="true"></i>Perbarui kata sandi</button><div class="security-tip"><i data-lucide="shield-check" aria-hidden="true"></i><span>Jangan gunakan kata sandi yang sama dengan akun lain.</span></div></div></section>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script>
+      const compactPanel = document.getElementById('account-layout-compact');
+      const compactPanelState = { accent: '#2854d8' };
+      function renderCompactPanel() { compactPanel.style.setProperty('--p-blue', compactPanelState.accent); }
+      renderCompactPanel();
+      if (globalThis.Tweak) {
+        const compactPanelTweak = new Tweak({ container: compactPanel, onChange: renderCompactPanel });
+        compactPanelTweak.addColorPicker(compactPanelState, 'accent', { label: 'Warna aksen', reference: '--p-blue' });
+      }
+    </script>
+  </section>
+</div>
