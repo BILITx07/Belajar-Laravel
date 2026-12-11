@@ -65,14 +65,12 @@
                         Kelola akun hak akses administrator dan staf operator WebGIS BWS Kalimantan I.
                     </p>
                 </div>
-                <button type="button" 
-                        class="btn text-white font-weight-bold px-4 py-2 shadow-sm d-inline-flex align-items-center justify-content-center"
-                        style="background: #10143a; border: 1px solid #10143a; border-radius: 8px; font-size: 0.86rem; height: 38px; transition: all 0.18s ease;"
-                        onmouseover="this.style.background='#1c2262';this.style.borderColor='#1c2262';"
-                        onmouseout="this.style.background='#10143a';this.style.borderColor='#10143a';"
+                <button type="button"
+                        class="btn users-primary-action d-inline-flex align-items-center justify-content-center"
                         data-toggle="modal" 
                         data-target="#modalTambahUser">
-                    <i class="fas fa-user-plus mr-2 text-warning"></i> Tambah User Baru
+                    <i class="fas fa-user-plus" aria-hidden="true"></i>
+                    <span>Tambah User Baru</span>
                 </button>
             </div>
 
@@ -469,6 +467,41 @@
 </div>
 
 @endsection
+
+@push('styles')
+<style>
+    .users-primary-action {
+        min-height: 38px;
+        padding: 8px 16px;
+        gap: 8px;
+        border: 1px solid #10143a;
+        border-radius: 8px;
+        background: #10143a;
+        color: #ffffff;
+        font-size: 0.84rem;
+        font-weight: 700;
+        line-height: 1.2;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+        transition: all 0.2s ease;
+    }
+    .users-primary-action i {
+        color: #f59e0b;
+        font-size: 0.95rem;
+    }
+    .users-primary-action:hover,
+    .users-primary-action:focus {
+        transform: translateY(-1px);
+        border-color: #1c2262;
+        background: #1c2262;
+        color: #ffffff;
+        box-shadow: 0 3px 10px rgba(16, 20, 58, 0.14);
+    }
+    .users-primary-action:focus-visible {
+        outline: 3px solid rgba(245, 158, 11, 0.4);
+        outline-offset: 2px;
+    }
+</style>
+@endpush
 
 @push('scripts')
 <script>

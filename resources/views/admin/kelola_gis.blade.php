@@ -126,8 +126,9 @@
                         </span>
                         @endif
                     @else
-                        <button type="button" class="btn text-white font-weight-bold px-4 py-2 shadow-sm d-inline-flex align-items-center justify-content-center" style="background:#10143a;border:1px solid #10143a;border-radius:8px;font-size:0.86rem;height:38px;transition:all 0.18s ease;" onmouseover="this.style.background='#1c2262';this.style.borderColor='#1c2262';" onmouseout="this.style.background='#10143a';this.style.borderColor='#10143a';" data-toggle="modal" data-target="#modalUpload">
-                            <i class="fas fa-cloud-upload-alt mr-2 text-warning"></i>Upload File Baru
+                        <button type="button" class="btn gis-primary-action d-inline-flex align-items-center justify-content-center" data-toggle="modal" data-target="#modalUpload">
+                            <i class="fas fa-cloud-upload-alt" aria-hidden="true"></i>
+                            <span>Upload File Baru</span>
                         </button>
                     @endif
                 </div>
@@ -139,14 +140,14 @@
                     <a href="{{ route('admin.kelola-gis', ['tab' => 'active']) }}"
                        class="gis-tab-pill {{ ($currentTab ?? 'active') === 'active' ? 'is-active' : '' }}"
                        role="tab" aria-selected="{{ ($currentTab ?? 'active') === 'active' ? 'true' : 'false' }}">
-                        <i class="fas fa-database {{ ($currentTab ?? 'active') === 'active' ? 'text-warning' : 'text-muted' }}"></i>
+                        <i class="fas fa-database {{ ($currentTab ?? 'active') === 'active' ? 'text-warning' : 'text-muted' }}" aria-hidden="true"></i>
                         <span>Data Aktif</span>
                         <span class="gis-tab-count">{{ $totalActive ?? 0 }}</span>
                     </a>
                     <a href="{{ route('admin.kelola-gis', ['tab' => 'trash']) }}"
                        class="gis-tab-pill {{ ($currentTab ?? '') === 'trash' ? 'is-archive-active' : '' }}"
                        role="tab" aria-selected="{{ ($currentTab ?? '') === 'trash' ? 'true' : 'false' }}">
-                        <i class="fas fa-archive {{ ($currentTab ?? '') === 'trash' ? 'text-white' : 'text-muted' }}"></i>
+                        <i class="fas fa-archive {{ ($currentTab ?? '') === 'trash' ? 'text-white' : 'text-muted' }}" aria-hidden="true"></i>
                         <span>Arsip Nonaktif</span>
                         <span class="gis-tab-count">{{ $totalTrash ?? 0 }}</span>
                     </a>
@@ -758,6 +759,36 @@
         outline: 3px solid rgba(245, 158, 11, 0.35);
         outline-offset: 2px;
     }
+    .gis-primary-action {
+        min-height: 38px;
+        padding: 8px 16px;
+        gap: 8px;
+        border: 1px solid #10143a;
+        border-radius: 8px;
+        background: #10143a;
+        color: #ffffff;
+        font-size: 0.84rem;
+        font-weight: 700;
+        line-height: 1.2;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+        transition: all 0.2s ease;
+    }
+    .gis-primary-action i {
+        color: #f59e0b;
+        font-size: 0.95rem;
+    }
+    .gis-primary-action:hover,
+    .gis-primary-action:focus {
+        transform: translateY(-1px);
+        border-color: #1c2262;
+        background: #1c2262;
+        color: #ffffff;
+        box-shadow: 0 3px 10px rgba(16, 20, 58, 0.14);
+    }
+    .gis-primary-action:focus-visible {
+        outline: 3px solid rgba(245, 158, 11, 0.4);
+        outline-offset: 2px;
+    }
 
     /* ── KAPSUL NAVIGASI TAB & BINGKAI TABEL (SIPDIRA EXECUTIVE STYLE) ── */
     .gis-tab-capsule {
@@ -774,14 +805,18 @@
         display: inline-flex;
         align-items: center;
         gap: 7px;
-        padding: 7px 16px;
+        min-height: 38px;
+        padding: 8px 16px;
         border-radius: 9999px;
         font-size: 0.82rem;
         font-weight: 600;
         color: #475569;
         text-decoration: none !important;
-        transition: all 0.18s ease;
+        transition: all 0.2s ease;
         line-height: 1.2;
+    }
+    .gis-tab-pill i {
+        font-size: 0.9rem;
     }
     .gis-tab-pill:hover {
         background: rgba(255, 255, 255, 0.85);
@@ -818,6 +853,10 @@
     .gis-tab-pill.is-archive-active .gis-tab-count {
         background: rgba(255, 255, 255, 0.2);
         color: #ffffff;
+    }
+    .gis-tab-pill:focus-visible {
+        outline: 3px solid rgba(245, 158, 11, 0.4);
+        outline-offset: 2px;
     }
     .gis-table-capsule {
         border: 1px solid #e2e8f0;
