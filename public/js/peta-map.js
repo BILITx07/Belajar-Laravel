@@ -411,6 +411,12 @@ function convertEsriToGeoJson(data) {
    ============================================================ */
 function detectKabupaten(fileName, title) {
     var str = ((fileName || '') + ' ' + (title || '')).toLowerCase();
+    var fileCodeMatch = String(fileName || '').toUpperCase().match(/^(?:BANGUNAN|SALURAN)_([A-Z0-9]+)/);
+    var fileCode = fileCodeMatch ? fileCodeMatch[1] : '';
+    if (['KK', 'KRW', 'TB'].indexOf(fileCode) !== -1) return 'Kab. Kubu Raya';
+    if (['PGI', 'PGII', 'SKJ'].indexOf(fileCode) !== -1) return 'Kab. Ketapang';
+    if (['PMK', 'PPK', 'SBB', 'SBK', 'SBU', 'SBW', 'SLK', 'SML', 'SAMALAGI'].indexOf(fileCode) !== -1) return 'Kab. Sambas';
+
     if (str.indexOf('sambas') !== -1 || str.indexOf('pemangkat') !== -1 || str.indexOf('sebangkau') !== -1 || str.indexOf('selakau') !== -1 || str.indexOf('sebubus') !== -1 || str.indexOf('pimpinan') !== -1) {
         return 'Kab. Sambas';
     }
@@ -520,6 +526,8 @@ var allTableRows = [];
 var currentSearchText = '';
 var currentCategoryFilter = 'all';
 var currentWilayahFilter = 'all';
+var currentDirFilter = 'all';
+var dirFeatureLayers = [];
 var currentPage = 1;
 var pageSize = 10;
 
@@ -590,7 +598,9 @@ if (initialFilesToLoad.length > 0) {
                 var firstPopupHtml = null;
                 var firstLayer = null;
                 var firstTitle = null;
+                var firstDirCode = null;
                 var featureNames = [];
+                var fileDirFeatures = [];
 
                 var isSaluran  = (categoryType === 'saluran');
                 var isBangunan = (categoryType === 'bangunan');
@@ -633,6 +643,13 @@ if (initialFilesToLoad.length > 0) {
                         var p = feat.properties || {};
                         var title = p.NAMOBJ || p.Name || p.D_I_R || cleanName;
                         if (title) featureNames.push(title);
+                        if (categoryType === 'bangunan' || categoryType === 'saluran') {
+                            var dirCode = String(p.ID_DIR || '').trim().toUpperCase();
+                            if (dirCode) {
+                                firstDirCode = firstDirCode || dirCode;
+                                fileDirFeatures.push({ layer: layer, id: dirCode });
+                            }
+                        }
 
                         var b = layer.getBounds ? layer.getBounds() : null;
                         var center = b && b.isValid && b.isValid() ? b.getCenter() : (layer.getLatLng ? layer.getLatLng() : null);
@@ -683,9 +700,19 @@ if (initialFilesToLoad.length > 0) {
                         bounds: b,
                         layerObj: gjLayer,
                         firstLayer: firstLayer,
+                        dirCode: firstDirCode,
                         popupHtml: finalPopup
                     });
                 }
+
+                fileDirFeatures.forEach(function(entry) {
+                    dirFeatureLayers.push({
+                        container: gjLayer,
+                        layer: entry.layer,
+                        id: entry.id
+                    });
+                });
+                applyDirFeatureFilter();
             })
             .catch(function(err) {
                 if (retryCount < 1) {
@@ -874,6 +901,25 @@ window.handleFilterWilayah = function(val) {
     renderTable();
 };
 
+window.handleFilterDir = function(val) {
+    currentDirFilter = val || 'all';
+    currentPage = 1;
+    applyDirFeatureFilter();
+    updateDynamicLayerStyles();
+    renderTable();
+};
+
+function applyDirFeatureFilter() {
+    dirFeatureLayers.forEach(function(entry) {
+        var matches = currentDirFilter === 'all' || entry.id === currentDirFilter;
+        if (matches) {
+            if (!entry.container.hasLayer(entry.layer)) entry.container.addLayer(entry.layer);
+        } else if (entry.container.hasLayer(entry.layer)) {
+            entry.container.removeLayer(entry.layer);
+        }
+    });
+}
+
 /* ============================================================
    9. CHECKBOX TOGGLE KATEGORI LAYER DARI SIDEBAR
    ============================================================ */
@@ -963,6 +1009,11 @@ window.resetToKalbar = function() {
     var selectWil = document.getElementById('selectFilterWilayah');
     if (selectWil) selectWil.value = 'all';
     currentWilayahFilter = 'all';
+    var selectDir = document.getElementById('filterDirSelect');
+    if (selectDir) selectDir.value = 'all';
+    currentDirFilter = 'all';
+    applyDirFeatureFilter();
+    updateDynamicLayerStyles();
     currentPage = 1;
 
     var breadcrumb = document.getElementById('currentBreadcrumbLabel');
@@ -1045,7 +1096,13 @@ function renderTable() {
             matchWilayah = (row.kabupatenKey === currentWilayahFilter);
         }
 
-        return matchSearch && matchCat && matchWilayah;
+        var matchDir = true;
+        if (currentDirFilter !== 'all') {
+            matchDir = (row.categoryType === 'bangunan' || row.categoryType === 'saluran') &&
+                row.dirCode === currentDirFilter;
+        }
+
+        return matchSearch && matchCat && matchWilayah && matchDir;
     });
 
     var totalData = filtered.length;
@@ -1216,6 +1273,13 @@ window.highlightInTable = function(title, fileName, categoryType) {
         var selWil = document.getElementById('selectFilterWilayah');
         if (selWil) selWil.value = 'all';
         currentWilayahFilter = 'all';
+    }
+    if (currentDirFilter !== 'all') {
+        var selDir = document.getElementById('filterDirSelect');
+        if (selDir) selDir.value = 'all';
+        currentDirFilter = 'all';
+        applyDirFeatureFilter();
+        updateDynamicLayerStyles();
     }
 
     // 4. Masukkan nama/judul ke input pencarian tabel dan jalankan filter

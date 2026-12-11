@@ -984,7 +984,21 @@
                 </div>
             </div>
 
-            <!-- Field 3: Tampilkan Kategori (KARTU IKON PASTEL ALA GAMBAR 1) -->
+            <div class="bws-field-block">
+                <label class="bws-field-label" for="filterDirSelect">Filter Daerah Irigasi (DIR)</label>
+                <div class="bws-select-container">
+                    <i class="fas fa-water bws-pin-icon text-muted"></i>
+                    <select class="form-control bws-select-input" id="filterDirSelect" onchange="handleFilterDir(this.value)">
+                        <option value="all" selected>Semua daerah irigasi</option>
+                        @foreach($lokasi as $dir)
+                            <option value="{{ $dir['kode'] }}">{{ $dir['nama'] }} — {{ $dir['kabupaten'] }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <small class="bws-field-hint">Saring bangunan air dan jaringan saluran berdasarkan DIR.</small>
+            </div>
+
+            <!-- Field 4: Tampilkan Kategori (KARTU IKON PASTEL ALA GAMBAR 1) -->
             <div class="bws-field-block">
                 <div class="d-flex align-items-center justify-content-between mb-2">
                     <label class="bws-field-label mb-0">Tampilkan kategori</label>
@@ -1662,7 +1676,7 @@
                                         Saring berdasarkan kabupaten
                                         </div>
                                         <div class="text-secondary" style="font-size: 12px; margin-top: 2px;">
-                                        Pilih kabupaten pada filter wilayah untuk membatasi data yang ditampilkan. Pilih <em>Semua kabupaten (Kalbar)</em> untuk melihat seluruh cakupan.
+                                        Pilih kabupaten untuk membatasi wilayah, atau gunakan filter <em>Daerah Irigasi (DIR)</em> untuk menyaring bangunan air dan jaringan saluran berdasarkan DIR.
                                         </div>
                                     </div>
                                 </div>
