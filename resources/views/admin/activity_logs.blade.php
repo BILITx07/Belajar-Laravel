@@ -3,10 +3,10 @@
 @section('title', 'Log Aktivitas — WebGIS BWS Kalimantan I')
 
 @section('content')
-<div class="anim-fade-in">
+<div class="anim-fade-in activity-logs-page">
 
     <!-- Header Judul, Keterangan & Tombol Bersihkan Log -->
-    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-4 pb-1" style="gap: 12px;">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-3 pb-1" style="gap: 12px;">
         <div>
             <h4 class="font-weight-bold mb-0 text-dark" style="letter-spacing: -0.3px; font-size: 1.25rem;">
                 Riwayat Aktivitas Sistem
@@ -55,7 +55,7 @@
     @endif
 
     <!-- ═══ 4 KARTU STATISTIK METRIK AKTIVITAS (INTERAKTIF BISA DIKLIK) ═══ -->
-    <div class="row mb-4">
+    <div class="row mb-3">
         <!-- 1. Total Log -->
         <div class="col-6 col-lg-3 mb-3 mb-lg-0">
             <a href="{{ route('admin.activity-logs', ['action' => 'all', 'search' => $search, 'per_page' => $perPage]) }}" 
@@ -127,10 +127,10 @@
 
     <!-- ═══ CARD UTAMA TABEL LOG AKTIVITAS ═══ -->
     <div class="card border-0 shadow-sm" style="border-radius: 12px; overflow: hidden; background: #ffffff;">
-        <div class="card-body p-4">
+        <div class="card-body p-3">
 
             <!-- Toolbar: Tampilkan Entri, Filter Kategori Kapsul & Pencarian Terpadu -->
-            <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between mb-4 pb-2 border-bottom" style="gap: 12px;">
+            <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between mb-3 pb-2 border-bottom" style="gap: 12px;">
                 
                 <!-- Left: Tampilkan X entri & Tab Kategori Aksi -->
                 <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
