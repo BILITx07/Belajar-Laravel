@@ -6,48 +6,294 @@
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/peta.css') }}?v={{ file_exists(public_path('css/peta.css')) ? filemtime(public_path('css/peta.css')) : time() }}">
 <style>
-    /* Segmented Tab Nav for Petunjuk Penggunaan Modal */
+    .modal-panduan-dialog {
+        max-width: 860px;
+    }
+    .modal-panduan-content {
+        max-height: calc(100vh - 48px);
+        overflow: hidden;
+        border: 1px solid #e2e5e9 !important;
+        border-radius: 12px !important;
+        box-shadow: 0 14px 40px rgba(15, 23, 42, .16) !important;
+    }
+    .modal-panduan-header {
+        min-height: 76px;
+        padding: 18px 26px;
+        border-bottom: 1px solid #e5e7eb;
+        background: #ffffff;
+        color: #172033;
+    }
+    .modal-panduan-title {
+        margin: 0;
+        color: #172033;
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -.2px;
+    }
+    .modal-panduan-subtitle {
+        margin-top: 4px;
+        color: #727c89;
+        font-size: 11px;
+        line-height: 1.5;
+    }
+    .modal-panduan-close {
+        padding: 4px 8px;
+        color: #687281;
+        font-size: 22px;
+        font-weight: 400;
+        opacity: 1;
+        text-shadow: none;
+    }
+    .modal-panduan-close:hover,
+    .modal-panduan-close:focus {
+        color: #172033;
+        opacity: 1;
+    }
+    .modal-panduan-body {
+        overflow-y: auto;
+        padding: 20px 28px;
+        color: #4b5563;
+        font-size: 13px;
+        line-height: 1.65;
+    }
     .bws-modal-nav-capsule {
-        background: #f1f5f9;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 4px;
-        gap: 4px;
         display: flex;
+        gap: 22px;
+        margin: 0 0 18px;
+        padding: 0;
+        border: 0;
+        border-bottom: 1px solid #e5e7eb;
     }
     .bws-modal-nav-capsule .nav-item {
         flex: 1;
         margin: 0;
     }
     .bws-modal-nav-capsule .nav-link {
-        border-radius: 9px !important;
-        font-size: 0.82rem !important;
-        font-weight: 700 !important;
-        color: #475569 !important;
-        border: none !important;
-        padding: 8px 10px !important;
-        text-align: center;
-        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-        background: transparent;
+        min-height: 42px;
+        padding: 10px 4px !important;
+        border: 0 !important;
+        border-bottom: 2px solid transparent !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        color: #727c89 !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        text-align: left;
         white-space: nowrap;
     }
-    .bws-modal-nav-capsule .nav-link:hover {
-        background: rgba(255, 255, 255, 0.85) !important;
-        color: #10143a !important;
+    .bws-modal-nav-capsule .nav-link:hover,
+    .bws-modal-nav-capsule .nav-link.active {
+        background: transparent !important;
+        color: #172033 !important;
+        box-shadow: none !important;
     }
     .bws-modal-nav-capsule .nav-link.active {
-        background: #10143a !important;
-        color: #ffffff !important;
-        box-shadow: 0 2px 8px rgba(16, 20, 58, 0.22) !important;
+        border-bottom-color: #a8833d !important;
+    }
+    .modal-panduan-content-area {
+        min-height: 320px;
+        font-size: 13px;
+        line-height: 1.65;
+    }
+    .modal-panduan-section-heading {
+        margin-bottom: 3px;
+        color: #172033;
+        font-size: 15px;
+        font-weight: 700;
+    }
+    .modal-panduan-section-intro {
+        color: #727c89;
+        font-size: 12px;
+    }
+    #tab-peta .row > .col-md-6 {
+        flex: 0 0 100%;
+        max-width: 100%;
+        margin-bottom: 0 !important;
     }
     .sipdira-legend-card {
-        transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-    }
-    .sipdira-legend-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-        border-color: #cbd5e1 !important;
+        min-height: 0 !important;
+        padding: 9px 0 !important;
+        border: 0 !important;
+        border-bottom: 1px solid #eceef0 !important;
+        border-radius: 0 !important;
         background: #ffffff !important;
+        box-shadow: none !important;
+        transform: none !important;
+    }
+    #tab-peta .col-md-6:last-child .sipdira-legend-card {
+        border-bottom: 0 !important;
+    }
+    .sipdira-legend-card .sipdira-swatch-box {
+        display: none !important;
+    }
+    .sipdira-legend-card > div:last-child {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 18px;
+        line-height: 1.5 !important;
+    }
+    .sipdira-legend-card .d-flex {
+        display: contents !important;
+    }
+    .sipdira-legend-card strong {
+        flex: 0 0 180px;
+        color: #303a49 !important;
+        font-size: 12px !important;
+    }
+    .sipdira-legend-card > div:last-child > span {
+        flex: 1;
+        color: #687281 !important;
+        font-size: 11px !important;
+    }
+    .sipdira-legend-card .badge {
+        flex: 0 0 106px;
+        padding: 0 !important;
+        background: transparent !important;
+        color: #858d97 !important;
+        font-size: 10px !important;
+        font-weight: 500 !important;
+        text-align: right;
+    }
+    #tab-filter .sipdira-step-card {
+        align-items: flex-start;
+        gap: 16px;
+        padding: 12px 0 !important;
+        border: 0 !important;
+        border-bottom: 1px solid #eceef0 !important;
+        border-left: 0 !important;
+        border-radius: 0 !important;
+        background: #ffffff !important;
+    }
+    #tab-filter .sipdira-step-card .badge {
+        flex: 0 0 34px;
+        padding: 0 !important;
+        background: transparent !important;
+        color: #8a6c2f !important;
+        font-size: 10px !important;
+        letter-spacing: .3px;
+        text-align: left;
+    }
+    #tab-filter .sipdira-step-card .font-weight-bold {
+        color: #303a49 !important;
+        font-size: 12px !important;
+    }
+    #tab-filter .sipdira-step-card .text-secondary {
+        margin-top: 3px !important;
+        color: #687281 !important;
+        font-size: 12px !important;
+        line-height: 1.65;
+    }
+    #tab-popup .row > .col-md-4 {
+        flex: 0 0 100%;
+        max-width: 100%;
+        margin-bottom: 0 !important;
+    }
+    #tab-popup .sipdira-feature-card {
+        display: block !important;
+        padding: 12px 0 !important;
+        border: 0 !important;
+        border-bottom: 1px solid #eceef0 !important;
+        border-radius: 0 !important;
+        background: #fff !important;
+        text-align: left !important;
+    }
+    #tab-popup .sipdira-feature-card > div:first-child {
+        display: none !important;
+    }
+    #tab-popup .sipdira-feature-card strong {
+        color: #303a49 !important;
+        font-size: 12px !important;
+    }
+    #tab-popup .sipdira-feature-card p {
+        margin-top: 3px;
+        color: #687281 !important;
+        font-size: 12px !important;
+        line-height: 1.65 !important;
+    }
+    .modal-panduan-tip {
+        margin-top: 14px;
+        padding: 10px 12px;
+        border-left: 2px solid #b89a5a;
+        background: #faf9f6;
+        color: #596474;
+        font-size: 11px;
+        line-height: 1.6;
+    }
+    .modal-panduan-tip strong {
+        color: #303a49;
+    }
+    .modal-panduan-footer {
+        min-height: 62px;
+        padding: 12px 28px;
+        border-top: 1px solid #e5e7eb;
+        background: #fff;
+    }
+    .modal-panduan-footer-note {
+        color: #858d97;
+        font-size: 10px;
+    }
+    .modal-panduan-button {
+        min-height: 34px;
+        padding: 7px 13px;
+        border: 1px solid #d5dbe3;
+        border-radius: 6px;
+        background: #fff;
+        color: #4b5563;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    .modal-panduan-button:hover {
+        background: #f7f8fa;
+        color: #172033;
+    }
+    .modal-panduan-button-primary,
+    .modal-panduan-button-primary:hover {
+        border-color: #10143a;
+        background: #10143a;
+        color: #fff;
+    }
+    @media (max-width: 767.98px) {
+        .modal-panduan-dialog {
+            margin: 12px;
+        }
+        .modal-panduan-content {
+            max-height: calc(100vh - 24px);
+        }
+        .modal-panduan-header {
+            padding: 15px 18px;
+        }
+        .modal-panduan-body {
+            padding: 16px 18px;
+        }
+        .bws-modal-nav-capsule {
+            gap: 8px;
+        }
+        .bws-modal-nav-capsule .nav-link {
+            min-height: 48px;
+            padding: 7px 2px !important;
+            font-size: 10px !important;
+            white-space: normal;
+        }
+        .modal-panduan-content-area {
+            min-height: 0;
+        }
+        .sipdira-legend-card > div:last-child {
+            display: block;
+        }
+        .sipdira-legend-card strong {
+            display: block;
+            margin-bottom: 2px;
+        }
+        .sipdira-legend-card .badge {
+            display: none;
+        }
+        .modal-panduan-footer {
+            align-items: flex-start !important;
+            flex-direction: column;
+            gap: 10px;
+            padding: 12px 18px;
+        }
     }
     .sipdira-footer-right-links {
         margin-right: 0 !important;
@@ -1239,63 +1485,48 @@
 
 <!-- MODAL PETUNJUK PENGGUNAAN WEBGIS (Resmi & Profesional) -->
 <div class="modal fade" id="modalPanduanAplikasi" tabindex="-1" role="dialog" aria-labelledby="modalPanduanLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 18px; overflow: hidden;">
-            
-            <!-- Modal Header (Gaya Resmi Kedinasan PU Navy & Emas) -->
-            <div class="modal-header text-white px-4 py-3" style="background: linear-gradient(135deg, #10143a 0%, #1a1c54 100%); border-bottom: 3.5px solid #f59e0b;">
-                <div class="d-flex align-items-center">
-                    <div class="mr-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 44px; height: 44px; background: #ffffff; border-radius: 12px; color: #1a1c54; font-size: 20px; border: 2px solid #fad605;">
-                        <i class="fas fa-book-reader"></i>
-                    </div>
-                    <div>
-                        <h5 class="modal-title font-weight-bold text-white mb-0" id="modalPanduanLabel" style="font-size: 1.15rem; letter-spacing: 0.3px;">
-                            Petunjuk Penggunaan WebGIS
-                        </h5>
-                        <small style="color: rgba(255, 255, 255, 0.88); font-size: 0.78rem;">
-                            Balai Wilayah Sungai Kalimantan I &bull; Direktorat Jenderal Sumber Daya Air
-                        </small>
-                    </div>
+    <div class="modal-dialog modal-dialog-centered modal-panduan-dialog" role="document">
+        <div class="modal-content modal-panduan-content">
+            <div class="modal-header modal-panduan-header">
+                <div>
+                    <h5 class="modal-title modal-panduan-title" id="modalPanduanLabel">Panduan penggunaan WebGIS</h5>
+                    <div class="modal-panduan-subtitle">Balai Wilayah Sungai Kalimantan I · Direktorat Jenderal Sumber Daya Air</div>
                 </div>
-                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="opacity: 0.85; text-shadow: none;">
-                    <span aria-hidden="true" style="font-size: 1.5rem;">&times;</span>
+                <button type="button" class="close modal-panduan-close" data-dismiss="modal" aria-label="Tutup panduan">
+                    <span aria-hidden="true">&times;</span>
                 </button>
             </div>
             
-            <div class="modal-body p-4">
-                <!-- Navigasi Tab Segmented Modern (Executive BWS) -->
+            <div class="modal-body modal-panduan-body">
                 <ul class="nav nav-pills bws-modal-nav-capsule mb-3" id="pills-tab-panduan" role="tablist">
                     <li class="nav-item">
-                        <a class="nav-link active" id="tab-peta-link" data-toggle="pill" href="#tab-peta" role="tab">
-                            <i class="fas fa-layer-group mr-1.5 text-warning"></i> 1. Lapisan &amp; Simbol Peta
+                        <a class="nav-link active" id="tab-peta-link" data-toggle="pill" href="#tab-peta" role="tab" aria-controls="tab-peta" aria-selected="true">
+                            01 &nbsp; Lapisan peta
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" id="tab-filter-link" data-toggle="pill" href="#tab-filter" role="tab">
-                            <i class="fas fa-search-location mr-1.5 text-primary"></i> 2. Pencarian &amp; Filter
+                        <a class="nav-link" id="tab-filter-link" data-toggle="pill" href="#tab-filter" role="tab" aria-controls="tab-filter" aria-selected="false">
+                            02 &nbsp; Pencarian
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" id="tab-popup-link" data-toggle="pill" href="#tab-popup" role="tab">
-                            <i class="fas fa-info-circle mr-1.5 text-info"></i> 3. Interaksi &amp; Detail
+                        <a class="nav-link" id="tab-popup-link" data-toggle="pill" href="#tab-popup" role="tab" aria-controls="tab-popup" aria-selected="false">
+                            03 &nbsp; Informasi peta
                         </a>
                     </li>
                 </ul>
 
-                <!-- Konten Tab Panduan -->
-                <div class="tab-content border rounded p-3 bg-white shadow-sm" id="pills-tabContent" style="min-height: 250px; font-size: 13px; line-height: 1.6; border-color: #e2e8f0 !important; border-radius: 14px !important;">
+                <div class="tab-content modal-panduan-content-area" id="pills-tabContent">
                     
-                    <!-- TAB 1: LAPISAN & SIMBOL PETA (Grid Simetris 3x2) -->
+                    <!-- TAB 1: LAPISAN PETA -->
                     <div class="tab-pane fade show active" id="tab-peta" role="tabpanel">
                         <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
                             <div>
-                                <div class="font-weight-bold" style="color: #10143a; font-size: 14px;">
-                                    <i class="fas fa-layer-group text-warning mr-1"></i> Klasifikasi Data Spasial Irigasi Resmi
-                                </div>
-                                <small class="text-muted">Simbol geometri dan kode warna standar kartografi BWS Kalimantan I:</small>
+                                <div class="modal-panduan-section-heading">Kategori data spasial</div>
+                                <small class="modal-panduan-section-intro">Keterangan singkat untuk setiap jenis data yang ditampilkan pada peta.</small>
                             </div>
-                            <span class="badge badge-light px-2 py-1 text-muted border" style="font-size: 11px;">
-                                <i class="fas fa-check-circle text-success mr-1"></i> 6 Lapisan Kartografi
+                            <span class="modal-panduan-section-intro">
+                                6 kategori
                             </span>
                         </div>
                         
@@ -1311,7 +1542,7 @@
                                             <strong style="color: #065f46; font-size: 12.5px;">Lahan Baku</strong>
                                             <span class="badge px-1.5 py-0.5 text-white" style="background: #10b981; font-size: 9.5px; border-radius: 4px;">Poligon Hijau</span>
                                         </div>
-                                        <span class="text-muted" style="font-size: 11.5px;">Lahan siap tanam dalam kewenangan Daerah Irigasi Rawa (DIR).</span>
+                                        <span class="text-muted" style="font-size: 11.5px;">Area sawah yang tercatat dalam cakupan daerah irigasi.</span>
                                     </div>
                                 </div>
                             </div>
@@ -1327,7 +1558,7 @@
                                             <strong style="color: #1e40af; font-size: 12.5px;">Lahan Fungsional</strong>
                                             <span class="badge px-1.5 py-0.5 text-white" style="background: #2563eb; font-size: 9.5px; border-radius: 4px;">Poligon Biru</span>
                                         </div>
-                                        <span class="text-muted" style="font-size: 11.5px;">Lahan aktif beririgasi dan beroperasi rutin O&amp;P BWS.</span>
+                                        <span class="text-muted" style="font-size: 11.5px;">Area yang saat ini memperoleh layanan irigasi.</span>
                                     </div>
                                 </div>
                             </div>
@@ -1343,7 +1574,7 @@
                                             <strong style="color: #92400e; font-size: 12.5px;">Lahan Potensial</strong>
                                             <span class="badge px-1.5 py-0.5 text-dark font-weight-bold" style="background: #fad605; font-size: 9.5px; border-radius: 4px;">Poligon Kuning</span>
                                         </div>
-                                        <span class="text-muted" style="font-size: 11.5px;">Wilayah perencanaan pengembangan potensi irigasi baru.</span>
+                                        <span class="text-muted" style="font-size: 11.5px;">Area yang berpotensi dikembangkan untuk layanan irigasi.</span>
                                     </div>
                                 </div>
                             </div>
@@ -1359,7 +1590,7 @@
                                             <strong style="color: #0e7490; font-size: 12.5px;">Jaringan Saluran</strong>
                                             <span class="badge px-1.5 py-0.5 text-white" style="background: #0891b2; font-size: 9.5px; border-radius: 4px;">Garis Cyan</span>
                                         </div>
-                                        <span class="text-muted" style="font-size: 11.5px;">Trase garis saluran pembawa primer, sekunder, &amp; tersier.</span>
+                                        <span class="text-muted" style="font-size: 11.5px;">Jaringan saluran primer, sekunder, dan tersier.</span>
                                     </div>
                                 </div>
                             </div>
@@ -1375,7 +1606,7 @@
                                             <strong style="color: #9a3412; font-size: 12.5px;">Bangunan Air (SDA)</strong>
                                             <span class="badge px-1.5 py-0.5 text-white" style="background: #ea580c; font-size: 9.5px; border-radius: 4px;">Titik Oranye</span>
                                         </div>
-                                        <span class="text-muted" style="font-size: 11.5px;">Titik pintu air, bendung, gorong-gorong, serta pos hidrologi.</span>
+                                        <span class="text-muted" style="font-size: 11.5px;">Lokasi pintu air, bendung, gorong-gorong, dan pos hidrologi.</span>
                                     </div>
                                 </div>
                             </div>
@@ -1391,7 +1622,7 @@
                                             <strong style="color: #4338ca; font-size: 12.5px;">Batas Wilayah DIR</strong>
                                             <span class="badge px-1.5 py-0.5 text-white" style="background: #6366f1; font-size: 9.5px; border-radius: 4px;">Garis Ungu</span>
                                         </div>
-                                        <span class="text-muted" style="font-size: 11.5px;">Delineasi batas administrasi kewenangan daerah irigasi BWS.</span>
+                                        <span class="text-muted" style="font-size: 11.5px;">Batas wilayah daerah irigasi dalam kewenangan BWS.</span>
                                     </div>
                                 </div>
                             </div>
@@ -1403,12 +1634,12 @@
                         <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
                             <div>
                                 <div class="font-weight-bold" style="color: #10143a; font-size: 14px;">
-                                    <i class="fas fa-search-location text-warning mr-1"></i> Alur Kerja Pencarian &amp; Penyaringan Data
+                                    Pencarian dan filter wilayah
                                 </div>
-                                <small class="text-muted">3 langkah mudah menemukan lokasi dan data teknis irigasi:</small>
+                                <small class="text-muted">Gunakan fitur berikut untuk menemukan data yang diperlukan.</small>
                             </div>
-                            <span class="badge badge-light px-2 py-1 text-muted border" style="font-size: 11px;">
-                                <i class="fas fa-bolt text-warning mr-1"></i> Cepat &amp; Presisi
+                            <span class="modal-panduan-section-intro">
+                                3 langkah
                             </span>
                         </div>
 
@@ -1416,13 +1647,13 @@
                             <!-- Langkah 1 -->
                             <div class="col-12 mb-2">
                                 <div class="sipdira-step-card p-2.5 rounded border bg-light d-flex align-items-start" style="padding: 10px 14px; border-left: 4px solid #1a1c54 !important;">
-                                    <span class="badge mr-3 px-2 py-1 font-weight-bold" style="background: #1a1c54; color: #fad605; font-size: 10.5px; border-radius: 6px; letter-spacing: 0.5px;">LANGKAH 01</span>
+                                    <span class="badge mr-3 px-2 py-1 font-weight-bold" style="background: #1a1c54; color: #fad605; font-size: 10.5px; border-radius: 6px; letter-spacing: 0.5px;">01</span>
                                     <div style="flex: 1;">
                                         <div class="font-weight-bold text-dark" style="font-size: 13px;">
-                                             Pencarian Cepat Nama DIR
+                                         Cari daerah irigasi
                                         </div>
                                         <div class="text-secondary" style="font-size: 12px; margin-top: 2px;">
-                                            Ketikkan nama daerah irigasi pada kotak <em>"Cari Daerah Irigasi (DIR)"</em> di sidebar kiri (misalnya: <strong>"Pemangkat"</strong>, <strong>"Sungai Daun"</strong>, atau <strong>"Kubu"</strong>), lalu klik hasil yang muncul untuk langsung menuju lokasi sasaran secara otomatis.
+                                        Ketik nama daerah irigasi pada kolom <em>“Cari Daerah Irigasi (DIR)”</em>, lalu pilih hasil yang sesuai untuk memusatkan peta pada lokasi tersebut.
                                         </div>
                                     </div>
                                 </div>
@@ -1431,13 +1662,13 @@
                             <!-- Langkah 2 -->
                             <div class="col-12 mb-2">
                                 <div class="sipdira-step-card p-2.5 rounded border bg-light d-flex align-items-start" style="padding: 10px 14px; border-left: 4px solid #2563eb !important;">
-                                    <span class="badge mr-3 px-2 py-1 font-weight-bold" style="background: #2563eb; color: #ffffff; font-size: 10.5px; border-radius: 6px; letter-spacing: 0.5px;">LANGKAH 02</span>
+                                    <span class="badge mr-3 px-2 py-1 font-weight-bold" style="background: #2563eb; color: #ffffff; font-size: 10.5px; border-radius: 6px; letter-spacing: 0.5px;">02</span>
                                     <div style="flex: 1;">
                                         <div class="font-weight-bold text-dark" style="font-size: 13px;">
-                                            Filter Wilayah Administratif
+                                        Saring berdasarkan kabupaten
                                         </div>
                                         <div class="text-secondary" style="font-size: 12px; margin-top: 2px;">
-                                            Pilih menu dropdown <em>"Wilayah kabupaten"</em> untuk membatasi fokus peta ke wilayah kerja tertentu, seperti <strong>Kabupaten Sambas</strong>, <strong>Kabupaten Kubu Raya</strong>, atau <strong>Kabupaten Ketapang</strong>.
+                                        Pilih kabupaten pada filter wilayah untuk membatasi data yang ditampilkan. Pilih <em>Semua Wilayah</em> untuk melihat seluruh cakupan.
                                         </div>
                                     </div>
                                 </div>
@@ -1446,13 +1677,13 @@
                             <!-- Langkah 3 -->
                             <div class="col-12 mb-1">
                                 <div class="sipdira-step-card p-2.5 rounded border bg-light d-flex align-items-start" style="padding: 10px 14px; border-left: 4px solid #10b981 !important;">
-                                    <span class="badge mr-3 px-2 py-1 font-weight-bold" style="background: #10b981; color: #ffffff; font-size: 10.5px; border-radius: 6px; letter-spacing: 0.5px;">LANGKAH 03</span>
+                                    <span class="badge mr-3 px-2 py-1 font-weight-bold" style="background: #10b981; color: #ffffff; font-size: 10.5px; border-radius: 6px; letter-spacing: 0.5px;">03</span>
                                     <div style="flex: 1;">
                                         <div class="font-weight-bold text-dark" style="font-size: 13px;">
-                                            Kontrol Visibilitas Layer
+                                        Atur lapisan yang terlihat
                                         </div>
                                         <div class="text-secondary" style="font-size: 12px; margin-top: 2px;">
-                                            Gunakan tombol centang hijau pada daftar <em>"Tampilkan kategori"</em> untuk menampilkan atau menyembunyikan lapisan spesifik (Lahan Baku, Lahan Fungsional, Jaringan Saluran, Bangunan Air) sesuai kebutuhan analisis spasial Anda.
+                                        Gunakan kotak centang pada bagian <em>Tampilkan kategori</em> untuk menampilkan atau menyembunyikan jenis data pada peta.
                                         </div>
                                     </div>
                                 </div>
@@ -1465,12 +1696,12 @@
                         <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
                             <div>
                                 <div class="font-weight-bold" style="color: #10143a; font-size: 14px;">
-                                    <i class="fas fa-mouse-pointer text-warning mr-1"></i> Interaksi Peta &amp; Informasi Geospasial
+                                    Navigasi dan informasi peta
                                 </div>
-                                <small class="text-muted">Fitur interaktif navigasi dan pembacaan atribut spasial:</small>
+                                <small class="text-muted">Gunakan fitur berikut untuk meninjau lokasi dan informasi yang tersedia.</small>
                             </div>
-                            <span class="badge badge-light px-2 py-1 text-muted border" style="font-size: 11px;">
-                                <i class="fas fa-satellite text-primary mr-1"></i> Interaktif
+                            <span class="modal-panduan-section-intro">
+                                Peta interaktif
                             </span>
                         </div>
 
@@ -1481,9 +1712,9 @@
                                     <div class="mb-2 mx-auto d-flex align-items-center justify-content-center shadow-xs" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(26, 28, 84, 0.1); color: #1a1c54; font-size: 19px;">
                                         <i class="fas fa-crosshairs"></i>
                                     </div>
-                                    <strong style="color: #10143a; font-size: 13px; margin-bottom: 4px;">Navigasi &amp; Zoom Fokus</strong>
+                                    <strong style="color: #10143a; font-size: 13px; margin-bottom: 4px;">Menggeser dan memperbesar peta</strong>
                                     <p class="text-muted mb-0" style="font-size: 11.5px; line-height: 1.45;">
-                                        Klik objek mana pun di peta untuk animasi kamera meluncur otomatis presisi ke titik koordinat sasaran.
+                                        Seret peta untuk melihat area lain. Gunakan tombol <strong>+</strong> atau <strong>−</strong> untuk mengatur tingkat pembesaran.
                                     </p>
                                 </div>
                             </div>
@@ -1494,9 +1725,9 @@
                                     <div class="mb-2 mx-auto d-flex align-items-center justify-content-center shadow-xs" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(37, 99, 235, 0.1); color: #2563eb; font-size: 19px;">
                                         <i class="fas fa-window-restore"></i>
                                     </div>
-                                    <strong style="color: #1e40af; font-size: 13px; margin-bottom: 4px;">Informasi Atribut Spasial</strong>
+                                    <strong style="color: #1e40af; font-size: 13px; margin-bottom: 4px;">Melihat informasi objek</strong>
                                     <p class="text-muted mb-0" style="font-size: 11.5px; line-height: 1.45;">
-                                        Kartu pop-up informatif berisi Nama DIR, luasan hektare (Ha), nomenklatur saluran, dan data teknis resmi Buku DIR BWS.
+                                        Pilih objek pada peta untuk melihat informasi yang tersedia, seperti nama daerah irigasi, luas, atau jenis saluran.
                                     </p>
                                 </div>
                             </div>
@@ -1507,9 +1738,9 @@
                                     <div class="mb-2 mx-auto d-flex align-items-center justify-content-center shadow-xs" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(245, 158, 11, 0.15); color: #b45309; font-size: 19px;">
                                         <i class="fas fa-layer-group"></i>
                                     </div>
-                                    <strong style="color: #92400e; font-size: 13px; margin-bottom: 4px;">Peta Dasar &amp; Citra Satelit</strong>
+                                    <strong style="color: #92400e; font-size: 13px; margin-bottom: 4px;">Memilih peta dasar</strong>
                                     <p class="text-muted mb-0" style="font-size: 11.5px; line-height: 1.45;">
-                                        Gunakan kontrol zoom (+/-) atau beralih ke layer <strong>Satelit</strong> di pojok kanan atas untuk analisis tutupan lahan nyata.
+                                        Pilih peta dasar atau citra satelit dari menu layer untuk menyesuaikan tampilan wilayah.
                                     </p>
                                 </div>
                             </div>
@@ -1517,28 +1748,21 @@
                     </div>
                 </div>
 
-                <!-- Tips Navigasi Praktis (Executive Clean) -->
-                <div class="p-2.5 px-3 rounded mt-3 d-flex align-items-center" style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #f59e0b; font-size: 12.5px; color: #1e293b;">
-                    <div class="mr-2.5 d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; border-radius: 6px; background: #fef3c7; color: #d97706; flex-shrink: 0;">
-                        <i class="fas fa-lightbulb"></i>
-                    </div>
-                    <div style="line-height: 1.4;">
-                        <strong>Tips Praktis:</strong> Gunakan tombol <strong>Layar Penuh</strong> (<i class="fas fa-expand mx-0.5 text-muted"></i>) pada pojok kanan atas navbar untuk melihat sebaran jaringan irigasi secara maksimal dan leluasa.
-                    </div>
+                <div class="modal-panduan-tip">
+                    <strong>Catatan:</strong> Gunakan tampilan layar penuh untuk memperluas area peta.
                 </div>
             </div>
 
-            <!-- Modal Footer dengan Navigasi Wizard Dinamis -->
-            <div class="modal-footer bg-light py-2.5 px-4 d-flex align-items-center justify-content-between">
-                <small class="text-muted" style="font-size: 11.5px;">
-                    <i class="fas fa-shield-alt text-success mr-1"></i> Data Spasial Resmi SISDA BWS Kalimantan I
+            <div class="modal-footer modal-panduan-footer d-flex align-items-center justify-content-between">
+                <small class="modal-panduan-footer-note">
+                    Data spasial BWS Kalimantan I
                 </small>
                 <div class="d-flex align-items-center" style="gap: 8px;">
-                    <button type="button" class="btn btn-sm btn-outline-secondary font-weight-bold px-3 d-none" id="btnPanduanPrev" style="border-radius: 8px; font-size: 12px; border-color: #cbd5e1; color: #475569;">
-                        <i class="fas fa-arrow-left mr-1"></i> Sebelumnya
+                    <button type="button" class="btn modal-panduan-button d-none" id="btnPanduanPrev">
+                        Sebelumnya
                     </button>
-                    <button type="button" class="btn text-white btn-sm font-weight-bold px-3 shadow-sm" id="btnPanduanNext" style="background: linear-gradient(135deg, #10143a 0%, #1a1c54 100%); border: 1.5px solid #fad605; border-radius: 8px; font-size: 12px;">
-                        <span id="btnPanduanNextText">Lanjut: Pencarian</span> <i class="fas fa-arrow-right ml-1 text-warning" id="btnPanduanNextIcon"></i>
+                    <button type="button" class="btn modal-panduan-button modal-panduan-button-primary" id="btnPanduanNext">
+                        <span id="btnPanduanNextText">Berikutnya: Pencarian</span>
                     </button>
                 </div>
             </div>
@@ -1579,18 +1803,15 @@
             currentStep = step;
             if (step === 0) {
                 $('#btnPanduanPrev').addClass('d-none');
-                $('#btnPanduanNextText').text('Lanjut: Pencarian');
-                $('#btnPanduanNextIcon').attr('class', 'fas fa-arrow-right ml-1 text-warning');
+                $('#btnPanduanNextText').text('Berikutnya: Pencarian');
                 $('#btnPanduanNext').data('action', 'next');
             } else if (step === 1) {
                 $('#btnPanduanPrev').removeClass('d-none');
-                $('#btnPanduanNextText').text('Lanjut: Interaksi');
-                $('#btnPanduanNextIcon').attr('class', 'fas fa-arrow-right ml-1 text-warning');
+                $('#btnPanduanNextText').text('Berikutnya: Informasi peta');
                 $('#btnPanduanNext').data('action', 'next');
             } else if (step === 2) {
                 $('#btnPanduanPrev').removeClass('d-none');
-                $('#btnPanduanNextText').text('Selesai & Jelajahi Peta');
-                $('#btnPanduanNextIcon').attr('class', 'fas fa-check ml-1 text-warning');
+                $('#btnPanduanNextText').text('Selesai');
                 $('#btnPanduanNext').data('action', 'finish');
             }
         }
