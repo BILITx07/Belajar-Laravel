@@ -105,8 +105,9 @@
                 <div class="d-flex align-items-center flex-wrap" style="gap:10px;">
                     <!-- Backup ZIP (Khusus Super Admin) -->
                     @if(Auth::check() && Auth::user()->isSuperAdmin())
-                    <a href="{{ route('admin.backup-gis') }}" class="btn text-white font-weight-bold px-3 py-2 shadow-sm d-inline-flex align-items-center justify-content-center" style="background:#1e293b;border:1px solid #1e293b;border-radius:8px;font-size:0.84rem;height:38px;" title="Unduh Arsip .ZIP Seluruh Berkas Spasial (Khusus Super Admin)">
-                        <i class="fas fa-file-archive mr-1.5 text-warning"></i>Backup (.ZIP)
+                    <a href="{{ route('admin.backup-gis') }}" class="btn gis-backup-button d-inline-flex align-items-center justify-content-center" title="Unduh arsip ZIP seluruh berkas spasial" aria-label="Unduh backup seluruh berkas spasial dalam format ZIP">
+                        <i class="fas fa-file-archive" aria-hidden="true"></i>
+                        <span>Unduh ZIP</span>
                     </a>
                     @endif
 
@@ -724,6 +725,38 @@
     }
     .zip-entry-row input[type="checkbox"] {
         cursor: pointer;
+    }
+
+    .gis-backup-button {
+        min-height: 38px;
+        padding: 8px 14px;
+        gap: 8px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #10143a;
+        font-size: 0.84rem;
+        font-weight: 700;
+        line-height: 1.2;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+        transition: all 0.2s ease;
+    }
+    .gis-backup-button i {
+        color: #d97706;
+        font-size: 0.95rem;
+    }
+    .gis-backup-button:hover,
+    .gis-backup-button:focus {
+        transform: translateY(-1px);
+        border-color: #94a3b8;
+        background: #f8fafc;
+        color: #10143a;
+        box-shadow: 0 3px 10px rgba(16, 20, 58, 0.08);
+        text-decoration: none;
+    }
+    .gis-backup-button:focus-visible {
+        outline: 3px solid rgba(245, 158, 11, 0.35);
+        outline-offset: 2px;
     }
 
     /* ── KAPSUL NAVIGASI TAB & BINGKAI TABEL (SIPDIRA EXECUTIVE STYLE) ── */
