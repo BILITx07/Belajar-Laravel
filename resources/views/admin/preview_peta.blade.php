@@ -19,10 +19,10 @@
         border-color: rgba(255, 255, 255, .12);
         box-shadow: 0 10px 26px rgba(16, 20, 58, .15);
         isolation: isolate;
-        margin-bottom: 14px;
-        min-height: 92px;
-        padding-bottom: 13px;
-        padding-top: 13px;
+        margin-bottom: 10px;
+        min-height: 82px;
+        padding-bottom: 10px;
+        padding-top: 10px;
     }
     .map-page-heading::before {
         background: linear-gradient(180deg, #fad605, #f59e0b);
@@ -894,7 +894,7 @@
     </section>
 
     <!-- Ringkasan data spasial -->
-    <div class="row" id="kpiSummaryRow" style="margin-left: -8px; margin-right: -8px; margin-bottom: 8px;">
+    <div class="row" id="kpiSummaryRow" style="margin-left: -8px; margin-right: -8px; margin-bottom: 4px;">
         <div class="col-md-6 mb-2 mb-md-0" style="padding-left: 8px; padding-right: 8px;">
             <div class="kpi-mini-card">
                 <div class="kpi-mini-icon text-primary bg-primary-light">

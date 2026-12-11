@@ -55,7 +55,7 @@
     @endif
 
     <!-- ═══ 4 KARTU STATISTIK METRIK AKTIVITAS (INTERAKTIF BISA DIKLIK) ═══ -->
-    <div class="row mb-3">
+    <div class="row mb-2">
         <!-- 1. Total Log -->
         <div class="col-6 col-lg-3 mb-3 mb-lg-0">
             <a href="{{ route('admin.activity-logs', ['action' => 'all', 'search' => $search, 'per_page' => $perPage]) }}" 
@@ -127,10 +127,10 @@
 
     <!-- ═══ CARD UTAMA TABEL LOG AKTIVITAS ═══ -->
     <div class="card border-0 shadow-sm" style="border-radius: 12px; overflow: hidden; background: #ffffff;">
-        <div class="card-body p-3">
+        <div class="card-body p-2 p-md-3">
 
             <!-- Toolbar: Tampilkan Entri, Filter Kategori Kapsul & Pencarian Terpadu -->
-            <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between mb-3 pb-2 border-bottom" style="gap: 12px;">
+            <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between mb-2 pb-2 border-bottom" style="gap: 12px;">
                 
                 <!-- Left: Tampilkan X entri & Tab Kategori Aksi -->
                 <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">

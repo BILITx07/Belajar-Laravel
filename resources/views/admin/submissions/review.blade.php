@@ -46,8 +46,8 @@
 .filter-pill { display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;font-size:0.8rem;font-weight:600;border:1.5px solid #e2e8f0;background:#f8fafc;color:#64748b;text-decoration:none;transition:all 0.15s ease; }
 .filter-pill:hover { background:#fff;border-color:#10143a;color:#10143a; }
 .filter-pill.active { background:#10143a;color:#fff;border-color:#10143a; }
-.empty-state { text-align:center;padding:38px 24px; }
-.empty-state .fa-3x { font-size:2.5rem;margin-bottom:0.75rem !important; }
+.empty-state { text-align:center;padding:26px 24px; }
+.empty-state .fa-3x { font-size:2rem;margin-bottom:0.5rem !important; }
 </style>
 @endpush
 
