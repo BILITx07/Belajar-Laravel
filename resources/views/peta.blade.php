@@ -106,20 +106,24 @@
         font-size: 12px;
     }
     .guide-layer-list {
-        border-top: 1px solid #e8ebef;
+        display: grid;
+        gap: 8px;
     }
     .guide-layer-row {
         display: grid;
         grid-template-columns: 36px minmax(0, 1fr) auto;
         align-items: center;
         gap: 14px;
-        padding: 12px 0;
-        border-bottom: 1px solid #e8ebef;
+        min-height: 64px;
+        padding: 12px 14px;
+        border: 1px solid #e2e8f0;
+        border-radius: 9px;
+        background: #ffffff;
     }
     .guide-layer-icon {
         display: flex;
-        width: 34px;
-        height: 34px;
+        width: 36px;
+        height: 36px;
         align-items: center;
         justify-content: center;
         border: 1px solid currentColor;
@@ -153,19 +157,19 @@
         display: block;
         margin-bottom: 2px;
         color: #303a49;
-        font-size: 12px;
+        font-size: 13px;
         font-weight: 700;
     }
     .guide-layer-copy p {
         margin: 0;
         color: #687281;
-        font-size: 11px;
+        font-size: 12px;
         line-height: 1.55;
     }
     .guide-layer-type {
-        padding: 5px 9px;
+        padding: 5px 10px;
         border-radius: 999px;
-        font-size: 10px;
+        font-size: 10.5px;
         font-weight: 600;
         white-space: nowrap;
     }
@@ -191,22 +195,26 @@
     }
     #tab-filter .sipdira-step-card {
         align-items: flex-start;
-        gap: 16px;
-        padding: 12px 0 !important;
-        border: 0 !important;
-        border-bottom: 1px solid #eceef0 !important;
-        border-left: 0 !important;
-        border-radius: 0 !important;
+        gap: 12px;
+        padding: 14px 16px !important;
+        border: 1px solid #e2e8f0 !important;
+        border-left-width: 4px !important;
+        border-radius: 9px !important;
         background: #ffffff !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, .04);
     }
     #tab-filter .sipdira-step-card .badge {
-        flex: 0 0 34px;
+        display: flex;
+        flex: 0 0 32px;
+        width: 32px;
+        height: 32px;
+        align-items: center;
+        justify-content: center;
+        margin-right: 0 !important;
         padding: 0 !important;
-        background: transparent !important;
-        color: #8a6c2f !important;
-        font-size: 10px !important;
+        border-radius: 7px;
+        font-size: 10.5px !important;
         letter-spacing: .3px;
-        text-align: left;
     }
     #tab-filter .sipdira-step-card .font-weight-bold {
         color: #303a49 !important;
@@ -320,9 +328,10 @@
             min-height: 0;
         }
         .guide-layer-row {
-            grid-template-columns: 32px minmax(0, 1fr);
+            grid-template-columns: 36px minmax(0, 1fr);
             align-items: start;
-            gap: 8px 11px;
+            gap: 10px 12px;
+            padding: 12px;
         }
         .guide-layer-type {
             grid-column: 2;
