@@ -1389,6 +1389,7 @@
         }
     </style>
     @stack('styles')
+    <link rel="stylesheet" href="{{ asset('css/admin-content-redesign.css') }}?v={{ filemtime(public_path('css/admin-content-redesign.css')) }}">
 </head>
 <body class="{{ request()->routeIs('admin.dashboard', 'dashboard', 'admin.index') ? 'dashboard-page' : '' }}">
     @php
