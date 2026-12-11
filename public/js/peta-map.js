@@ -545,7 +545,8 @@ if (initialFilesToLoad.length > 0) {
     setTimeout(function() {
         if (mapLoadingEl && mapLoadingEl.style.display !== 'none') {
             mapLoadingEl.style.display = 'none';
-            if (mapBounds.isValid()) map.fitBounds(mapBounds, { padding: [40, 40] });
+            if (currentDirFilter !== 'all') focusDirOnMap(currentDirFilter);
+            else if (mapBounds.isValid()) map.fitBounds(mapBounds, { padding: [40, 40] });
             renderTable();
         }
     }, 4500);
@@ -745,7 +746,8 @@ if (initialFilesToLoad.length > 0) {
             }
             if (loadedCount >= orderedFiles.length) {
                 if (mapLoadingEl) mapLoadingEl.style.display = 'none';
-                if (mapBounds.isValid()) map.fitBounds(mapBounds, { padding: [40, 40] });
+                if (currentDirFilter !== 'all') focusDirOnMap(currentDirFilter);
+                else if (mapBounds.isValid()) map.fitBounds(mapBounds, { padding: [40, 40] });
             }
             return runNextPublicFile();
         });
@@ -906,8 +908,44 @@ window.handleFilterDir = function(val) {
     currentPage = 1;
     applyDirFeatureFilter();
     updateDynamicLayerStyles();
+    focusDirOnMap(currentDirFilter);
     renderTable();
 };
+
+function focusDirOnMap(dirCode) {
+    if (dirCode === 'all') {
+        if (mapBounds && mapBounds.isValid()) map.flyToBounds(mapBounds, { padding: [40, 40], duration: 1 });
+        else map.setView(defaultCenter, 8);
+        return;
+    }
+
+    var bounds = L.latLngBounds();
+    dirFeatureLayers.forEach(function(entry) {
+        if (entry.id !== dirCode) return;
+
+        var featureBounds = entry.layer.getBounds ? entry.layer.getBounds() : null;
+        if (featureBounds && featureBounds.isValid()) {
+            bounds.extend(featureBounds);
+        } else if (entry.layer.getLatLng) {
+            bounds.extend(entry.layer.getLatLng());
+        }
+    });
+
+    if (bounds.isValid()) {
+        map.flyToBounds(bounds, { padding: [48, 48], maxZoom: 14, duration: 1 });
+        return;
+    }
+
+    var dir = (window.lokasiData || []).find(function(item) {
+        return String(item.kode || '').toUpperCase() === dirCode;
+    });
+    if (dir && Number.isFinite(Number(dir.lat)) && Number.isFinite(Number(dir.lng))) {
+        map.flyTo([Number(dir.lat), Number(dir.lng)], 13, { animate: true, duration: 1 });
+        return;
+    }
+
+    console.warn('Lokasi DIR tidak ditemukan untuk memusatkan peta:', dirCode);
+}
 
 function applyDirFeatureFilter() {
     dirFeatureLayers.forEach(function(entry) {

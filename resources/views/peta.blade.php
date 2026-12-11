@@ -995,7 +995,7 @@
                         @endforeach
                     </select>
                 </div>
-                <small class="bws-field-hint">Saring bangunan air dan jaringan saluran berdasarkan DIR.</small>
+                <small class="bws-field-hint">Peta otomatis menuju DIR terpilih dan menyaring bangunan air serta jaringan salurannya.</small>
             </div>
 
             <!-- Field 4: Tampilkan Kategori (KARTU IKON PASTEL ALA GAMBAR 1) -->
