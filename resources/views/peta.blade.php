@@ -105,55 +105,89 @@
         color: #727c89;
         font-size: 12px;
     }
-    #tab-peta .row > .col-md-6 {
-        flex: 0 0 100%;
-        max-width: 100%;
-        margin-bottom: 0 !important;
+    .guide-layer-list {
+        border-top: 1px solid #e8ebef;
     }
-    .sipdira-legend-card {
-        min-height: 0 !important;
-        padding: 9px 0 !important;
-        border: 0 !important;
-        border-bottom: 1px solid #eceef0 !important;
-        border-radius: 0 !important;
-        background: #ffffff !important;
-        box-shadow: none !important;
-        transform: none !important;
+    .guide-layer-row {
+        display: grid;
+        grid-template-columns: 36px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 0;
+        border-bottom: 1px solid #e8ebef;
     }
-    #tab-peta .col-md-6:last-child .sipdira-legend-card {
-        border-bottom: 0 !important;
-    }
-    .sipdira-legend-card .sipdira-swatch-box {
-        display: none !important;
-    }
-    .sipdira-legend-card > div:last-child {
+    .guide-layer-icon {
         display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 18px;
-        line-height: 1.5 !important;
+        width: 34px;
+        height: 34px;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid currentColor;
+        border-radius: 8px;
+        font-size: 14px;
     }
-    .sipdira-legend-card .d-flex {
-        display: contents !important;
+    .guide-layer-icon--baku {
+        background: #ecfdf5;
+        color: #047857;
     }
-    .sipdira-legend-card strong {
-        flex: 0 0 180px;
-        color: #303a49 !important;
-        font-size: 12px !important;
+    .guide-layer-icon--fungsional {
+        background: #eff6ff;
+        color: #1d4ed8;
     }
-    .sipdira-legend-card > div:last-child > span {
-        flex: 1;
-        color: #687281 !important;
-        font-size: 11px !important;
+    .guide-layer-icon--potensial {
+        background: #fffbeb;
+        color: #b45309;
     }
-    .sipdira-legend-card .badge {
-        flex: 0 0 106px;
-        padding: 0 !important;
-        background: transparent !important;
-        color: #858d97 !important;
-        font-size: 10px !important;
-        font-weight: 500 !important;
-        text-align: right;
+    .guide-layer-icon--saluran {
+        background: #ecfeff;
+        color: #0284c7;
+    }
+    .guide-layer-icon--bangunan {
+        background: #fff7ed;
+        color: #c2410c;
+    }
+    .guide-layer-copy {
+        min-width: 0;
+    }
+    .guide-layer-copy strong {
+        display: block;
+        margin-bottom: 2px;
+        color: #303a49;
+        font-size: 12px;
+        font-weight: 700;
+    }
+    .guide-layer-copy p {
+        margin: 0;
+        color: #687281;
+        font-size: 11px;
+        line-height: 1.55;
+    }
+    .guide-layer-type {
+        padding: 5px 9px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .guide-layer-type--baku {
+        background: #ecfdf5;
+        color: #047857;
+    }
+    .guide-layer-type--fungsional {
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+    .guide-layer-type--potensial {
+        background: #fffbeb;
+        color: #a16207;
+    }
+    .guide-layer-type--saluran {
+        background: #ecfeff;
+        color: #0e7490;
+    }
+    .guide-layer-type--bangunan {
+        background: #fff7ed;
+        color: #c2410c;
     }
     #tab-filter .sipdira-step-card {
         align-items: flex-start;
@@ -224,10 +258,17 @@
         color: #303a49;
     }
     .modal-panduan-footer {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
         min-height: 62px;
         padding: 12px 28px;
         border-top: 1px solid #e5e7eb;
         background: #fff;
+    }
+    .modal-panduan-footer > div {
+        justify-content: flex-end;
+        flex-wrap: wrap;
     }
     .modal-panduan-footer-note {
         color: #858d97;
@@ -278,19 +319,18 @@
         .modal-panduan-content-area {
             min-height: 0;
         }
-        .sipdira-legend-card > div:last-child {
-            display: block;
+        .guide-layer-row {
+            grid-template-columns: 32px minmax(0, 1fr);
+            align-items: start;
+            gap: 8px 11px;
         }
-        .sipdira-legend-card strong {
-            display: block;
-            margin-bottom: 2px;
-        }
-        .sipdira-legend-card .badge {
-            display: none;
+        .guide-layer-type {
+            grid-column: 2;
+            justify-self: start;
         }
         .modal-panduan-footer {
-            align-items: flex-start !important;
-            flex-direction: column;
+            grid-template-columns: 1fr;
+            align-items: stretch !important;
             gap: 10px;
             padding: 12px 18px;
         }
@@ -1523,108 +1563,53 @@
                         <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
                             <div>
                                 <div class="modal-panduan-section-heading">Kategori data spasial</div>
-                                <small class="modal-panduan-section-intro">Keterangan singkat untuk setiap jenis data yang ditampilkan pada peta.</small>
+                                <small class="modal-panduan-section-intro">Lima layer utama yang dapat ditampilkan pada peta.</small>
                             </div>
                             <span class="modal-panduan-section-intro">
-                                6 kategori
+                                5 layer
                             </span>
                         </div>
                         
-                        <div class="row">
-                            <!-- 1. Lahan Baku -->
-                            <div class="col-md-6 mb-2">
-                                <div class="sipdira-legend-card p-2 rounded border bg-light d-flex align-items-center h-100">
-                                    <div class="sipdira-swatch-box mr-2 d-flex align-items-center justify-content-center shadow-xs" style="width: 38px; height: 38px; border-radius: 8px; background: rgba(16, 185, 129, 0.15); border: 2px solid #10b981; color: #047857; font-size: 15px; flex-shrink: 0;">
-                                        <i class="fas fa-vector-square"></i>
-                                    </div>
-                                    <div style="flex: 1; line-height: 1.35;">
-                                        <div class="d-flex align-items-center justify-content-between mb-0.5">
-                                            <strong style="color: #065f46; font-size: 12.5px;">Lahan Baku</strong>
-                                            <span class="badge px-1.5 py-0.5 text-white" style="background: #10b981; font-size: 9.5px; border-radius: 4px;">Poligon Hijau</span>
-                                        </div>
-                                        <span class="text-muted" style="font-size: 11.5px;">Area sawah yang tercatat dalam cakupan daerah irigasi.</span>
-                                    </div>
+                        <div class="guide-layer-list">
+                            <div class="guide-layer-row">
+                                <span class="guide-layer-icon guide-layer-icon--baku" aria-hidden="true"><i class="fas fa-vector-square"></i></span>
+                                <div class="guide-layer-copy">
+                                    <strong>Lahan Baku</strong>
+                                    <p>Area lahan yang tercatat sebagai daerah irigasi baku.</p>
                                 </div>
+                                <span class="guide-layer-type guide-layer-type--baku">Poligon hijau</span>
                             </div>
-
-                            <!-- 2. Lahan Fungsional -->
-                            <div class="col-md-6 mb-2">
-                                <div class="sipdira-legend-card p-2 rounded border bg-light d-flex align-items-center h-100">
-                                    <div class="sipdira-swatch-box mr-2 d-flex align-items-center justify-content-center shadow-xs" style="width: 38px; height: 38px; border-radius: 8px; background: rgba(37, 99, 235, 0.15); border: 2px solid #2563eb; color: #1d4ed8; font-size: 15px; flex-shrink: 0;">
-                                        <i class="fas fa-water"></i>
-                                    </div>
-                                    <div style="flex: 1; line-height: 1.35;">
-                                        <div class="d-flex align-items-center justify-content-between mb-0.5">
-                                            <strong style="color: #1e40af; font-size: 12.5px;">Lahan Fungsional</strong>
-                                            <span class="badge px-1.5 py-0.5 text-white" style="background: #2563eb; font-size: 9.5px; border-radius: 4px;">Poligon Biru</span>
-                                        </div>
-                                        <span class="text-muted" style="font-size: 11.5px;">Area yang saat ini memperoleh layanan irigasi.</span>
-                                    </div>
+                            <div class="guide-layer-row">
+                                <span class="guide-layer-icon guide-layer-icon--fungsional" aria-hidden="true"><i class="fas fa-water"></i></span>
+                                <div class="guide-layer-copy">
+                                    <strong>Lahan Fungsional</strong>
+                                    <p>Area lahan yang aktif menerima layanan irigasi.</p>
                                 </div>
+                                <span class="guide-layer-type guide-layer-type--fungsional">Poligon biru</span>
                             </div>
-
-                            <!-- 3. Lahan Potensial -->
-                            <div class="col-md-6 mb-2">
-                                <div class="sipdira-legend-card p-2 rounded border bg-light d-flex align-items-center h-100">
-                                    <div class="sipdira-swatch-box mr-2 d-flex align-items-center justify-content-center shadow-xs" style="width: 38px; height: 38px; border-radius: 8px; background: rgba(245, 158, 11, 0.15); border: 2px solid #f59e0b; color: #b45309; font-size: 15px; flex-shrink: 0;">
-                                        <i class="fas fa-draw-polygon"></i>
-                                    </div>
-                                    <div style="flex: 1; line-height: 1.35;">
-                                        <div class="d-flex align-items-center justify-content-between mb-0.5">
-                                            <strong style="color: #92400e; font-size: 12.5px;">Lahan Potensial</strong>
-                                            <span class="badge px-1.5 py-0.5 text-dark font-weight-bold" style="background: #fad605; font-size: 9.5px; border-radius: 4px;">Poligon Kuning</span>
-                                        </div>
-                                        <span class="text-muted" style="font-size: 11.5px;">Area yang berpotensi dikembangkan untuk layanan irigasi.</span>
-                                    </div>
+                            <div class="guide-layer-row">
+                                <span class="guide-layer-icon guide-layer-icon--potensial" aria-hidden="true"><i class="fas fa-draw-polygon"></i></span>
+                                <div class="guide-layer-copy">
+                                    <strong>Lahan Potensial</strong>
+                                    <p>Area yang berpotensi dikembangkan untuk layanan irigasi.</p>
                                 </div>
+                                <span class="guide-layer-type guide-layer-type--potensial">Poligon jingga</span>
                             </div>
-
-                            <!-- 4. Jaringan Saluran -->
-                            <div class="col-md-6 mb-2">
-                                <div class="sipdira-legend-card p-2 rounded border bg-light d-flex align-items-center h-100">
-                                    <div class="sipdira-swatch-box mr-2 d-flex align-items-center justify-content-center shadow-xs" style="width: 38px; height: 38px; border-radius: 8px; background: rgba(6, 182, 212, 0.15); border: 2px solid #06b6d4; color: #0891b2; font-size: 15px; flex-shrink: 0;">
-                                        <i class="fas fa-route"></i>
-                                    </div>
-                                    <div style="flex: 1; line-height: 1.35;">
-                                        <div class="d-flex align-items-center justify-content-between mb-0.5">
-                                            <strong style="color: #0e7490; font-size: 12.5px;">Jaringan Saluran</strong>
-                                            <span class="badge px-1.5 py-0.5 text-white" style="background: #0891b2; font-size: 9.5px; border-radius: 4px;">Garis Cyan</span>
-                                        </div>
-                                        <span class="text-muted" style="font-size: 11.5px;">Jaringan saluran primer, sekunder, dan tersier.</span>
-                                    </div>
+                            <div class="guide-layer-row">
+                                <span class="guide-layer-icon guide-layer-icon--saluran" aria-hidden="true"><i class="fas fa-route"></i></span>
+                                <div class="guide-layer-copy">
+                                    <strong>Jaringan Saluran</strong>
+                                    <p>Saluran irigasi primer, sekunder, dan tersier.</p>
                                 </div>
+                                <span class="guide-layer-type guide-layer-type--saluran">Garis biru muda</span>
                             </div>
-
-                            <!-- 5. Bangunan Air -->
-                            <div class="col-md-6 mb-2">
-                                <div class="sipdira-legend-card p-2 rounded border bg-light d-flex align-items-center h-100">
-                                    <div class="sipdira-swatch-box mr-2 d-flex align-items-center justify-content-center shadow-xs" style="width: 38px; height: 38px; border-radius: 8px; background: rgba(234, 88, 12, 0.15); border: 2px solid #ea580c; color: #c2410c; font-size: 15px; flex-shrink: 0;">
-                                        <i class="fas fa-landmark"></i>
-                                    </div>
-                                    <div style="flex: 1; line-height: 1.35;">
-                                        <div class="d-flex align-items-center justify-content-between mb-0.5">
-                                            <strong style="color: #9a3412; font-size: 12.5px;">Bangunan Air (SDA)</strong>
-                                            <span class="badge px-1.5 py-0.5 text-white" style="background: #ea580c; font-size: 9.5px; border-radius: 4px;">Titik Oranye</span>
-                                        </div>
-                                        <span class="text-muted" style="font-size: 11.5px;">Lokasi pintu air, bendung, gorong-gorong, dan pos hidrologi.</span>
-                                    </div>
+                            <div class="guide-layer-row">
+                                <span class="guide-layer-icon guide-layer-icon--bangunan" aria-hidden="true"><i class="fas fa-landmark"></i></span>
+                                <div class="guide-layer-copy">
+                                    <strong>Bangunan Air</strong>
+                                    <p>Bangunan irigasi, seperti bendung dan pintu air.</p>
                                 </div>
-                            </div>
-
-                            <!-- 6. Batas Wilayah Kerja DIR (Penyempurna Grid 3x2) -->
-                            <div class="col-md-6 mb-2">
-                                <div class="sipdira-legend-card p-2 rounded border bg-light d-flex align-items-center h-100">
-                                    <div class="sipdira-swatch-box mr-2 d-flex align-items-center justify-content-center shadow-xs" style="width: 38px; height: 38px; border-radius: 8px; background: rgba(99, 102, 241, 0.15); border: 2px solid #6366f1; color: #4f46e5; font-size: 15px; flex-shrink: 0;">
-                                        <i class="fas fa-map-marked-alt"></i>
-                                    </div>
-                                    <div style="flex: 1; line-height: 1.35;">
-                                        <div class="d-flex align-items-center justify-content-between mb-0.5">
-                                            <strong style="color: #4338ca; font-size: 12.5px;">Batas Wilayah DIR</strong>
-                                            <span class="badge px-1.5 py-0.5 text-white" style="background: #6366f1; font-size: 9.5px; border-radius: 4px;">Garis Ungu</span>
-                                        </div>
-                                        <span class="text-muted" style="font-size: 11.5px;">Batas wilayah daerah irigasi dalam kewenangan BWS.</span>
-                                    </div>
-                                </div>
+                                <span class="guide-layer-type guide-layer-type--bangunan">Penanda jingga</span>
                             </div>
                         </div>
                     </div>
@@ -1668,7 +1653,7 @@
                                         Saring berdasarkan kabupaten
                                         </div>
                                         <div class="text-secondary" style="font-size: 12px; margin-top: 2px;">
-                                        Pilih kabupaten pada filter wilayah untuk membatasi data yang ditampilkan. Pilih <em>Semua Wilayah</em> untuk melihat seluruh cakupan.
+                                        Pilih kabupaten pada filter wilayah untuk membatasi data yang ditampilkan. Pilih <em>Semua kabupaten (Kalbar)</em> untuk melihat seluruh cakupan.
                                         </div>
                                     </div>
                                 </div>
@@ -1683,7 +1668,7 @@
                                         Atur lapisan yang terlihat
                                         </div>
                                         <div class="text-secondary" style="font-size: 12px; margin-top: 2px;">
-                                        Gunakan kotak centang pada bagian <em>Tampilkan kategori</em> untuk menampilkan atau menyembunyikan jenis data pada peta.
+                                        Gunakan kotak centang pada bagian <em>Tampilkan kategori</em> atau panel <em>Pilihan layer</em> untuk menampilkan maupun menyembunyikan layer.
                                         </div>
                                     </div>
                                 </div>
@@ -1727,7 +1712,7 @@
                                     </div>
                                     <strong style="color: #1e40af; font-size: 13px; margin-bottom: 4px;">Melihat informasi objek</strong>
                                     <p class="text-muted mb-0" style="font-size: 11.5px; line-height: 1.45;">
-                                        Pilih objek pada peta untuk melihat informasi yang tersedia, seperti nama daerah irigasi, luas, atau jenis saluran.
+                                        Pilih objek pada peta untuk melihat detail yang tersedia pada data tersebut, misalnya nama, luas, koordinat, atau jenis saluran.
                                     </p>
                                 </div>
                             </div>
@@ -1740,7 +1725,20 @@
                                     </div>
                                     <strong style="color: #92400e; font-size: 13px; margin-bottom: 4px;">Memilih peta dasar</strong>
                                     <p class="text-muted mb-0" style="font-size: 11.5px; line-height: 1.45;">
-                                        Pilih peta dasar atau citra satelit dari menu layer untuk menyesuaikan tampilan wilayah.
+                                        Buka <em>Pilihan layer</em> &gt; <em>Peta dasar</em>, lalu pilih OpenStreetMap, Google Streets, atau Google Satellite.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Fitur 4 -->
+                            <div class="col-md-4 mb-2">
+                                <div class="sipdira-feature-card p-3 rounded border bg-light h-100 d-flex flex-column text-center">
+                                    <div class="mb-2 mx-auto d-flex align-items-center justify-content-center shadow-xs" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(16, 185, 129, 0.12); color: #047857; font-size: 19px;">
+                                        <i class="fas fa-location-arrow"></i>
+                                    </div>
+                                    <strong style="color: #303a49; font-size: 13px; margin-bottom: 4px;">Lokasi dan tampilan peta</strong>
+                                    <p class="text-muted mb-0" style="font-size: 11.5px; line-height: 1.45;">
+                                        Gunakan tombol lokasi untuk melihat posisi Anda jika izin lokasi diberikan. Tombol rumah mengembalikan peta ke cakupan Kalimantan Barat.
                                     </p>
                                 </div>
                             </div>
@@ -1749,7 +1747,7 @@
                 </div>
 
                 <div class="modal-panduan-tip">
-                    <strong>Catatan:</strong> Gunakan tampilan layar penuh untuk memperluas area peta.
+                    <strong>Catatan:</strong> Klik ikon layar penuh pada kontrol peta untuk memperluas area tampilan.
                 </div>
             </div>
 
