@@ -2310,6 +2310,13 @@
                 return;
             }
 
+            if (result.uploaded.length === 0 && result.skipped.length > 0) {
+                status.className = 'alert alert-info py-2 px-3 small mb-0';
+                status.textContent = result.message || (result.skipped.length + ' file duplikat dilewati; tidak ada file baru.');
+                button.disabled = false;
+                return;
+            }
+
             if (result.uploaded.length === 0) {
                 throw new Error(result.message || 'Server tidak mengaktifkan satu pun berkas yang dikirim.');
             }

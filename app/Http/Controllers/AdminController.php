@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Log;
 use App\Helpers\ActivityLogger;
 use App\Helpers\PotentialAreaAggregator;
 use App\Models\User;
+use App\Support\GisDuplicateDetector;
 use App\Support\GisUploadGuard;
 use JsonException;
 
@@ -287,8 +288,10 @@ class AdminController extends Controller
 
         $files    = is_array($rawFiles) ? $rawFiles : [$rawFiles];
         $uploaded = [];
+        $skipped  = [];
         $failed   = [];
         $kategori = $request->input('kategori', 'auto');
+        $knownHashes = GisDuplicateDetector::hashesInDirectory($destinationPath);
 
         $applyKategoriPrefix = function ($fileName, $cat) {
             if (!$cat || $cat === 'auto') return $fileName;
@@ -299,6 +302,33 @@ class AdminController extends Controller
                 if (str_starts_with(strtolower($fileName), $kp)) return $fileName;
             }
             return $prefix . $fileName;
+        };
+
+        $writeGeoJson = function (string $targetName, string $content, ?string $hash) use ($destinationPath, &$knownHashes): array {
+            if ($hash !== null && isset($knownHashes[$hash])) {
+                return ['status' => 'duplicate', 'name' => $targetName];
+            }
+
+            $info = pathinfo($targetName);
+            $baseName = $info['filename'] ?? 'spatial-data';
+            $extension = $info['extension'] ?? 'geojson';
+            $targetPath = $destinationPath . '/' . $targetName;
+            $suffix = 2;
+            while (file_exists($targetPath)) {
+                $targetName = $baseName . '_' . $suffix . '.' . $extension;
+                $targetPath = $destinationPath . '/' . $targetName;
+                $suffix++;
+            }
+
+            if (File::put($targetPath, $content) === false) {
+                return ['status' => 'failed', 'name' => $targetName];
+            }
+
+            if ($hash !== null) {
+                $knownHashes[$hash] = true;
+            }
+
+            return ['status' => 'uploaded', 'name' => $targetName];
         };
 
         foreach ($files as $file) {
@@ -336,8 +366,18 @@ class AdminController extends Controller
                                 [$isValid, $cleanContent, $err] = $this->sanitizeAndValidateGeoJson($fileContent);
                                 if ($isValid) {
                                     $targetName = $applyKategoriPrefix($entryName, $kategori);
-                                    file_put_contents($destinationPath . '/' . $targetName, $cleanContent);
-                                    $uploaded[] = $targetName;
+                                    $result = $writeGeoJson(
+                                        $targetName,
+                                        $cleanContent,
+                                        GisDuplicateDetector::geoJsonHash($cleanContent)
+                                    );
+                                    if ($result['status'] === 'uploaded') {
+                                        $uploaded[] = $result['name'];
+                                    } elseif ($result['status'] === 'duplicate') {
+                                        $skipped[] = $result['name'];
+                                    } else {
+                                        $failed[] = $result['name'] . ' (server tidak dapat menyimpan file)';
+                                    }
                                     $extractedInZip++;
                                 } else {
                                     $failed[] = $entryName . ' (' . $err . ')';
@@ -360,28 +400,58 @@ class AdminController extends Controller
                     continue;
                 }
                 $targetName = $applyKategoriPrefix($namaFile, $kategori);
-                file_put_contents($destinationPath . '/' . $targetName, $cleanContent);
-                $uploaded[] = $targetName;
+                $result = $writeGeoJson(
+                    $targetName,
+                    $cleanContent,
+                    GisDuplicateDetector::geoJsonHash($cleanContent)
+                );
+                if ($result['status'] === 'uploaded') {
+                    $uploaded[] = $result['name'];
+                } elseif ($result['status'] === 'duplicate') {
+                    $skipped[] = $result['name'];
+                } else {
+                    $failed[] = $result['name'] . ' (server tidak dapat menyimpan file)';
+                }
             }
         }
 
         if (count($uploaded) === 0 && count($failed) > 0) {
-            $errMsg = 'Gagal mengunggah file: ' . implode(', ', $failed);
+            $errMsg = count($skipped) > 0
+                ? count($skipped) . ' file duplikat dilewati. '
+                : '';
+            $errMsg .= 'Gagal mengunggah file: ' . implode(', ', $failed);
             if ($request->wantsJson() || $request->ajax()) {
-                return response()->json(['success' => false, 'message' => $errMsg], 422);
+                return response()->json([
+                    'success' => false,
+                    'message' => $errMsg,
+                    'uploaded' => $uploaded,
+                    'skipped' => $skipped,
+                ], 422);
             }
             return redirect()->back()->with('error', $errMsg);
         }
 
-        $msg = count($uploaded) . ' file spasial berhasil ditambahkan (' . implode(', ', array_slice($uploaded, 0, 4)) . (count($uploaded) > 4 ? '...' : '') . ').';
+        $msg = count($uploaded) > 0
+            ? count($uploaded) . ' file spasial baru berhasil ditambahkan (' . implode(', ', array_slice($uploaded, 0, 4)) . (count($uploaded) > 4 ? '...' : '') . ').'
+            : 'Tidak ada file baru untuk ditambahkan.';
+        if (count($skipped) > 0) {
+            $msg .= ' ' . count($skipped) . ' file duplikat dilewati.';
+        }
         if (count($failed) > 0) {
             $msg .= ' Catatan: ' . implode(', ', $failed);
         }
 
-        ActivityLogger::log('upload', 'Mengunggah ' . count($uploaded) . ' file spasial (langsung): ' . implode(', ', array_slice($uploaded, 0, 3)));
+        if (count($uploaded) > 0) {
+            ActivityLogger::log('upload', 'Mengunggah ' . count($uploaded) . ' file spasial (langsung): ' . implode(', ', array_slice($uploaded, 0, 3)));
+        }
 
         if ($request->wantsJson() || $request->ajax()) {
-            return response()->json(['success' => true, 'message' => $msg, 'uploaded' => $uploaded]);
+            return response()->json([
+                'success' => true,
+                'message' => $msg,
+                'uploaded' => $uploaded,
+                'skipped' => $skipped,
+            ]);
         }
 
         return redirect()->back()->with('success', $msg);

@@ -6,6 +6,7 @@ use App\Models\FileSubmission;
 use App\Models\Notification;
 use App\Models\User;
 use App\Helpers\ActivityLogger;
+use App\Support\GisDuplicateDetector;
 use App\Support\GisUploadGuard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -127,7 +128,22 @@ class FileSubmissionController extends Controller
         $pendingDisk = Storage::disk('local');
 
         $submitted = [];
+        $skipped   = [];
         $failed    = [];
+        $knownHashes = GisDuplicateDetector::hashesInDirectory(public_path('geojson'));
+        foreach (FileSubmission::query()->where('status', 'pending')->get(['stored_name', 'file_type']) as $pending) {
+            if (!in_array(strtolower($pending->file_type), ['json', 'geojson'], true)) {
+                continue;
+            }
+
+            $pendingPath = $pendingDisk->path('pending/' . $pending->stored_name);
+            if (File::exists($pendingPath)) {
+                $hash = GisDuplicateDetector::geoJsonHash(File::get($pendingPath));
+                if ($hash !== null) {
+                    $knownHashes[$hash] = true;
+                }
+            }
+        }
 
         foreach ($files as $file) {
             if (!$file || !$file->isValid()) {
@@ -147,6 +163,15 @@ class FileSubmissionController extends Controller
             if ($uploadError) {
                 $failed[] = $originalName . ' (' . $uploadError . ')';
                 continue;
+            }
+
+            $contentHash = null;
+            if (in_array($ext, ['json', 'geojson'], true)) {
+                $contentHash = GisDuplicateDetector::geoJsonHash(File::get($file->getRealPath()));
+                if ($contentHash !== null && isset($knownHashes[$contentHash])) {
+                    $skipped[] = $originalName;
+                    continue;
+                }
             }
 
             // Nama unik agar tidak bentrok
@@ -181,19 +206,39 @@ class FileSubmissionController extends Controller
             }
 
             $submitted[] = $originalName;
+            if ($contentHash !== null) {
+                $knownHashes[$contentHash] = true;
+            }
         }
 
-        ActivityLogger::log('upload_pending', 'Mengirimkan ' . count($submitted) . ' file untuk verifikasi: ' . implode(', ', array_slice($submitted, 0, 3)));
+        if (count($submitted) > 0) {
+            ActivityLogger::log('upload_pending', 'Mengirimkan ' . count($submitted) . ' file untuk verifikasi: ' . implode(', ', array_slice($submitted, 0, 3)));
+        }
 
         if (count($submitted) === 0) {
-            $errMsg = 'Gagal mengirim file: ' . implode(', ', $failed);
-            if ($request->wantsJson() || $request->ajax()) {
-                return response()->json(['success' => false, 'message' => $errMsg], 422);
+            if (count($failed) > 0) {
+                $errMsg = count($skipped) > 0
+                    ? count($skipped) . ' file duplikat dilewati. '
+                    : '';
+                $errMsg .= 'Gagal mengirim file: ' . implode(', ', $failed);
+                if ($request->wantsJson() || $request->ajax()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $errMsg,
+                        'submitted' => $submitted,
+                        'skipped' => $skipped,
+                    ], 422);
+                }
+                return redirect()->back()->with('error', $errMsg);
             }
-            return redirect()->back()->with('error', $errMsg);
         }
 
-        $msg = count($submitted) . ' file berhasil dikirim dan menunggu verifikasi Superadmin.';
+        $msg = count($submitted) > 0
+            ? count($submitted) . ' file berhasil dikirim dan menunggu verifikasi Superadmin.'
+            : 'Tidak ada file baru untuk dikirim.';
+        if (count($skipped) > 0) {
+            $msg .= ' ' . count($skipped) . ' file duplikat dilewati.';
+        }
         if (count($failed) > 0) {
             $msg .= ' Gagal: ' . implode(', ', $failed);
         }
@@ -205,6 +250,7 @@ class FileSubmissionController extends Controller
                 'success'   => true,
                 'message'   => $msg,
                 'submitted' => $submitted,
+                'skipped'   => $skipped,
                 'pending'   => true,
             ]);
         }

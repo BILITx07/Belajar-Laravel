@@ -75,6 +75,7 @@ class AdminPageHeadingTest extends TestCase
         $this->get(route('admin.kelola-gis'))
             ->assertOk()
             ->assertSee('formUploadKelolaGis', false)
+            ->assertSee('inputUploadFolder', false)
             ->assertSee('zipEntriesContainer', false)
             ->assertDontSee('Mini Peta')
             ->assertDontSee('miniMapPreviewContainer')

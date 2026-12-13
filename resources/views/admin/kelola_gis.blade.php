@@ -496,7 +496,8 @@
 
                             <!-- 2. Area Unggah Drag & Drop -->
                             <div class="dropzone-box text-center p-3 rounded bg-white border shadow-sm d-flex flex-column justify-content-center align-items-center" id="dropzoneBox" onclick="document.getElementById('inputUploadGeojson').click()" style="border: 2px dashed #93c5fd !important; border-radius: 12px; cursor: pointer; transition: all 0.2s; min-height: 220px;">
-                                <input type="file" name="file_geojson[]" id="inputUploadGeojson" multiple accept=".geojson,.json,.zip" required onchange="handleFileChange(this)" style="display:none;">
+                                <input type="file" name="file_geojson[]" id="inputUploadGeojson" multiple accept=".geojson,.json,.zip,.shp,.shx,.dbf,.prj,.cpg" onchange="handleFileChange(this)" style="display:none;">
+                                <input type="file" id="inputUploadFolder" webkitdirectory directory multiple accept=".geojson,.json,.zip,.shp,.shx,.dbf,.prj,.cpg,.qix,.sbn,.sbx" onchange="handleFileChange(this)" style="display:none;">
                                 
                                 <div id="dropzoneEmptyState">
                                     <div class="mb-2">
@@ -508,13 +509,16 @@
                                     <div class="text-muted small mt-1" style="font-size: 0.74rem;">
                                         atau seret &amp; lepas file ke kotak ini
                                     </div>
+                                    <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="openFolderPicker(event)" style="font-size:0.75rem;border-radius:7px;">
+                                        <i class="fas fa-folder-open mr-1"></i> Pilih Folder
+                                    </button>
                                     <div class="mt-2 d-flex justify-content-center flex-wrap" style="gap:4px;">
                                         <span class="badge badge-light border text-primary font-weight-bold px-2 py-1" style="font-size:0.68rem;border-radius:6px;">.GEOJSON</span>
                                         <span class="badge badge-light border text-info font-weight-bold px-2 py-1" style="font-size:0.68rem;border-radius:6px;">.JSON</span>
                                         <span class="badge badge-light border text-secondary font-weight-bold px-2 py-1" style="font-size:0.68rem;border-radius:6px;">.ZIP</span>
                                     </div>
                                     <div class="text-muted small mt-2" style="font-size:0.72rem;">
-                                        Maksimal 50 MB per berkas; isi ZIP maksimal 500 MB.
+                                        Folder dapat berisi GeoJSON/ZIP atau berkas SHP beserta DBF/SHX. Data duplikat dilewati.
                                     </div>
                                 </div>
 
@@ -880,9 +884,93 @@
 <script>
     var activeZipInstance = null;
     var activeZipEntries = [];
+    var selectedUploadFiles = [];
+    var folderUploadSelection = false;
+
+    function openFolderPicker(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        document.getElementById('inputUploadFolder').click();
+    }
+
+    function uploadFileLabel(file) {
+        return file.webkitRelativePath || file.name;
+    }
+
+    function escapeUploadText(value) {
+        return String(value).replace(/[&<>"']/g, function(character) {
+            return {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            }[character];
+        });
+    }
+
+    function shapefileGroups(files) {
+        var supportedParts = ['shp', 'shx', 'dbf', 'prj', 'cpg', 'qix', 'sbn', 'sbx'];
+        var groups = Object.create(null);
+
+        files.forEach(function(file) {
+            var path = uploadFileLabel(file).replace(/\\/g, '/');
+            var extension = path.split('.').pop().toLowerCase();
+            if (!supportedParts.includes(extension)) return;
+
+            var key = path.replace(/\.[^.\/]+$/, '').toLowerCase();
+            if (!groups[key]) groups[key] = { files: [], hasShape: false, name: path.split('/').pop().replace(/\.[^.]+$/, '') };
+            groups[key].files.push(file);
+            if (extension === 'shp') groups[key].hasShape = true;
+        });
+
+        return groups;
+    }
+
+    function appendConvertedLayers(uploadFiles, data, fallbackName, kategori) {
+        var layers = [];
+        if (Array.isArray(data)) {
+            layers = data.map(function(layer, index) {
+                return { data: layer, name: layer.fileName || fallbackName + (index > 0 ? '_' + index : '') };
+            });
+        } else if (data && data.type) {
+            layers = [{ data: data, name: data.fileName || fallbackName }];
+        } else if (data && typeof data === 'object') {
+            Object.keys(data).forEach(function(name) {
+                if (data[name] && data[name].type) {
+                    layers.push({ data: data[name], name: data[name].fileName || name });
+                }
+            });
+        }
+
+        layers.forEach(function(layer) {
+            var cleanName = layer.name.replace(/[^a-zA-Z0-9_\-]/g, '_').replace(/_+$/, '') + '.geojson';
+            if (kategori && kategori !== 'auto' && !cleanName.toLowerCase().startsWith(kategori + '_')) {
+                cleanName = kategori + '_' + cleanName;
+            }
+            uploadFiles.push({
+                file: new Blob([JSON.stringify(layer.data)], { type: 'application/geo+json' }),
+                name: cleanName
+            });
+        });
+
+        return layers.length;
+    }
 
     async function handleFileChange(input) {
-        var files = input.files;
+        var files = Array.prototype.slice.call(input.files || []);
+        folderUploadSelection = input.id === 'inputUploadFolder';
+        if (folderUploadSelection) {
+            files = files.filter(function(file) {
+                return /\.(geojson|json|zip|shp|shx|dbf|prj|cpg|qix|sbn|sbx)$/i.test(file.name);
+            });
+            if (files.length === 0) {
+                alert('Folder tidak berisi data GeoJSON, ZIP, atau Shapefile yang dapat diunggah.');
+                clearSelectedFiles();
+                return;
+            }
+        }
+        selectedUploadFiles = files;
         var emptyState = document.getElementById('dropzoneEmptyState');
         var selectedState = document.getElementById('dropzoneSelectedState');
         var summary = document.getElementById('selectedFileSummary');
@@ -906,16 +994,18 @@
         if (files.length === 1 && files[0].name.toLowerCase().endsWith('.zip')) {
             var f = files[0];
             var sizeStr = f.size > 1024 * 1024 ? (f.size / (1024 * 1024)).toFixed(2) + ' MB' : (f.size / 1024).toFixed(1) + ' KB';
-            summary.innerHTML = '<span class="text-primary font-weight-bold">' + f.name + '</span> (' + sizeStr + ')';
-            list.innerHTML = '<div class="d-flex align-items-center justify-content-between p-1"><span><i class="fas fa-file-archive text-warning mr-2"></i>' + f.name + '</span><span class="badge badge-light border text-muted">' + sizeStr + '</span></div>';
+            var safeName = escapeUploadText(uploadFileLabel(f));
+            summary.innerHTML = '<span class="text-primary font-weight-bold">' + safeName + '</span> (' + sizeStr + ')';
+            list.innerHTML = '<div class="d-flex align-items-center justify-content-between p-1"><span><i class="fas fa-file-archive text-warning mr-2"></i>' + safeName + '</span><span class="badge badge-light border text-muted">' + sizeStr + '</span></div>';
             
             // Periksa & bongkar isi file ZIP agar bisa dipilih 1-per-1
             await inspectZipFile(f);
         } else if (files.length === 1) {
             var f = files[0];
             var sizeStr = f.size > 1024 * 1024 ? (f.size / (1024 * 1024)).toFixed(2) + ' MB' : (f.size / 1024).toFixed(1) + ' KB';
-            summary.innerHTML = '<span class="text-primary font-weight-bold">' + f.name + '</span> (' + sizeStr + ')';
-            list.innerHTML = '<div class="d-flex align-items-center justify-content-between p-1"><span><i class="fas fa-file-code text-primary mr-2"></i>' + f.name + '</span><span class="badge badge-light border text-muted">' + sizeStr + '</span></div>';
+            var displayName = escapeUploadText(uploadFileLabel(f));
+            summary.innerHTML = '<span class="text-primary font-weight-bold">' + displayName + '</span> (' + sizeStr + ')';
+            list.innerHTML = '<div class="d-flex align-items-center justify-content-between p-1"><span><i class="fas fa-file-code text-primary mr-2"></i>' + displayName + '</span><span class="badge badge-light border text-muted">' + sizeStr + '</span></div>';
             
             if (actionBtns) actionBtns.style.display = 'none';
             if (searchBox) searchBox.style.display = 'none';
@@ -923,7 +1013,7 @@
             if (container) {
                 container.innerHTML = '<div class="p-3 bg-light rounded border text-center my-3">' +
                     '<div class="mb-2"><i class="fas fa-check-circle text-success fa-2x"></i></div>' +
-                    '<h6 class="font-weight-bold text-dark mb-1" style="font-size:0.88rem;">' + f.name + '</h6>' +
+                    '<h6 class="font-weight-bold text-dark mb-1" style="font-size:0.88rem;">' + escapeUploadText(f.name) + '</h6>' +
                     '<small class="text-muted d-block mb-0">Ukuran berkas: ' + sizeStr + ' &bull; Format GeoJSON valid</small>' +
                 '</div>';
             }
@@ -936,7 +1026,7 @@
             for (var i = 0; i < files.length; i++) {
                 var f = files[i];
                 var sizeStr = f.size > 1024 * 1024 ? (f.size / (1024 * 1024)).toFixed(2) + ' MB' : (f.size / 1024).toFixed(1) + ' KB';
-                html += '<div class="d-flex align-items-center justify-content-between py-1 border-bottom"><span><i class="fas fa-file text-primary mr-2"></i>' + f.name + '</span><span class="badge badge-light border text-muted">' + sizeStr + '</span></div>';
+                html += '<div class="d-flex align-items-center justify-content-between py-1 border-bottom"><span><i class="fas fa-file text-primary mr-2"></i>' + escapeUploadText(uploadFileLabel(f)) + '</span><span class="badge badge-light border text-muted">' + sizeStr + '</span></div>';
             }
             list.innerHTML = html;
             if (actionBtns) actionBtns.style.display = 'none';
@@ -959,7 +1049,7 @@
             return;
         }
 
-        if (summarySub) summarySub.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Membaca isi ' + file.name + '...';
+        if (summarySub) summarySub.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Membaca isi ' + escapeUploadText(uploadFileLabel(file)) + '...';
         if (container) container.innerHTML = '<div class="text-center p-4 text-muted"><i class="fas fa-spinner fa-spin fa-2x text-primary mb-2"></i><div class="small font-weight-bold">Mengekstrak daftar berkas dalam ZIP...</div></div>';
 
         try {
@@ -996,7 +1086,7 @@
             renderZipEntriesList(activeZipEntries);
         } catch (err) {
             console.error('JSZip error:', err);
-            if (summarySub) summarySub.innerHTML = '<span class="text-danger">Gagal membaca ZIP: ' + err.message + '</span>';
+            if (summarySub) summarySub.innerHTML = '<span class="text-danger">Gagal membaca ZIP: ' + escapeUploadText(err.message) + '</span>';
             updateSubmitButtonText(1);
         }
     }
@@ -1006,12 +1096,12 @@
         var html = '';
         entries.forEach(function(item, idx) {
             var sizeStr = item.entry._data ? (item.entry._data.uncompressedSize > 1024 ? (item.entry._data.uncompressedSize / 1024).toFixed(0) + ' KB' : item.entry._data.uncompressedSize + ' B') : 'File';
-            html += '<label class="zip-entry-row d-flex align-items-center justify-content-between py-2 px-3 rounded border" style="background:#ffffff; cursor:pointer; margin-bottom:6px; border-color:#e2e8f0; transition:all 0.15s ease;" data-name="' + item.name.toLowerCase() + '">' +
+            html += '<label class="zip-entry-row d-flex align-items-center justify-content-between py-2 px-3 rounded border" style="background:#ffffff; cursor:pointer; margin-bottom:6px; border-color:#e2e8f0; transition:all 0.15s ease;" data-name="' + escapeUploadText(item.name.toLowerCase()) + '">' +
                         '<div class="d-flex align-items-center mr-2" style="min-width:0; overflow:hidden;">' +
-                            '<input type="checkbox" class="zip-entry-checkbox" id="chkZip_' + idx + '" value="' + item.path + '" checked onchange="updateZipSelectedCounter()" style="width:18px; height:18px; min-width:18px; accent-color:#1d4ed8; cursor:pointer; margin:0 12px 0 0; flex-shrink:0;">' +
+                            '<input type="checkbox" class="zip-entry-checkbox" id="chkZip_' + idx + '" value="' + escapeUploadText(item.path) + '" checked onchange="updateZipSelectedCounter()" style="width:18px; height:18px; min-width:18px; accent-color:#1d4ed8; cursor:pointer; margin:0 12px 0 0; flex-shrink:0;">' +
                             '<i class="fas fa-file-code text-primary mr-2" style="font-size:0.95rem; flex-shrink:0;"></i>' +
-                            '<span class="text-truncate font-weight-bold text-dark" style="font-size:0.81rem;" title="' + item.name + '">' +
-                                item.name +
+                            '<span class="text-truncate font-weight-bold text-dark" style="font-size:0.81rem;" title="' + escapeUploadText(item.name) + '">' +
+                                escapeUploadText(item.name) +
                             '</span>' +
                         '</div>' +
                         '<span class="badge badge-light border text-muted flex-shrink-0" style="font-size:0.68rem; padding:3px 7px;">' + sizeStr + '</span>' +
@@ -1077,6 +1167,10 @@
         }
         var input = document.getElementById('inputUploadGeojson');
         if (input) input.value = '';
+        var folderInput = document.getElementById('inputUploadFolder');
+        if (folderInput) folderInput.value = '';
+        selectedUploadFiles = [];
+        folderUploadSelection = false;
         activeZipInstance = null;
         activeZipEntries = [];
         var emptyState = document.getElementById('dropzoneEmptyState');
@@ -1211,8 +1305,7 @@
     // Handle Upload ZIP Shapefile & GeoJSON via shpjs / JSZip
     async function handleKelolaGisUpload(form, event) {
         event.preventDefault();
-        var fileInput = document.getElementById('inputUploadGeojson');
-        var files = fileInput.files;
+        var files = selectedUploadFiles;
         if (!files || files.length === 0) {
             alert('Silakan pilih file terlebih dahulu.');
             return false;
@@ -1224,9 +1317,43 @@
         statusText.style.display = 'block';
 
         var uploadFiles = [];
+        var preparationErrors = [];
         var csrfToken = form.querySelector('input[name="_token"]').value;
         var kategoriSelect = document.getElementById('selectKategoriUpload');
         var kategori = kategoriSelect ? kategoriSelect.value : 'auto';
+        var groups = shapefileGroups(files);
+        var bundledFiles = Object.create(null);
+
+        Object.keys(groups).forEach(function(key) {
+            var group = groups[key];
+            if (!group.hasShape) return;
+            group.files.forEach(function(file) {
+                bundledFiles[uploadFileLabel(file)] = true;
+            });
+        });
+
+        for (var groupKey in groups) {
+            var shapeGroup = groups[groupKey];
+            if (!shapeGroup.hasShape) continue;
+
+            try {
+                if (typeof JSZip === 'undefined' || typeof shp === 'undefined') {
+                    throw new Error('Pustaka konversi Shapefile tidak tersedia.');
+                }
+
+                var shapeZip = new JSZip();
+                shapeGroup.files.forEach(function(file) {
+                    shapeZip.file(file.name, file);
+                });
+                var shapeBuffer = await shapeZip.generateAsync({ type: 'arraybuffer' });
+                var shapeData = await shp(shapeBuffer);
+                if (appendConvertedLayers(uploadFiles, shapeData, shapeGroup.name, kategori) === 0) {
+                    preparationErrors.push(shapeGroup.name + ' (tidak dapat dikonversi ke GeoJSON)');
+                }
+            } catch (error) {
+                preparationErrors.push(shapeGroup.name + ' (' + error.message + ')');
+            }
+        }
 
         // KASUS 1: File ZIP dengan Pemilah Checkbox Aktif
         if (activeZipInstance && activeZipEntries.length > 0) {
@@ -1263,34 +1390,17 @@
             // KASUS 2: File Biasa (.geojson / .json tunggal atau multi-file)
             for (var i = 0; i < files.length; i++) {
                 var file = files[i];
+                if (bundledFiles[uploadFileLabel(file)]) continue;
                 var ext = file.name.split('.').pop().toLowerCase();
 
                 if (ext === 'zip') {
-                    statusText.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Mengekstrak paket Shapefile ZIP: ' + file.name + '...';
+                    statusText.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Mengekstrak paket Shapefile ZIP: ' + escapeUploadText(uploadFileLabel(file)) + '...';
                     try {
                         if (typeof shp !== 'undefined') {
                             var buffer = await file.arrayBuffer();
                             var geojson = await shp(buffer);
 
-                            if (Array.isArray(geojson)) {
-                                geojson.forEach(function(gj, idx) {
-                                    var rawName = gj.fileName || (file.name.replace(/\.zip$/i, '') + (idx > 0 ? '_' + idx : ''));
-                                    var cleanName = rawName.replace(/[^a-zA-Z0-9_\-]/g, '_') + '.geojson';
-                                    if (kategori && kategori !== 'auto' && !cleanName.toLowerCase().startsWith(kategori + '_')) {
-                                        cleanName = kategori + '_' + cleanName;
-                                    }
-                                    var blob = new Blob([JSON.stringify(gj)], { type: 'application/geo+json' });
-                                    uploadFiles.push({ file: blob, name: cleanName });
-                                });
-                            } else if (geojson && geojson.type) {
-                                var rawName = geojson.fileName || file.name.replace(/\.zip$/i, '');
-                                var cleanName = rawName.replace(/[^a-zA-Z0-9_\-]/g, '_') + '.geojson';
-                                if (kategori && kategori !== 'auto' && !cleanName.toLowerCase().startsWith(kategori + '_')) {
-                                    cleanName = kategori + '_' + cleanName;
-                                }
-                                var blob = new Blob([JSON.stringify(geojson)], { type: 'application/geo+json' });
-                                uploadFiles.push({ file: blob, name: cleanName });
-                            } else {
+                            if (appendConvertedLayers(uploadFiles, geojson, file.name.replace(/\.zip$/i, ''), kategori) === 0) {
                                 uploadFiles.push({ file: file, name: file.name });
                             }
                         } else {
@@ -1300,14 +1410,17 @@
                         console.warn('shpjs conversion fallback:', err);
                         uploadFiles.push({ file: file, name: file.name });
                     }
-                } else {
+                } else if (/\.(geojson|json)$/i.test(file.name)) {
                     uploadFiles.push({ file: file, name: file.name });
                 }
             }
         }
 
         if (uploadFiles.length === 0) {
-            alert('Tidak ada berkas GeoJSON yang berhasil disiapkan untuk diunggah.');
+            var preparationMessage = preparationErrors.length
+                ? 'Gagal menyiapkan Shapefile:\n' + preparationErrors.join('\n')
+                : 'Tidak ada berkas spasial yang berhasil disiapkan untuk diunggah.';
+            alert(preparationMessage);
             submitBtn.disabled = false;
             statusText.style.display = 'none';
             return false;
@@ -1323,6 +1436,9 @@
                     statusText.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Mengunggah kelompok ' + batch + ' dari ' + totalBatches + ' (' + uploadFiles.length + ' berkas)...';
                 }
             );
+            if (preparationErrors.length > 0) {
+                resData.message += ' Shapefile yang gagal diproses: ' + preparationErrors.join(', ') + '.';
+            }
 
             if (resData.pending) {
                 submitBtn.disabled = false;
@@ -1358,6 +1474,10 @@
                 previewLink.style.fontSize = '0.75rem';
                 previewLink.textContent = 'Buka Peta Spasial';
                 statusText.appendChild(previewLink);
+            } else if (resData.skipped && resData.skipped.length > 0) {
+                submitBtn.disabled = false;
+                statusText.className = 'alert alert-info py-2 px-3 small font-weight-bold mt-3 mb-0';
+                statusText.textContent = resData.message || (resData.skipped.length + ' file duplikat dilewati; tidak ada file baru.');
             } else {
                 throw new Error(resData.message || 'Server tidak mengaktifkan satu pun berkas yang dikirim.');
             }

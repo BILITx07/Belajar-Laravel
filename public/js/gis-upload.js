@@ -26,7 +26,7 @@
 
     window.uploadGeojsonInBatches = async function(action, token, category, files, onProgress) {
         var batches = createBatches(files);
-        var result = { uploaded: [], submitted: [], messages: [], pending: false };
+        var result = { uploaded: [], submitted: [], skipped: [], messages: [], pending: false };
 
         for (var i = 0; i < batches.length; i++) {
             var formData = new FormData();
@@ -78,6 +78,7 @@
 
             result.uploaded = result.uploaded.concat(data.uploaded || []);
             result.submitted = result.submitted.concat(data.submitted || []);
+            result.skipped = result.skipped.concat(data.skipped || []);
             result.messages.push(data.message || '');
             result.pending = result.pending || !!data.pending;
         }
