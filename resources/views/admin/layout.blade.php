@@ -1804,7 +1804,7 @@
                                 <span class="position-absolute" style="width: 9.5px; height: 9.5px; background: #10b981; border: 1.5px solid #ffffff; border-radius: 50%; bottom: -1px; right: -1px; box-shadow: 0 0 4px rgba(16, 185, 129, 0.6);" title="Status: Online / Aktif"></span>
                             </div>
                             <div class="bws-user-info justify-content-center">
-                                <span class="bws-user-name" style="color: #d97706; font-weight: 800; font-size: 0.84rem; letter-spacing: 0.2px;">
+                                <span class="bws-user-name" style="color: #0f172a; font-weight: 800; font-size: 0.84rem; letter-spacing: 0.2px;">
                                     {{ Auth::user()->name ?? 'Petugas BWSK' }}
                                 </span>
                             </div>
