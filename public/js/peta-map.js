@@ -487,6 +487,7 @@ function getDirAssociationName(properties) {
    ============================================================ */
 function createModernPopupHtml(title, categoryName, categoryType, fileName, lat, lng, properties) {
     var p = properties || {};
+    var sourceName = String(fileName || '').replace(/\.(geo)?json$/i, '');
     var kab = getFirstPopupText(p, ['KABUPATEN', 'Kabupaten', 'WADMKC']) || detectKabupaten(fileName, title);
     var latStr = (lat !== undefined && lat !== null && !isNaN(lat)) ? Number(lat).toFixed(5) : '-';
     var lngStr = (lng !== undefined && lng !== null && !isNaN(lng)) ? Number(lng).toFixed(5) : '-';
@@ -543,7 +544,7 @@ function createModernPopupHtml(title, categoryName, categoryType, fileName, lat,
                 '<button type="button" class="bws-popup-close-btn" onclick="map.closePopup()" title="Tutup">&times;</button>' +
             '</div>' +
             '<h6 class="bws-popup-title">' + escapePopupHtml(title) + '</h6>' +
-            '<div class="bws-popup-sub" title="' + escapePopupHtml(fileName) + '"><i class="far fa-file-alt mr-1"></i>' + escapePopupHtml(fileName) + '</div>' +
+            '<div class="bws-popup-sub" title="' + escapePopupHtml(sourceName) + '"><i class="far fa-file-alt mr-1"></i>' + escapePopupHtml(sourceName) + '</div>' +
             '<div class="bws-popup-sub"><i class="fas fa-map-marker-alt mr-1"></i>' + escapePopupHtml(kab) + '</div>' +
         '</div>' +
         '<div class="bws-popup-body">' +
