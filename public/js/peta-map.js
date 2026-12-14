@@ -447,12 +447,35 @@ function normalizeSearchText(str) {
         .trim();
 }
 
+function escapePopupHtml(value) {
+    return String(value).replace(/[&<>"']/g, function(char) {
+        return {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        }[char];
+    });
+}
+
+function getFirstPopupText(properties, keys) {
+    for (var i = 0; i < keys.length; i++) {
+        var value = properties[keys[i]];
+        if (value !== undefined && value !== null) {
+            var text = String(value).trim();
+            if (text !== '') return text;
+        }
+    }
+    return '';
+}
+
 /* ============================================================
    5. PEMBUATAN POPUP CARD MODERN (SESUAI GAMBAR 4 REFERENSI)
    ============================================================ */
 function createModernPopupHtml(title, categoryName, categoryType, fileName, lat, lng, properties) {
     var p = properties || {};
-    var kab = p.KABUPATEN || p.Kabupaten || p.WADMKC || detectKabupaten(fileName, title);
+    var kab = getFirstPopupText(p, ['KABUPATEN', 'Kabupaten', 'WADMKC']) || detectKabupaten(fileName, title);
     var latStr = (lat !== undefined && lat !== null && !isNaN(lat)) ? Number(lat).toFixed(5) : '-';
     var lngStr = (lng !== undefined && lng !== null && !isNaN(lng)) ? Number(lng).toFixed(5) : '-';
 
@@ -465,50 +488,45 @@ function createModernPopupHtml(title, categoryName, categoryType, fileName, lat,
     else if (categoryType === 'fungsional') { badgeBg = '#2563eb'; iconClass = 'fas fa-water'; }
     else if (categoryType === 'ws_kapuas')  { badgeBg = '#0891b2'; iconClass = 'fas fa-tint'; }
 
-    // Rangkai baris detail: Bangunan & Saluran tetap seperti semula; DIR menampilkan FID, DIR, Luas (Ha), Kewenangan, Kabupaten, Provinsi, Titik Koordinat
     var tableRows = '';
 
-    if (categoryType === 'bangunan') {
-        var statusKet = p.Ket || 'Pemeliharaan Rutin';
-        tableRows += '<tr><th>Fungsi</th><td>Pintu Air / Pengatur</td></tr>';
-        tableRows += '<tr><th>Status O&P</th><td><span class="badge badge-light border text-dark font-weight-bold px-2 py-1" style="font-size:11px;">' + statusKet + '</span></td></tr>';
-        tableRows += '<tr><th>Titik Lokasi</th><td><code style="color:#0f172a; font-size:11px;">' + latStr + ', ' + lngStr + '</code></td></tr>';
-    } else if (categoryType === 'saluran') {
-        var jenisSal = p.Jenis ? ('Saluran ' + p.Jenis) : 'Saluran Irigasi';
-        var pjg = p.PJG || (p.Panjang ? (Math.round(p.Panjang).toLocaleString('id-ID') + ' m') : 'Tercatat di Skema');
-        var statusKet = p.Ket || 'Pemeliharaan Rutin';
-        tableRows += '<tr><th>Hierarki</th><td>' + jenisSal + '</td></tr>';
-        tableRows += '<tr><th>Panjang Saluran</th><td><b>' + pjg + '</b></td></tr>';
-        tableRows += '<tr><th>Status O&P</th><td>' + statusKet + '</td></tr>';
+    if (categoryType === 'bangunan' || categoryType === 'saluran') {
+        Object.keys(p).forEach(function(key) {
+            var value = p[key];
+            if (value === undefined || value === null || String(value).trim() === '') return;
+            var displayValue = typeof value === 'object' ? JSON.stringify(value) : String(value);
+            tableRows += '<tr><th>' + escapePopupHtml(key) + '</th><td>' + escapePopupHtml(displayValue) + '</td></tr>';
+        });
     } else {
         var fidVal = (p.FID !== undefined && p.FID !== null && String(p.FID).trim() !== '') ? String(p.FID).trim() : '';
-        var dirVal = String(p.D_I_R || p.NAMOBJ || p.Name || p.Nomenklatu || p.Nm_Dat_Das || title || '').trim();
+        var dirVal = getFirstPopupText(p, ['D_I_R', 'NAMOBJ', 'Name', 'Nomenklatu', 'Nm_Dat_Das']) || title;
         var rawLuas = (p.LUAS_HA !== undefined ? p.LUAS_HA : (p.Luas_Ha !== undefined ? p.Luas_Ha : (p.LUAS_BAKU !== undefined ? p.LUAS_BAKU : (p.Luas_Baku !== undefined ? p.Luas_Baku : (p.LUAS !== undefined ? p.LUAS : p.LUASAN)))));
         var luasVal = (rawLuas !== undefined && rawLuas !== null && String(rawLuas).trim() !== '' && !isNaN(Number(rawLuas)))
             ? Number(rawLuas).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' Ha'
             : '';
-        var kewenanganVal = String(p.KEWENANGAN || p.Kewenangan || p.Kewenagan || '').trim();
-        var kabupatenVal = String(p.KABUPATEN || p.Kabupaten || kab || '').trim();
-        var provinsiVal = String(p.PROVINSI || p.Provinsi || '').trim();
+        var kewenanganVal = getFirstPopupText(p, ['KEWENANGAN', 'Kewenangan', 'Kewenagan']);
+        var kabupatenVal = getFirstPopupText(p, ['KABUPATEN', 'Kabupaten']) || kab;
+        var provinsiVal = getFirstPopupText(p, ['PROVINSI', 'Provinsi']);
         var coordVal = (latStr !== '-' && lngStr !== '-') ? (latStr + ', ' + lngStr) : '';
 
-        if (fidVal)        tableRows += '<tr><th>FID</th><td>' + fidVal + '</td></tr>';
-        if (dirVal)        tableRows += '<tr><th>DIR</th><td><b>' + dirVal + '</b></td></tr>';
-        if (luasVal)       tableRows += '<tr><th>Luas (Ha)</th><td>' + luasVal + '</td></tr>';
-        if (kewenanganVal) tableRows += '<tr><th>Kewenangan</th><td>' + kewenanganVal + '</td></tr>';
-        if (kabupatenVal)  tableRows += '<tr><th>Kabupaten</th><td>' + kabupatenVal + '</td></tr>';
-        if (provinsiVal)   tableRows += '<tr><th>Provinsi</th><td>' + provinsiVal + '</td></tr>';
-        if (coordVal)      tableRows += '<tr><th>Titik Koordinat</th><td><code style="color:#0f172a; font-size:11px;">' + coordVal + '</code></td></tr>';
+        if (fidVal)        tableRows += '<tr><th>FID</th><td>' + escapePopupHtml(fidVal) + '</td></tr>';
+        if (dirVal)        tableRows += '<tr><th>DIR</th><td><b>' + escapePopupHtml(dirVal) + '</b></td></tr>';
+        if (luasVal)       tableRows += '<tr><th>Luas (Ha)</th><td>' + escapePopupHtml(luasVal) + '</td></tr>';
+        if (kewenanganVal) tableRows += '<tr><th>Kewenangan</th><td>' + escapePopupHtml(kewenanganVal) + '</td></tr>';
+        if (kabupatenVal)  tableRows += '<tr><th>Kabupaten</th><td>' + escapePopupHtml(kabupatenVal) + '</td></tr>';
+        if (provinsiVal)   tableRows += '<tr><th>Provinsi</th><td>' + escapePopupHtml(provinsiVal) + '</td></tr>';
+        if (coordVal)      tableRows += '<tr><th>Titik Koordinat</th><td><code style="color:#0f172a; font-size:11px;">' + escapePopupHtml(coordVal) + '</code></td></tr>';
     }
 
     return '<div class="bws-popup-card" style="border-top:4px solid ' + badgeBg + ';">' +
         '<div class="bws-popup-header">' +
             '<div class="d-flex align-items-center justify-content-between mb-1">' +
-                '<span class="bws-popup-badge" style="background:' + badgeBg + '; color:#fff;"><i class="' + iconClass + ' mr-1"></i>' + categoryName + '</span>' +
+                '<span class="bws-popup-badge" style="background:' + badgeBg + '; color:#fff;"><i class="' + iconClass + ' mr-1"></i>' + escapePopupHtml(categoryName) + '</span>' +
                 '<button type="button" class="bws-popup-close-btn" onclick="map.closePopup()" title="Tutup">&times;</button>' +
             '</div>' +
-            '<h6 class="bws-popup-title">' + title + '</h6>' +
-            '<div class="bws-popup-sub"><i class="fas fa-map-marker-alt mr-1"></i>' + kab + '</div>' +
+            '<h6 class="bws-popup-title">' + escapePopupHtml(title) + '</h6>' +
+            '<div class="bws-popup-sub" title="' + escapePopupHtml(fileName) + '"><i class="far fa-file-alt mr-1"></i>' + escapePopupHtml(fileName) + '</div>' +
+            '<div class="bws-popup-sub"><i class="fas fa-map-marker-alt mr-1"></i>' + escapePopupHtml(kab) + '</div>' +
         '</div>' +
         '<div class="bws-popup-body">' +
             '<table class="bws-popup-table">' +
@@ -560,35 +578,40 @@ if (initialFilesToLoad.length > 0) {
                 if (!gj || !gj.features || gj.features.length === 0) return;
 
                 var nameUpper = fileName.toUpperCase();
-                var cleanName = fileName.replace(/\.(json|geojson)$/i, '').replace(/_/g, ' ');
+                var cleanName = fileName.replace(/\.(json|geojson)$/i, '')
+                    .replace(/^(Baku|Fungsional|Potensial|Bangunan|Saluran|WS)_/i, '')
+                    .replace(/_+OVERLAP.*$/i, '')
+                    .replace(/_/g, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
                 var targetLayer = layerBaku;
                 var categoryType = 'baku';
-                var categoryName = 'DIR Baku';
+                var categoryName = 'LAHAN BAKU';
                 var categoryBadge = '<span class="badge badge-baku px-2 py-1">DIR Baku</span>';
                 var strokeColor = '#10b981', fillColor = '#34d399';
 
                 if (nameUpper.indexOf('BAKU') === 0) {
-                    targetLayer = layerBaku; categoryType = 'baku'; categoryName = 'DIR Baku';
+                    targetLayer = layerBaku; categoryType = 'baku'; categoryName = 'LAHAN BAKU';
                     categoryBadge = '<span class="badge badge-baku px-2 py-1">DIR Baku</span>';
                     strokeColor = '#059669'; fillColor = '#10b981';
                 } else if (nameUpper.indexOf('FUNGSIONAL') === 0) {
-                    targetLayer = layerFungsional; categoryType = 'fungsional'; categoryName = 'DIR Fungsional';
+                    targetLayer = layerFungsional; categoryType = 'fungsional'; categoryName = 'LAHAN FUNGSIONAL';
                     categoryBadge = '<span class="badge badge-fungsional px-2 py-1">DIR Fungsional</span>';
                     strokeColor = '#1d4ed8'; fillColor = '#3b82f6';
                 } else if (nameUpper.indexOf('POTENSIAL') === 0) {
-                    targetLayer = layerPotensial; categoryType = 'potensial'; categoryName = 'DIR Potensial';
+                    targetLayer = layerPotensial; categoryType = 'potensial'; categoryName = 'LAHAN POTENSIAL';
                     categoryBadge = '<span class="badge badge-potensial px-2 py-1">DIR Potensial</span>';
                     strokeColor = '#d97706'; fillColor = '#f59e0b';
                 } else if (nameUpper.indexOf('SALURAN') === 0) {
-                    targetLayer = layerSaluran; categoryType = 'saluran'; categoryName = 'Jaringan Saluran';
+                    targetLayer = layerSaluran; categoryType = 'saluran'; categoryName = 'JARINGAN SALURAN';
                     categoryBadge = '<span class="badge badge-saluran px-2 py-1">Saluran Irigasi</span>';
                     strokeColor = '#0284c7'; fillColor = '#38bdf8';
                 } else if (nameUpper.indexOf('BANGUNAN') === 0) {
-                    targetLayer = layerBangunan; categoryType = 'bangunan'; categoryName = 'Bangunan Air';
+                    targetLayer = layerBangunan; categoryType = 'bangunan'; categoryName = 'BANGUNAN AIR';
                     categoryBadge = '<span class="badge badge-bangunan px-2 py-1">Bangunan Air</span>';
                     strokeColor = '#b45309'; fillColor = '#f59e0b';
                 } else if (nameUpper.indexOf('KAPUAS') !== -1 || nameUpper.indexOf('WS') === 0 || nameUpper.indexOf('DAS') !== -1) {
-                    targetLayer = layerWsKapuas; categoryType = 'ws_kapuas'; categoryName = 'WS Kapuas';
+                    targetLayer = layerWsKapuas; categoryType = 'ws_kapuas'; categoryName = 'WS KAPUAS';
                     categoryBadge = '<span class="badge px-2 py-1" style="background:#0891b2;color:#fff;">WS Kapuas</span>';
                     strokeColor = '#0891b2'; fillColor = '#06b6d4';
                 }
@@ -642,7 +665,7 @@ if (initialFilesToLoad.length > 0) {
                     },
                     onEachFeature: function(feat, layer) {
                         var p = feat.properties || {};
-                        var title = p.NAMOBJ || p.Name || p.D_I_R || cleanName;
+                        var title = getFirstPopupText(p, ['D_I_R', 'NAMOBJ', 'Name', 'Nomenklatu', 'Nm_Dat_Das']) || cleanName;
                         if (title) featureNames.push(title);
                         if (categoryType === 'bangunan' || categoryType === 'saluran') {
                             var dirCode = String(p.ID_DIR || '').trim().toUpperCase();
