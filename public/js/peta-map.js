@@ -470,6 +470,18 @@ function getFirstPopupText(properties, keys) {
     return '';
 }
 
+function getDirAssociationName(properties) {
+    var name = getFirstPopupText(properties, ['NOMENKLATUR', 'Nomenklatur', 'D_I_R', 'DIR']);
+    if (name) return name;
+
+    var dirCode = getFirstPopupText(properties, ['ID_DIR']).toUpperCase();
+    var lokasi = (window.lokasiData || []).find(function(item) {
+        return String(item.kode || '').toUpperCase() === dirCode;
+    });
+
+    return lokasi ? String(lokasi.nama || '').trim() : (dirCode ? 'DIR ' + dirCode : '');
+}
+
 /* ============================================================
    5. PEMBUATAN POPUP CARD MODERN (SESUAI GAMBAR 4 REFERENSI)
    ============================================================ */
@@ -491,8 +503,14 @@ function createModernPopupHtml(title, categoryName, categoryType, fileName, lat,
     var tableRows = '';
 
     if (categoryType === 'bangunan' || categoryType === 'saluran') {
+        var dirAssociation = getDirAssociationName(p);
+        if (dirAssociation) {
+            tableRows += '<tr><th>Berada di DIR</th><td><b>' + escapePopupHtml(dirAssociation) + '</b></td></tr>';
+        }
+
         Object.keys(p).forEach(function(key) {
             var value = p[key];
+            if (key.toUpperCase() === 'NOMENKLATUR') return;
             if (value === undefined || value === null || String(value).trim() === '') return;
             var displayValue = typeof value === 'object' ? JSON.stringify(value) : String(value);
             tableRows += '<tr><th>' + escapePopupHtml(key) + '</th><td>' + escapePopupHtml(displayValue) + '</td></tr>';
